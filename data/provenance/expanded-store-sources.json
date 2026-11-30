@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-23T21:32:58.231Z",
+  "generatedAt": "2026-11-30T22:43:39.822Z",
   "sourceUpdatedAt": "2026-10-11T16:21:48.982849Z",
   "sources": [
     {
@@ -12,25 +12,25 @@
     {
       "brandId": "savers",
       "source": "alltheplaces",
-      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-14-13-32-33/output/savers_ca_us.geojson",
-      "sourceUpdatedAt": "2026-11-16T19:17:17.369900Z",
-      "fetchedAt": "2026-11-23T21:25:26.203Z",
-      "runId": "2026-11-14-13-32-33",
-      "sha256": "7b34f6ce28e07dd5573f29f75417f1009957e20b199e54e9621a69d1707aa2b8",
+      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-21-13-32-33/output/savers_ca_us.geojson",
+      "sourceUpdatedAt": "2026-11-27T03:35:28.554395Z",
+      "fetchedAt": "2026-11-30T22:36:06.390Z",
+      "runId": "2026-11-21-13-32-33",
+      "sha256": "58b360de61ebdaa56c847e2de14f7090ffd3fc85eb89ea40de06f0b5b0125aea",
       "license": "CC0-1.0",
-      "rawCount": 694,
-      "publicCount": 204,
+      "rawCount": 697,
+      "publicCount": 207,
       "rejectedCount": 490,
       "coverage": "published-chain-extract; nationwide completeness unverified"
     },
     {
       "brandId": "buffalo-exchange",
       "source": "alltheplaces",
-      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-14-13-32-33/output/buffalo_exchange_us.geojson",
-      "sourceUpdatedAt": "2026-11-14T21:08:06.415160Z",
-      "fetchedAt": "2026-11-23T21:25:26.408Z",
-      "runId": "2026-11-14-13-32-33",
-      "sha256": "4b545718b8a2173dc22a8b44caece44d427549885e434ce27ed3ab2d58311ddc",
+      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-21-13-32-33/output/buffalo_exchange_us.geojson",
+      "sourceUpdatedAt": "2026-11-22T10:10:57.564034Z",
+      "fetchedAt": "2026-11-30T22:36:06.536Z",
+      "runId": "2026-11-21-13-32-33",
+      "sha256": "18da9c46e2c19dee7412c1eaf11043f07786b00bb7f2869be7b92e82dd86d394",
       "license": "CC0-1.0",
       "rawCount": 42,
       "publicCount": 41,
@@ -41,10 +41,10 @@
       "brandId": "salvation-army",
       "source": "official-salvation-army-locator",
       "sourceUrl": "https://satruck.org/ThriftStore/",
-      "sourceUpdatedAt": "2026-11-23T21:32:46.099Z",
-      "fetchedAt": "2026-11-23T21:32:46.099Z",
-      "publicCount": 362,
-      "rejectedCount": 973,
+      "sourceUpdatedAt": "2026-11-30T22:43:24.515Z",
+      "fetchedAt": "2026-11-30T22:43:24.515Z",
+      "publicCount": 360,
+      "rejectedCount": 971,
       "queryCount": 296,
       "coverage": "partial-geographic-queries; nearest10 perZIP; not national completeness"
     },
@@ -52,8 +52,8 @@
       "brandId": "out-of-the-closet",
       "source": "official-out-of-the-closet-locator",
       "sourceUrl": "https://outofthecloset.org/locations/",
-      "sourceUpdatedAt": "2026-11-23T21:32:57.822Z",
-      "fetchedAt": "2026-11-23T21:32:57.822Z",
+      "sourceUpdatedAt": "2026-11-30T22:43:36.039Z",
+      "fetchedAt": "2026-11-30T22:43:36.039Z",
       "publicCount": 26,
       "rejectedCount": 0,
       "coverage": "official current locator; national completeness not independently established"
@@ -731,11 +731,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2192",
+          "sourceId": "2192",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2192",
+          "sourceId": "CDC2192",
           "reason": "outside-us-coverage"
         },
         {
@@ -1071,11 +1071,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2076",
+          "sourceId": "CDC2076",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2076",
+          "sourceId": "2076",
           "reason": "outside-us-coverage"
         },
         {
@@ -1191,11 +1191,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2126",
+          "sourceId": "2126",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2126",
+          "sourceId": "CDC2126",
           "reason": "outside-us-coverage"
         },
         {
@@ -1355,11 +1355,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2173",
+          "sourceId": "CDC2173",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2173",
+          "sourceId": "2173",
           "reason": "outside-us-coverage"
         },
         {
@@ -1423,11 +1423,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2137",
+          "sourceId": "2137",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2137",
+          "sourceId": "CDC2137",
           "reason": "outside-us-coverage"
         },
         {
@@ -1463,11 +1463,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2034",
+          "sourceId": "CDC2034",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2034",
+          "sourceId": "2034",
           "reason": "outside-us-coverage"
         },
         {
@@ -1495,11 +1495,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2121",
+          "sourceId": "2121",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2121",
+          "sourceId": "CDC2121",
           "reason": "outside-us-coverage"
         },
         {
@@ -1527,11 +1527,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2077",
+          "sourceId": "CDC2077",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2077",
+          "sourceId": "2077",
           "reason": "outside-us-coverage"
         },
         {
@@ -1555,11 +1555,11 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "CDC2093",
+          "sourceId": "2093",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2093",
+          "sourceId": "CDC2093",
           "reason": "outside-us-coverage"
         },
         {
@@ -1599,19 +1599,19 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2048",
-          "reason": "outside-us-coverage"
-        },
-        {
           "sourceId": "CDC2048",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2039",
+          "sourceId": "2048",
           "reason": "outside-us-coverage"
         },
         {
           "sourceId": "CDC2039",
+          "reason": "outside-us-coverage"
+        },
+        {
+          "sourceId": "2039",
           "reason": "outside-us-coverage"
         },
         {
@@ -1627,11 +1627,11 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "2197",
+          "sourceId": "CDC2197",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2197",
+          "sourceId": "2197",
           "reason": "outside-us-coverage"
         },
         {
@@ -1959,15 +1959,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2157",
-          "reason": "outside-us-coverage"
-        },
-        {
           "sourceId": "2157",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2075",
+          "sourceId": "CDC2157",
           "reason": "outside-us-coverage"
         },
         {
@@ -1975,11 +1971,15 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2161",
+          "sourceId": "CDC2075",
           "reason": "outside-us-coverage"
         },
         {
           "sourceId": "CDC2161",
+          "reason": "outside-us-coverage"
+        },
+        {
+          "sourceId": "2161",
           "reason": "outside-us-coverage"
         },
         {
@@ -1991,11 +1991,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2054",
+          "sourceId": "2054",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2054",
+          "sourceId": "CDC2054",
           "reason": "outside-us-coverage"
         },
         {
@@ -2003,11 +2003,11 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "CDC2150",
+          "sourceId": "2150",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2150",
+          "sourceId": "CDC2150",
           "reason": "outside-us-coverage"
         },
         {
@@ -2023,11 +2023,11 @@
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2055",
+          "sourceId": "2055",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2055",
+          "sourceId": "CDC2055",
           "reason": "outside-us-coverage"
         }
       ]
@@ -4597,10 +4597,6 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "8b7abaef-df48-4de0-b97f-d76fddee352d",
-          "reason": "not-public-retail"
-        },
-        {
           "sourceId": "c5d3415b-8fea-446c-92b5-7531ef9c908d",
           "reason": "not-public-retail"
         },
@@ -4762,10 +4758,6 @@
         },
         {
           "sourceId": "bcfa30c1-e47d-4e75-9f27-2e0e2b000beb",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "580f0745-9d0c-405d-9b39-3ba0357d1cf1",
           "reason": "not-public-retail"
         },
         {
