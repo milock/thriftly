@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-30T22:43:39.822Z",
-  "sourceUpdatedAt": "2026-10-11T16:21:48.982849Z",
+  "generatedAt": "2026-12-01T16:21:46.652Z",
+  "sourceUpdatedAt": "2026-11-22T10:10:57.564034Z",
   "sources": [
     {
       "brandId": "goodwill",
       "source": "alltheplaces-goodwill",
-      "sourceUpdatedAt": "2026-10-11T16:21:48.982849Z",
-      "publicCount": 3285,
+      "sourceUpdatedAt": "2026-11-23T20:50:09.019769Z",
+      "publicCount": 3294,
       "coverage": "validated Goodwill dataset with documented location corrections and quarantines"
     },
     {
@@ -14,7 +14,7 @@
       "source": "alltheplaces",
       "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-21-13-32-33/output/savers_ca_us.geojson",
       "sourceUpdatedAt": "2026-11-27T03:35:28.554395Z",
-      "fetchedAt": "2026-11-30T22:36:06.390Z",
+      "fetchedAt": "2026-12-01T16:21:17.764Z",
       "runId": "2026-11-21-13-32-33",
       "sha256": "58b360de61ebdaa56c847e2de14f7090ffd3fc85eb89ea40de06f0b5b0125aea",
       "license": "CC0-1.0",
@@ -28,7 +28,7 @@
       "source": "alltheplaces",
       "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-21-13-32-33/output/buffalo_exchange_us.geojson",
       "sourceUpdatedAt": "2026-11-22T10:10:57.564034Z",
-      "fetchedAt": "2026-11-30T22:36:06.536Z",
+      "fetchedAt": "2026-12-01T16:21:17.940Z",
       "runId": "2026-11-21-13-32-33",
       "sha256": "18da9c46e2c19dee7412c1eaf11043f07786b00bb7f2869be7b92e82dd86d394",
       "license": "CC0-1.0",
@@ -41,19 +41,19 @@
       "brandId": "salvation-army",
       "source": "official-salvation-army-locator",
       "sourceUrl": "https://satruck.org/ThriftStore/",
-      "sourceUpdatedAt": "2026-11-30T22:43:24.515Z",
-      "fetchedAt": "2026-11-30T22:43:24.515Z",
-      "publicCount": 360,
-      "rejectedCount": 971,
-      "queryCount": 296,
+      "sourceUpdatedAt": "2026-12-01T16:21:34.725Z",
+      "fetchedAt": "2026-12-01T16:21:34.725Z",
+      "publicCount": 357,
+      "rejectedCount": 960,
+      "queryCount": 294,
       "coverage": "partial-geographic-queries; nearest10 perZIP; not national completeness"
     },
     {
       "brandId": "out-of-the-closet",
       "source": "official-out-of-the-closet-locator",
       "sourceUrl": "https://outofthecloset.org/locations/",
-      "sourceUpdatedAt": "2026-11-30T22:43:36.039Z",
-      "fetchedAt": "2026-11-30T22:43:36.039Z",
+      "sourceUpdatedAt": "2026-12-01T16:21:46.270Z",
+      "fetchedAt": "2026-12-01T16:21:46.270Z",
       "publicCount": 26,
       "rejectedCount": 0,
       "coverage": "official current locator; national completeness not independently established"
@@ -3869,50 +3869,6 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "0f769469-7f1a-4a8e-8ae7-3204ebb05e7f",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "910e6dd7-4e4a-4282-ba77-c2f037d41ef0",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "e630b937-1a77-4f7b-84f0-9cb9141c7b3f",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "9778e194-3bca-4689-894d-dcf1e808535d",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "9057a06d-9fcd-4ba1-ba8d-7e7d4cadd211",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "b147659f-b4f4-4182-8d38-9b5499fd2a44",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "c27b379e-a90f-4df6-9f46-a5c9cfbea81b",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "e84b5142-0681-4d7f-b4a7-569b1c9dc89f",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "0434ad69-40e6-4a66-bf6d-2289411248c8",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "7c1f3f72-24f8-4daa-8afe-87e792c2c711",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "ad1af90a-d7ed-4286-8733-dd877d7cd795",
-          "reason": "not-public-retail"
-        },
-        {
           "sourceId": "0c35f374-e71c-4c73-9959-d4c01fd08599",
           "reason": "not-public-retail"
         },
@@ -4565,15 +4521,15 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "cdaec6f6-6399-4fd0-bae4-397a688c1c84",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "02239a1b-46b7-4e4c-8407-0153f93d3608",
           "reason": "not-public-retail"
         },
         {
           "sourceId": "178ff76b-0594-4cb4-9f02-09e4bc69d5ab",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "cdaec6f6-6399-4fd0-bae4-397a688c1c84",
           "reason": "not-public-retail"
         },
         {
