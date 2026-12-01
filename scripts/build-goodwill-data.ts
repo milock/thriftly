@@ -30,7 +30,7 @@ import { computeGoodsScore } from "../lib/scoring";
 import { CATCHMENT_RADIUS_MILES } from "../lib/reference-ranges";
 import { assertRefreshQuality, assertSourceSnapshot } from "../lib/refresh-quality";
 import { ATP_MAX_AGE_DAYS } from "../lib/source-health";
-import {parseAtpStores, type AtpSnapshot} from "../lib/atp-stores";
+import {parseAtpStores, describeStateCoverage, type AtpSnapshot} from "../lib/atp-stores";
 import { STATES } from "../lib/cities";
 import { deduplicateStores } from "../lib/store-classification";
 
@@ -135,6 +135,7 @@ function readAtpStores(): Store[] {
   classificationReview=parsed.review;
   const partitions=STATES.map(state=>({state:state.code,sourceUrl:snapshot.sourceUrl,sourceUpdatedAt:snapshot.sourceUpdatedAt,sha256:snapshot.sha256,candidates:snapshot.data.features.filter(f=>f.properties['addr:state']===state.code&&f.properties['addr:country']==='US').length,publicStores:parsed.stores.filter(s=>s.region===state.code).length}));
   const empty=partitions.filter(p=>!p.publicStores).map(p=>p.state);
+  for(const state of empty)console.warn(`::warning::ATP has no shopping location in ${state}: ${JSON.stringify(describeStateCoverage(snapshot,state,parsed))}`);
   if(empty.length)throw new Error(`ATP lacks shopping coverage for: ${empty.join(', ')}`);
   sourceMetadata={source:'alltheplaces-goodwill',sourceUpdatedAt:snapshot.sourceUpdatedAt,runId:snapshot.runId,license:'CC0-1.0',attempts:snapshot.attempts,partitions};
   console.log(`ATP: ${parsed.stores.length} shopping locations; ${parsed.review.length} non-shopping/unknown records withheld; ${parsed.matched} legacy IDs retained`);

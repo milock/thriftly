@@ -41,3 +41,17 @@ export function parseAtpStores(snapshot:AtpSnapshot, previous:Store[]=[]):{store
  }
  return {stores:deduplicateStores(stores),review,matched};
 }
+
+/** Explains an empty state partition: what the release still says about that state,
+ * so a reviewer can tell a closure from an upstream classification or address change.
+ * Lists that state's records and any US record whose city or postcode points there. */
+export function describeStateCoverage(snapshot:AtpSnapshot, state:string, parsed:{stores:Store[];review:Store[]}) {
+ const postcodePrefix:Record<string,RegExp>={DC:/^20[0-5]/};
+ const city:Record<string,RegExp>={DC:/^washington$/i};
+ const rows=snapshot.data.features.filter(f=>{const p=f.properties;
+  return p['addr:state']===state||(!!city[state]?.test(p['addr:city']??'')&&!!postcodePrefix[state]?.test(p['addr:postcode']??''));
+ }).map(f=>{const p=f.properties;const held=parsed.review.find(s=>s.provenance?.sourceId===p.ref);
+  return {ref:p.ref,state:p['addr:state'],city:p['addr:city'],street:p['addr:street_address'],postcode:p['addr:postcode'],categories:p.store_categories??'',
+   withheldAs:held?.facilityType,coordinateReviewReason:held?.sourceTags?.coordinateReviewReason};});
+ return {state,records:rows};
+}
