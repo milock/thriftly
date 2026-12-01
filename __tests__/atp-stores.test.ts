@@ -1,5 +1,6 @@
 import {describe,it,expect,vi} from 'vitest';
-import {parseAtpStores,type AtpSnapshot} from '@/lib/atp-stores';
+import {parseAtpStores,describeStateCoverage,type AtpSnapshot} from '@/lib/atp-stores';
+import type {StoreCoordinateCorrection} from '@/lib/store-coordinate-integrity';
 import {assertSourceSnapshot,isAcceptedSourceUnchanged} from '@/lib/refresh-quality';
 const snapshot=(categories:string):AtpSnapshot=>({sourceUrl:'https://example.com/goodwill.geojson',sourceUpdatedAt:'2026-10-11T16:21:48Z',fetchedAt:'2026-11-04T00:00:00Z',sha256:'hash',runId:'run',data:{features:[{geometry:{type:'Point',coordinates:[-73.98,40.75]},properties:{ref:'stable-guid','addr:country':'US','addr:state':'NY','addr:city':'New York','addr:street_address':'1 Main Street',shop:'charity',store_categories:categories}}]}});
 describe('ATP service categories',()=>{
@@ -47,6 +48,26 @@ describe('ATP service categories',()=>{
   result=parseAtpStores(beeCaves);
   expect(result.stores).toHaveLength(0);
   expect(result.review[0].sourceTags?.coordinateReviewReason).toBe('retail-status-conflict-at-source-address');
+ });
+});
+describe('placeholder pins with a reviewed correction',()=>{
+ const placeholder=()=>{const data=snapshot('Donation Center,Retail Store');Object.assign(data.data.features[0],{geometry:{type:'Point',coordinates:[-106.5348,38.7946]}});
+  Object.assign(data.data.features[0].properties,{ref:'dc-guid','addr:state':'DC','addr:city':'Washington','addr:postcode':'20002','addr:street_address':'1403 New York Avenue, NE'});return data;};
+ const correction:StoreCoordinateCorrection={id:'goodwill/dc-guid',original:{lat:38.7946,lon:-106.5348},corrected:{lat:38.915949875787,lon:-76.9839186454},originalAddress:'1403 New York Avenue, NE, Washington, DC, 20002',sourceUrl:'https://example.org/census',verifiedAt:'2026-12-01T00:00:00Z'};
+ it('withholds the placeholder pin without a correction and explains the empty state',()=>{
+  const data=placeholder();const parsed=parseAtpStores(data);
+  expect(parsed.stores).toHaveLength(0);
+  expect(describeStateCoverage(data,'DC',parsed).records).toEqual([expect.objectContaining({ref:'dc-guid',categories:'Donation Center,Retail Store',withheldAs:'retail',coordinateReviewReason:'shared-source-placeholder-coordinate'})]);
+ });
+ it('publishes the store at the corrected pin with provenance',()=>{
+  const [store]=parseAtpStores(placeholder(),[],new Map([[correction.id,correction]])).stores;
+  expect(store).toMatchObject({id:'goodwill/dc-guid',region:'DC',location:correction.corrected,timezone:'America/New_York'});
+  expect(store.sourceTags).toMatchObject({originalLatitude:'38.7946',originalLongitude:'-106.5348',coordinateSource:'https://example.org/census'});
+  expect(store.sourceTags?.coordinateReviewReason).toBeUndefined();
+ });
+ it('fails closed when the source record drifts from the reviewed correction',()=>{
+  const data=placeholder();data.data.features[0].properties['addr:street_address']='9 Other Street';
+  expect(()=>parseAtpStores(data,[],new Map([[correction.id,correction]]))).toThrow(/review the source and correction/i);
  });
 });
 describe('source freshness',()=>{

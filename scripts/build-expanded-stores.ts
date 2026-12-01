@@ -18,11 +18,12 @@ async function main(){
  const goodwill=read('data/goodwill-us.json');
  const corrections=new Map((read('data/provenance/store-coordinate-corrections.json') as StoreCoordinateCorrection[]).map(correction=>[correction.id,correction]));
  const correctedBaseIds=new Set<string>();
- const base:ScoredStore[]=(goodwill.stores as ScoredStore[]).filter(s=>!goodwillCoordinateReviewReason(s)).map(store=>{
+ // Correct first, then withhold what still fails review, so a reviewed pin can replace a placeholder.
+ const base:ScoredStore[]=(goodwill.stores as ScoredStore[]).map(store=>{
   const corrected=applyStoreCoordinateCorrection(store,corrections.get(store.id));
   if(corrected!==store)correctedBaseIds.add(store.id);
-  return {...corrected,brandId:'goodwill',brand:'Goodwill',sourcingModel:'donation',merchandiseScope:'general'};
- });
+  return {...corrected,brandId:'goodwill',brand:'Goodwill',sourcingModel:'donation',merchandiseScope:'general'} as ScoredStore;
+ }).filter(s=>!goodwillCoordinateReviewReason(s));
  const sources:Record<string,unknown>[]=[];const added:ExpandedStore[]=[];const exclusions:{brandId:string;records:{sourceId:string;reason:string}[]}[]=[];
  const published=existsSync('data/stores-us.json')?read('data/stores-us.json'):{sources:[],stores:[]};
  let priorExclusions:{brandId:string;records:{sourceId:string;reason:string}[]}[]=[];try{priorExclusions=read('data/provenance/expanded-store-sources.json').exclusions??[];}catch{}

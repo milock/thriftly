@@ -33,6 +33,7 @@ import { ATP_MAX_AGE_DAYS } from "../lib/source-health";
 import {parseAtpStores, describeStateCoverage, type AtpSnapshot} from "../lib/atp-stores";
 import { STATES } from "../lib/cities";
 import { deduplicateStores } from "../lib/store-classification";
+import type { StoreCoordinateCorrection } from "../lib/store-coordinate-integrity";
 
 // Overpass mirrors, tried in turn on retry so one throttling/flaky endpoint
 // doesn't leave a state empty. The primary can be overridden via OVERPASS_URL.
@@ -131,7 +132,8 @@ function readAtpStores(): Store[] {
   assertSourceSnapshot(snapshot.sourceUpdatedAt,{maxAgeDays:ATP_MAX_AGE_DAYS,allowHistorical:process.env.ALLOW_HISTORICAL_STORE_SOURCE==='1'});
   const previous=JSON.parse(readFileSync(join(process.cwd(),'data','goodwill-us.json'),'utf8')) as {sourceUpdatedAt?:string;generatedAt?:string;stores:Store[]};
   if(Date.parse(snapshot.sourceUpdatedAt)<Date.parse(previous.sourceUpdatedAt??previous.generatedAt??'')) throw new Error('Refusing to replace a newer store source with an older one');
-  const parsed=parseAtpStores(snapshot,previous.stores);
+  const corrections=new Map((JSON.parse(readFileSync(join(process.cwd(),'data','provenance','store-coordinate-corrections.json'),'utf8')) as StoreCoordinateCorrection[]).map(c=>[c.id,c]));
+  const parsed=parseAtpStores(snapshot,previous.stores,corrections);
   classificationReview=parsed.review;
   const partitions=STATES.map(state=>({state:state.code,sourceUrl:snapshot.sourceUrl,sourceUpdatedAt:snapshot.sourceUpdatedAt,sha256:snapshot.sha256,candidates:snapshot.data.features.filter(f=>f.properties['addr:state']===state.code&&f.properties['addr:country']==='US').length,publicStores:parsed.stores.filter(s=>s.region===state.code).length}));
   const empty=partitions.filter(p=>!p.publicStores).map(p=>p.state);
