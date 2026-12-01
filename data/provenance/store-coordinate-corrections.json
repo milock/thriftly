@@ -152,5 +152,22 @@
     "verifiedAt": "2026-11-06T01:52:47.721242+00:00",
     "reason": "Official operator street address and exact Census street-address match disagree with ATP coordinates",
     "originalAddress": "7026 Maynardville Hwy., Knoxville, TN, 37918"
+  },
+  {
+    "id": "goodwill/a8f9e2a8-57ba-416b-af02-2fbf5c6568fa",
+    "original": {
+      "lat": 38.7946,
+      "lon": -106.5348
+    },
+    "corrected": {
+      "lat": 38.915949875787,
+      "lon": -76.9839186454
+    },
+    "matchedAddress": "1403 NEW YORK AVE NE, WASHINGTON, DC, 20002",
+    "sourceUrl": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=1403+New+York+Avenue+NE%2C+Washington%2C+DC+20002&benchmark=Public_AR_Current&format=json",
+    "operatorSourceUrl": "https://dcgoodwill.org/locations/",
+    "verifiedAt": "2026-12-01T16:10:00.000Z",
+    "reason": "ATP gives this operator-listed store its shared placeholder coordinate; exact Census street-address match",
+    "originalAddress": "1403 New York Avenue, NE, Washington, DC, 20002"
   }
 ]
