@@ -1,22 +1,22 @@
 {
-  "generatedAt": "2026-12-01T16:21:46.652Z",
-  "sourceUpdatedAt": "2026-11-22T10:10:57.564034Z",
+  "generatedAt": "2026-12-07T23:03:13.473Z",
+  "sourceUpdatedAt": "2026-11-28T21:50:16.428500Z",
   "sources": [
     {
       "brandId": "goodwill",
       "source": "alltheplaces-goodwill",
-      "sourceUpdatedAt": "2026-11-23T20:50:09.019769Z",
-      "publicCount": 3294,
+      "sourceUpdatedAt": "2026-11-29T15:46:33.123990Z",
+      "publicCount": 3298,
       "coverage": "validated Goodwill dataset with documented location corrections and quarantines"
     },
     {
       "brandId": "savers",
       "source": "alltheplaces",
-      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-21-13-32-33/output/savers_ca_us.geojson",
-      "sourceUpdatedAt": "2026-11-27T03:35:28.554395Z",
-      "fetchedAt": "2026-12-01T16:21:17.764Z",
-      "runId": "2026-11-21-13-32-33",
-      "sha256": "58b360de61ebdaa56c847e2de14f7090ffd3fc85eb89ea40de06f0b5b0125aea",
+      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/savers_ca_us.geojson",
+      "sourceUpdatedAt": "2026-11-30T18:36:20.952205Z",
+      "fetchedAt": "2026-12-07T22:55:57.261Z",
+      "runId": "2026-11-28-13-32-35",
+      "sha256": "971dbfec248d2ebfb10c95282e7022e5f9b3480b52deeccff35e2a63fada5df1",
       "license": "CC0-1.0",
       "rawCount": 697,
       "publicCount": 207,
@@ -26,11 +26,11 @@
     {
       "brandId": "buffalo-exchange",
       "source": "alltheplaces",
-      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-21-13-32-33/output/buffalo_exchange_us.geojson",
-      "sourceUpdatedAt": "2026-11-22T10:10:57.564034Z",
-      "fetchedAt": "2026-12-01T16:21:17.940Z",
-      "runId": "2026-11-21-13-32-33",
-      "sha256": "18da9c46e2c19dee7412c1eaf11043f07786b00bb7f2869be7b92e82dd86d394",
+      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/buffalo_exchange_us.geojson",
+      "sourceUpdatedAt": "2026-11-28T21:50:16.428500Z",
+      "fetchedAt": "2026-12-07T22:55:57.398Z",
+      "runId": "2026-11-28-13-32-35",
+      "sha256": "0ddcb79ec8b241970bb436803bd6d2eaac06f73b783b77c98fddaea11a2d1fba",
       "license": "CC0-1.0",
       "rawCount": 42,
       "publicCount": 41,
@@ -41,10 +41,10 @@
       "brandId": "salvation-army",
       "source": "official-salvation-army-locator",
       "sourceUrl": "https://satruck.org/ThriftStore/",
-      "sourceUpdatedAt": "2026-12-01T16:21:34.725Z",
-      "fetchedAt": "2026-12-01T16:21:34.725Z",
-      "publicCount": 357,
-      "rejectedCount": 960,
+      "sourceUpdatedAt": "2026-12-07T23:02:54.818Z",
+      "fetchedAt": "2026-12-07T23:02:54.818Z",
+      "publicCount": 370,
+      "rejectedCount": 987,
       "queryCount": 294,
       "coverage": "partial-geographic-queries; nearest10 perZIP; not national completeness"
     },
@@ -52,8 +52,8 @@
       "brandId": "out-of-the-closet",
       "source": "official-out-of-the-closet-locator",
       "sourceUrl": "https://outofthecloset.org/locations/",
-      "sourceUpdatedAt": "2026-12-01T16:21:46.270Z",
-      "fetchedAt": "2026-12-01T16:21:46.270Z",
+      "sourceUpdatedAt": "2026-12-07T23:03:06.394Z",
+      "fetchedAt": "2026-12-07T23:03:06.394Z",
       "publicCount": 26,
       "rejectedCount": 0,
       "coverage": "official current locator; national completeness not independently established"
@@ -1627,11 +1627,11 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "CDC2197",
+          "sourceId": "2197",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2197",
+          "sourceId": "CDC2197",
           "reason": "outside-us-coverage"
         },
         {
@@ -2003,11 +2003,11 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "2150",
+          "sourceId": "CDC2150",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "CDC2150",
+          "sourceId": "2150",
           "reason": "outside-us-coverage"
         },
         {
@@ -2015,19 +2015,19 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "2131",
-          "reason": "outside-us-coverage"
-        },
-        {
           "sourceId": "CDC2131",
           "reason": "outside-us-coverage"
         },
         {
-          "sourceId": "2055",
+          "sourceId": "2131",
           "reason": "outside-us-coverage"
         },
         {
           "sourceId": "CDC2055",
+          "reason": "outside-us-coverage"
+        },
+        {
+          "sourceId": "2055",
           "reason": "outside-us-coverage"
         }
       ]
@@ -2085,6 +2085,14 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "7065ee80-dcc1-4d10-82a4-fe5c4e8bc9cb",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "5fdf626a-0f78-45f7-9327-9430495f9ce7",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "af0f0de3-22a8-426f-89d1-66d51c0d622a",
           "reason": "not-public-retail"
         },
@@ -2094,6 +2102,10 @@
         },
         {
           "sourceId": "9b65d660-419a-43da-ba06-2d27724e83f4",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "cb73840c-d4e7-4793-a880-16e3c2dc4488",
           "reason": "not-public-retail"
         },
         {
@@ -2182,10 +2194,6 @@
         },
         {
           "sourceId": "1c932be8-ee6b-4d0f-a7e6-6e560f99b242",
-          "reason": "not-public-retail"
-        },
-        {
-          "sourceId": "d6f0c882-5352-4e2a-b331-2e1eb91f80b2",
           "reason": "not-public-retail"
         },
         {
@@ -2737,6 +2745,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "c30428c8-6d78-48b0-b6c8-aa0455dfbb22",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "0e992503-0583-4b86-ab1d-79ee60d9d814",
           "reason": "not-public-retail"
         },
@@ -3022,6 +3034,10 @@
         },
         {
           "sourceId": "83d6cedb-757b-4058-8471-b6910f9406fb",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "6f5e9458-0073-4ae3-9be0-97f643903827",
           "reason": "not-public-retail"
         },
         {
@@ -3329,6 +3345,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "a2e609c9-5a33-471d-9d68-693ca27938fa",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "3c83135b-b2a7-4d40-93c8-74c1f99e7f1e",
           "reason": "not-public-retail"
         },
@@ -3633,6 +3653,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "4020da9d-045d-4825-a26a-8ad3c470f358",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "bffa46ee-8bd2-447f-b452-7b3541a0ff8d",
           "reason": "not-public-retail"
         },
@@ -3642,6 +3666,10 @@
         },
         {
           "sourceId": "b95db468-f59a-4384-b784-ee19f054ff73",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "f08ce709-6657-4e53-9e97-49abbca3682c",
           "reason": "not-public-retail"
         },
         {
@@ -3701,6 +3729,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "20d13f6c-e640-4720-88c4-ba9ec5ff3a87",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "421e6699-5147-457f-9999-76533ac6ce65",
           "reason": "not-public-retail"
         },
@@ -3718,6 +3750,10 @@
         },
         {
           "sourceId": "11d6d146-d9dd-4ba5-b4cf-25fc85ce3704",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "4b20c163-08d8-469c-8fbb-8aff6cf0edf6",
           "reason": "not-public-retail"
         },
         {
@@ -3846,6 +3882,10 @@
         },
         {
           "sourceId": "8669eb6d-79cf-4a7a-881f-8dfed33aee08",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "ef315552-fa38-4311-895f-ee2a90ec464f",
           "reason": "not-public-retail"
         },
         {
@@ -4122,6 +4162,10 @@
         },
         {
           "sourceId": "34bff3d5-29bf-4312-bb0b-9615cde2e310",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "07f58fbe-396b-4e72-8458-8540fd3eb1bd",
           "reason": "not-public-retail"
         },
         {
@@ -4553,6 +4597,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "8b7abaef-df48-4de0-b97f-d76fddee352d",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "c5d3415b-8fea-446c-92b5-7531ef9c908d",
           "reason": "not-public-retail"
         },
@@ -4614,6 +4662,10 @@
         },
         {
           "sourceId": "a6468aa0-20ba-4b6f-9094-59f313aa5c56",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "182fe7bf-e8f0-4631-8fd3-6118a6d1e2e9",
           "reason": "not-public-retail"
         },
         {
@@ -4697,6 +4749,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "fe046ee6-14e3-4d8b-a1c2-5557173110ce",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "12b504d4-b99f-4a42-bae5-aa163d9aa8ea",
           "reason": "not-public-retail"
         },
@@ -4714,6 +4770,10 @@
         },
         {
           "sourceId": "bcfa30c1-e47d-4e75-9f27-2e0e2b000beb",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "580f0745-9d0c-405d-9b39-3ba0357d1cf1",
           "reason": "not-public-retail"
         },
         {
@@ -4774,6 +4834,10 @@
         },
         {
           "sourceId": "7cfe0f58-6723-4b53-835d-0ec68ef126b3",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "0c9bdecb-fc58-4c47-aae7-18c1c600ce09",
           "reason": "not-public-retail"
         },
         {
@@ -5009,6 +5073,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "07d3d0bc-564d-4aae-a14c-918994f40763",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "cf6f3836-f17f-4ebb-903a-87c06cbb6ce6",
           "reason": "not-public-retail"
         },
@@ -5213,6 +5281,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "ee0b37bf-f7f5-44bf-bf11-53ddc0837df2",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "f990422f-0acf-4587-94bf-50b4225fa14e",
           "reason": "not-public-retail"
         },
@@ -5245,6 +5317,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "f4d8581c-a4d2-4d63-86f4-790f4a9b9428",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "4c221706-c1ee-49ea-b60a-85152041f026",
           "reason": "not-public-retail"
         },
@@ -5273,11 +5349,27 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "9a1a6775-2790-4044-9198-268751f3326c",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "e8eee622-9f8e-4f73-b37c-541d698bea59",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "6f7f2676-f4d7-48d0-8e85-9705e1eab717",
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "be4e7795-f27b-4be1-8b52-9cdb34221e50",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "2fdcb68d-6af8-4f67-b58f-11c4b1fc6ba9",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "21225cfe-e1dc-44b5-9df3-b0b74006b6c0",
           "reason": "not-public-retail"
         },
         {
@@ -5661,6 +5753,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "8b950696-a75c-4ff4-b2ca-39ec00fd8781",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "2796ded2-3b7d-456a-825a-1383f57aee8f",
           "reason": "not-public-retail"
         },
@@ -5705,6 +5801,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "58f88806-46d6-4340-b0cc-1669ce78e177",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "aa777074-bdc7-4077-b83e-4675bb54e634",
           "reason": "not-public-retail"
         },
@@ -5737,6 +5837,10 @@
           "reason": "not-public-retail"
         },
         {
+          "sourceId": "a8ada894-5f62-4f1d-b46a-6054f9d0ff22",
+          "reason": "not-public-retail"
+        },
+        {
           "sourceId": "9cda7846-cab1-4c5e-b4dc-3bd5eb2e2e1b",
           "reason": "not-public-retail"
         },
@@ -5766,6 +5870,10 @@
         },
         {
           "sourceId": "3d45bda9-900f-456f-a744-87d5a0c1b940",
+          "reason": "not-public-retail"
+        },
+        {
+          "sourceId": "7bb5ae66-4123-49df-9f61-62c1dd54db9f",
           "reason": "not-public-retail"
         },
         {
