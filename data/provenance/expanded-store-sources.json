@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-07T23:03:13.473Z",
-  "sourceUpdatedAt": "2026-11-28T21:50:16.428500Z",
+  "generatedAt": "2026-12-15T06:46:39.495Z",
+  "sourceUpdatedAt": "2026-11-29T15:46:33.123990Z",
   "sources": [
     {
       "brandId": "goodwill",
@@ -12,11 +12,11 @@
     {
       "brandId": "savers",
       "source": "alltheplaces",
-      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/savers_ca_us.geojson",
-      "sourceUpdatedAt": "2026-11-30T18:36:20.952205Z",
-      "fetchedAt": "2026-12-07T22:55:57.261Z",
-      "runId": "2026-11-28-13-32-35",
-      "sha256": "971dbfec248d2ebfb10c95282e7022e5f9b3480b52deeccff35e2a63fada5df1",
+      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-12-05-13-32-33/output/savers_ca_us.geojson",
+      "sourceUpdatedAt": "2026-12-07T18:10:56.290516Z",
+      "fetchedAt": "2026-12-15T06:39:25.300Z",
+      "runId": "2026-12-05-13-32-33",
+      "sha256": "739fae859817effa8300f40f66ae95e3363038fae795bd27e20537a8b5caee4d",
       "license": "CC0-1.0",
       "rawCount": 697,
       "publicCount": 207,
@@ -26,11 +26,11 @@
     {
       "brandId": "buffalo-exchange",
       "source": "alltheplaces",
-      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-11-28-13-32-35/output/buffalo_exchange_us.geojson",
-      "sourceUpdatedAt": "2026-11-28T21:50:16.428500Z",
-      "fetchedAt": "2026-12-07T22:55:57.398Z",
-      "runId": "2026-11-28-13-32-35",
-      "sha256": "0ddcb79ec8b241970bb436803bd6d2eaac06f73b783b77c98fddaea11a2d1fba",
+      "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-12-05-13-32-33/output/buffalo_exchange_us.geojson",
+      "sourceUpdatedAt": "2026-12-05T21:28:44.959265Z",
+      "fetchedAt": "2026-12-15T06:39:25.485Z",
+      "runId": "2026-12-05-13-32-33",
+      "sha256": "58873fab212b68c123c001821b3903550bc0360dc11f57c910386bfba4fa3850",
       "license": "CC0-1.0",
       "rawCount": 42,
       "publicCount": 41,
@@ -41,8 +41,8 @@
       "brandId": "salvation-army",
       "source": "official-salvation-army-locator",
       "sourceUrl": "https://satruck.org/ThriftStore/",
-      "sourceUpdatedAt": "2026-12-07T23:02:54.818Z",
-      "fetchedAt": "2026-12-07T23:02:54.818Z",
+      "sourceUpdatedAt": "2026-12-15T06:46:26.284Z",
+      "fetchedAt": "2026-12-15T06:46:26.284Z",
       "publicCount": 370,
       "rejectedCount": 987,
       "queryCount": 294,
@@ -52,8 +52,8 @@
       "brandId": "out-of-the-closet",
       "source": "official-out-of-the-closet-locator",
       "sourceUrl": "https://outofthecloset.org/locations/",
-      "sourceUpdatedAt": "2026-12-07T23:03:06.394Z",
-      "fetchedAt": "2026-12-07T23:03:06.394Z",
+      "sourceUpdatedAt": "2026-12-15T06:46:37.893Z",
+      "fetchedAt": "2026-12-15T06:46:37.893Z",
       "publicCount": 26,
       "rejectedCount": 0,
       "coverage": "official current locator; national completeness not independently established"
@@ -4633,7 +4633,7 @@
           "reason": "not-public-retail"
         },
         {
-          "sourceId": "86a9fb41-eaf2-436f-b1e3-8ec19b6e8ff7",
+          "sourceId": "78461568-4aac-4e11-b75f-e548ba639c5e",
           "reason": "not-public-retail"
         },
         {
