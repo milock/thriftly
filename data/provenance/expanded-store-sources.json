@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T06:46:39.495Z",
+  "generatedAt": "2026-12-21T19:06:08.643Z",
   "sourceUpdatedAt": "2026-11-29T15:46:33.123990Z",
   "sources": [
     {
@@ -14,7 +14,7 @@
       "source": "alltheplaces",
       "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-12-05-13-32-33/output/savers_ca_us.geojson",
       "sourceUpdatedAt": "2026-12-07T18:10:56.290516Z",
-      "fetchedAt": "2026-12-15T06:39:25.300Z",
+      "fetchedAt": "2026-12-21T18:57:45.310Z",
       "runId": "2026-12-05-13-32-33",
       "sha256": "739fae859817effa8300f40f66ae95e3363038fae795bd27e20537a8b5caee4d",
       "license": "CC0-1.0",
@@ -28,7 +28,7 @@
       "source": "alltheplaces",
       "sourceUrl": "https://alltheplaces-data.openaddresses.io/runs/2026-12-05-13-32-33/output/buffalo_exchange_us.geojson",
       "sourceUpdatedAt": "2026-12-05T21:28:44.959265Z",
-      "fetchedAt": "2026-12-15T06:39:25.485Z",
+      "fetchedAt": "2026-12-21T18:57:45.420Z",
       "runId": "2026-12-05-13-32-33",
       "sha256": "58873fab212b68c123c001821b3903550bc0360dc11f57c910386bfba4fa3850",
       "license": "CC0-1.0",
@@ -41,8 +41,8 @@
       "brandId": "salvation-army",
       "source": "official-salvation-army-locator",
       "sourceUrl": "https://satruck.org/ThriftStore/",
-      "sourceUpdatedAt": "2026-12-15T06:46:26.284Z",
-      "fetchedAt": "2026-12-15T06:46:26.284Z",
+      "sourceUpdatedAt": "2026-12-21T19:05:56.702Z",
+      "fetchedAt": "2026-12-21T19:05:56.702Z",
       "publicCount": 370,
       "rejectedCount": 987,
       "queryCount": 294,
@@ -52,8 +52,8 @@
       "brandId": "out-of-the-closet",
       "source": "official-out-of-the-closet-locator",
       "sourceUrl": "https://outofthecloset.org/locations/",
-      "sourceUpdatedAt": "2026-12-15T06:46:37.893Z",
-      "fetchedAt": "2026-12-15T06:46:37.893Z",
+      "sourceUpdatedAt": "2026-12-21T19:06:08.123Z",
+      "fetchedAt": "2026-12-21T19:06:08.123Z",
       "publicCount": 26,
       "rejectedCount": 0,
       "coverage": "official current locator; national completeness not independently established"

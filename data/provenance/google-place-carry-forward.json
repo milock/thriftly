@@ -1,38 +1,14 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-15T06:50:57.050Z",
-  "count": 4,
+  "checkedAt": "2026-12-21T19:20:55.989Z",
+  "count": 1,
   "records": [
     {
-      "storeId": "salvation-army/1e79d2d1-e99d-462e-b2f3-c1d0d0edb839",
-      "placeId": "ChIJDWaQ5I6awoARt_7F6kB9xWg",
-      "previousFingerprint": "a8b6997639fd3b811810c98577170bf9b2e4a16f0b9e600758d3ddb721224504",
-      "identityFingerprint": "b088a43f712659d434d9223701d2481365d5e6a971a33c4c594be482d2c56d59",
-      "movedMeters": 71,
-      "basis": "same-street"
-    },
-    {
-      "storeId": "salvation-army/39679b27-dc54-4242-a78f-9de7088fb2c7",
-      "placeId": "ChIJHfg0dpYw-4kRt03sVS1wCwc",
-      "previousFingerprint": "4eacfd0fab1a5daedbd2ee781561b5f86dbbc4cc7942aefa45213da88bb8b321",
-      "identityFingerprint": "b93a1c08d7f690c15c8a522bed25f0b1f57e2ff1fe9148126014c726d0e1884a",
-      "movedMeters": 3,
-      "basis": "same-street"
-    },
-    {
-      "storeId": "salvation-army/5bf2b4fc-23d1-41bf-b064-1af1ac6a287e",
-      "placeId": "ChIJY5uEesqR5IkRNCqE7HZXAgw",
-      "previousFingerprint": "6fa324a112cf8b500fbb8c63f615e332f85cc046823f26136d4034281835f4b5",
-      "identityFingerprint": "43bbfb47653d8274a644bcdd2d9adb23fcd8fbf1cba9aeb5c8cdbff239398503",
-      "movedMeters": 6,
-      "basis": "same-street"
-    },
-    {
-      "storeId": "salvation-army/fb80ee91-488f-4ce3-af6c-777fbf895a54",
-      "placeId": "ChIJaakUZ_iE5IkR8nD0_hG2K_w",
-      "previousFingerprint": "e10a842f94b5fc3100eab6d9aaed61af908def7e94c98b3fae189ebd5470abd0",
-      "identityFingerprint": "0cb278ffe57814db246f9b3e3f56cc76a092e18212129c990e9a9807124c9c7f",
-      "movedMeters": 6,
+      "storeId": "salvation-army/fd7c8b02-68db-4121-92e0-b79787cfa442",
+      "placeId": "ChIJbR8lvf5K5IkRoXrfiaF14A0",
+      "previousFingerprint": "85625e11508d8cd633cfda4949cb3243d57a363e8a3fee366e69ebf51a18a9e0",
+      "identityFingerprint": "0933145bc2cbeb7dff990e496112e959717b705e9db0a8c18865738a43d79ed9",
+      "movedMeters": 9,
       "basis": "same-street"
     }
   ]
