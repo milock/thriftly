@@ -3,7 +3,8 @@
 import { useTranslations, useLocale } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { track } from "@vercel/analytics";
 import { SlidersHorizontal, List as ListIcon, Map as MapIcon, ChevronDown, ArrowRight } from "lucide-react";
 import type { LatLng, ScoredStore, NearestHint } from "@/lib/types";
 import { parseStoreFilterIds } from "@/lib/brands";
@@ -166,6 +167,12 @@ export default function SearchPage({initialStores = [], initialQuery = null, ini
     setSelectedId(null);
   };
 
+  // One event per visit: sliders change many times, and the values are not needed.
+  const filterTracked = useRef(false);
+  const changeFilters = (next: Filters) => {
+    if (!filterTracked.current) { filterTracked.current = true; track("Filter"); }
+    setFilters(next);
+  };
   const filterCount = Number(filters.departments.length > 0) + Number(filters.brandIds.length > 0) + Number(filters.minScore > 0) + Number(filters.openNowOnly) + Number(filters.sort !== "score") + Number(filters.radiusMiles !== DEFAULT_FILTERS.radiusMiles);
   const hoursAvailable = stores.some(s => storeOpenNow(s) !== null);
   const resetFilters = () => setFilters({...DEFAULT_FILTERS, radiusMiles: filters.radiusMiles});
@@ -272,7 +279,7 @@ export default function SearchPage({initialStores = [], initialQuery = null, ini
               >
                 <div className="overflow-hidden">
                   <div className="max-h-[42dvh] overflow-y-auto overscroll-contain px-5 pb-4 pt-1">
-                    <FilterPanel filters={filters} onChange={setFilters} hoursAvailable={hoursAvailable} />
+                    <FilterPanel filters={filters} onChange={changeFilters} hoursAvailable={hoursAvailable} />
                     {filterCount > 0 && <button type="button" className="mt-3 min-h-11 text-sm font-medium underline underline-offset-4" onClick={() => setFilters(DEFAULT_FILTERS)}>{t("resetFilters")}</button>}
                   </div>
                 </div>
@@ -321,7 +328,7 @@ export default function SearchPage({initialStores = [], initialQuery = null, ini
                   <SheetTitle>{t("filters")}{filterCount > 0 && <span className="tabular ms-1">({filterCount})</span>}</SheetTitle>
                 </SheetHeader>
                 <div className="min-h-0 overflow-y-auto overscroll-contain px-5 py-5">
-                  <FilterPanel filters={filters} onChange={setFilters} hoursAvailable={hoursAvailable} />
+                  <FilterPanel filters={filters} onChange={changeFilters} hoursAvailable={hoursAvailable} />
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2 border-t px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
                   {filterCount > 0 && <button type="button" className="min-h-11 px-2 text-sm font-medium underline underline-offset-4" onClick={() => setFilters(DEFAULT_FILTERS)}>{t("resetFilters")}</button>}
