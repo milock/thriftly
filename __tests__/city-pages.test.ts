@@ -24,8 +24,8 @@ describe('city page titles', () => {
   it('reads naturally in English', () => {
     const pages = JSON.parse(readFileSync('messages/pages/en.json', 'utf8'));
     const text = (key: string, count: number) => new IntlMessageFormat(pages[key], 'en').format({count, place: 'Tampa, FL', radius: 20});
-    expect(text('cityMetaHours', 23)).toBe('Goodwill near Tampa, FL: 23 locations, hours & map');
-    expect(text('cityMeta', 1)).toBe('Goodwill near Tampa, FL: 1 location, phone numbers & map');
+    expect(text('cityMetaHours', 23)).toBe('Goodwill near Tampa, FL: 23 locations, hours & directions');
+    expect(text('cityMeta', 1)).toBe('Goodwill near Tampa, FL: 1 location, phone numbers & directions');
     expect(text('cityDescriptionHours', 23)).toBe('Hours, addresses, phone numbers and directions for 23 Goodwill stores within 20 miles of Tampa, FL. Compare them on one map before you go.');
   });
 });
