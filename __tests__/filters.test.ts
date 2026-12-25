@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { applyFilters, DEFAULT_FILTERS } from "@/lib/filters";
 import type { ScoredStore } from "@/lib/types";
 
@@ -27,5 +27,8 @@ describe("applyFilters", () => {
 it("open-now filter includes only stores with confirmed local hours", () => {
   const known = { ...store("known", 80, 2), openingHours: "24/7", timezone: "America/Los_Angeles" };
   const unknown = { ...store("unknown", 80, 2), openingHours: "24/7" };
-  expect(applyFilters([known, unknown], { ...DEFAULT_FILTERS, openNowOnly: true }).map((s) => s.id)).toEqual(["known"]);
+  vi.useFakeTimers({ now: new Date("2026-05-20T19:00:00Z") });
+  try {
+    expect(applyFilters([known, unknown], { ...DEFAULT_FILTERS, openNowOnly: true }).map((s) => s.id)).toEqual(["known"]);
+  } finally { vi.useRealTimers(); }
 });
