@@ -22,6 +22,8 @@
   "weekdaysShort": "lun mar mié jue vie sáb dom",
   "closedDay": "cerrado",
   "hoursNotListed": "Horario no disponible. Consulta con la tienda antes de ir.",
+  "holidayHours": "Hoy el horario puede variar por ser festivo",
+  "usualHours": "Horario habitual",
   "today": "Hoy",
   "closedNow": "Cerrado ahora",
   "radius": "Radio de búsqueda",

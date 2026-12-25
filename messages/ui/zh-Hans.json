@@ -22,6 +22,8 @@
   "weekdaysShort": "周一 周二 周三 周四 周五 周六 周日",
   "closedDay": "休息",
   "hoursNotListed": "未收录营业时间，出发前请与门店确认。",
+  "holidayHours": "今天是节假日，营业时间可能不同",
+  "usualHours": "平时营业时间",
   "today": "今天",
   "closedNow": "现已打烊",
   "radius": "搜索半径",

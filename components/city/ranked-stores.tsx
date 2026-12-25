@@ -10,7 +10,7 @@ import { safeWebsiteUrl, formatDistance, formatPhone, telUrl } from "@/lib/forma
 import { parseHours, summarizeWeek } from "@/lib/hours";
 import { Navigation, ExternalLink, Clock, Phone } from "lucide-react";
 import type { ScoredStore } from "@/lib/types";
-import {storeOpenNow} from "@/lib/store-status";
+import {holidayHoursLikely, storeOpenNow} from "@/lib/store-status";
 import { scoreColor } from "@/lib/score-color";
 import { nearestFirst } from "@/lib/distance";
 
@@ -51,6 +51,7 @@ export function RankedStores({ stores, cityName, radiusMiles }: { stores: Scored
               <Clock className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
               {week ? <span>
                 <span className="sr-only">{t("hours")}: </span>
+                {inBrowser && holidayHoursLikely(new Date(), s.timezone) && <>{t("holidayHours")} · </>}
                 {open !== null && <><span className={open ? "text-brand" : "text-muted-foreground"}>{t(open ? "open" : "closedNow")}</span> · </>}
                 {summarizeWeek(week, locale, dayNames, { closed: t("closedDay"), allDay: t("allDay") })}
               </span> : <span>{t("hoursNotListed")}</span>}

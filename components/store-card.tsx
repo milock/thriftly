@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { ScoreDetails } from "@/components/score-details";
 import { ListingDetails } from "@/components/listing-details";
 import { StoreHours } from "@/components/store-hours";
-import {storeOpenNow} from "@/lib/store-status";
+import {holidayHoursLikely, storeOpenNow} from "@/lib/store-status";
 import { scoreTier } from "@/lib/score-color";
 import {
   formatDistance,
@@ -40,6 +40,7 @@ export function StoreCard({ store, rank, selected, highest = false, onSelect }: 
   const tier = scoreTier(store.score.total);
   const week = parseHours(store.openingHours);
   const open = storeOpenNow(store);
+  const holiday = holidayHoursLikely(new Date(), store.timezone);
   const today = todayHours(week, new Date(), store.timezone, locale, { closed: t("closed"), allDay: t("allDay") });
   const best = scored && highest;
   const expanded = selected;
@@ -91,9 +92,10 @@ export function StoreCard({ store, rank, selected, highest = false, onSelect }: 
         <p data-store-hours={week ? "listed" : "unknown"} className={cn("col-span-2 flex items-start gap-1.5 text-sm leading-relaxed", !week && "text-muted-foreground")}>
           <Clock className="mt-1 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
           {week ? <span>
+            {holiday && <>{t("holidayHours")} · </>}
             {open !== null && <span className={cn("font-medium", open ? "text-brand" : "text-muted-foreground")}>{t(open ? "open" : "closedNow")}</span>}
             {open !== null && today && <> · </>}
-            {today && <>{t("today")}: {today}</>}
+            {today && <>{t(holiday ? "usualHours" : "today")}: {today}</>}
           </span> : <span>{t("hoursNotListed")}</span>}
         </p>
         <div className="col-span-2 flex items-end justify-between gap-3">

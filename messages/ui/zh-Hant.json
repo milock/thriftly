@@ -22,6 +22,8 @@
   "weekdaysShort": "週一 週二 週三 週四 週五 週六 週日",
   "closedDay": "休息",
   "hoursNotListed": "未收錄營業時間，出發前請與門市確認。",
+  "holidayHours": "今天是節假日，營業時間可能不同",
+  "usualHours": "平時營業時間",
   "today": "今天",
   "closedNow": "現已打烊",
   "radius": "搜尋半徑",
