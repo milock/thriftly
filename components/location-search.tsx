@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@vercel/analytics";
 import { useTranslations } from "next-intl";
 
 import { useEffect, useRef, useState, useId } from "react";
@@ -68,6 +69,7 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
     setSuggestions([]);
     setLoading(false);
     setOpen(false);
+    track("Search", { method: "suggestion" });
     onLocate({ lat: s.lat, lon: s.lon });
   }
 
@@ -77,8 +79,10 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
     setError(null);
     try {
       const location = await geocodeAddress(query, bias);
-      if (location) onLocate(location);
-      else setError(t("geocodeError"));
+      if (location) {
+        track("Search", { method: "typed" });
+        onLocate(location);
+      } else setError(t("geocodeError"));
     } catch {
       setError(t("geocodeError"));
     } finally {
@@ -114,6 +118,7 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setLocating(false);
+        track("Search", { method: "my location" });
         onLocate({ lat: pos.coords.latitude, lon: pos.coords.longitude });
       },
       () => { setLocating(false); setError(t("locationError")); },
