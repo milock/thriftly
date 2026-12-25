@@ -1,6 +1,7 @@
 import type { LatLng, Store } from '@/lib/types';
 import { haversineMiles } from '@/lib/distance';
 import { listingIdentityFingerprint } from '@/lib/google-place-registry';
+import { normalizeOsmHours } from '@/lib/hours-source';
 
 /**
  * Free, independent identity check for listings Google never confirmed.
@@ -9,8 +10,9 @@ import { listingIdentityFingerprint } from '@/lib/google-place-registry';
  * the same place: within 60 m, or within 150 m with the same street number. OSM is
  * mapped by volunteers from the street, separately from the operator locators the
  * registry is built from, so agreement between the two is meaningful evidence that
- * a public shop exists there. OSM data stays a check only: no OSM-only records are
- * published, and only the OSM element id is kept (attributed on the site).
+ * a public shop exists there. No OSM-only records are published. Two things are kept,
+ * in an ODbL-labelled file and attributed on the site: the OSM element id, and the
+ * shop's opening hours when they can be read without guessing.
  */
 export const NEAR_METERS = 60;
 export const ADDRESS_METERS = 150;
@@ -22,6 +24,8 @@ export interface OsmSnapshot { source: 'openstreetmap-overpass'; license: 'ODbL-
 export interface StoreCorroboration {
   storeId: string; osmId: string; identityFingerprint: string;
   distanceMeters: number; basis: 'osm-brand-nearby' | 'osm-brand-and-street-number'; checkedAt: string;
+  /** Normalized OSM opening_hours. Absent when missing or not fully understood. */
+  openingHours?: string;
 }
 export interface CorroborationRegistry { version: 1; osmBase?: string; records: StoreCorroboration[] }
 
@@ -95,7 +99,9 @@ export function corroborateStores(stores: readonly Store[], elements: readonly O
     if (!matches.length) continue;
     if (matches.some(match => meters(match.element, matches[0].element) > 50)) continue;
     const best = matches[0];
-    proposals.push({storeId: store.id, osmId: best.element.id, identityFingerprint: listingIdentityFingerprint(store), distanceMeters: Math.round(best.distance), basis: best.basis, checkedAt});
+    // A shop's node and its building outline are one place; either may carry the hours.
+    const openingHours = matches.map(match => normalizeOsmHours(match.element.tags.opening_hours)).find(Boolean);
+    proposals.push({storeId: store.id, osmId: best.element.id, identityFingerprint: listingIdentityFingerprint(store), distanceMeters: Math.round(best.distance), basis: best.basis, checkedAt, ...(openingHours ? {openingHours} : {})});
   }
   const claims = new Map<string, number>();
   for (const proposal of proposals) claims.set(proposal.osmId, (claims.get(proposal.osmId) ?? 0) + 1);
@@ -110,17 +116,24 @@ export function parseCorroborationRegistry(value: unknown): CorroborationRegistr
     typeof row.identityFingerprint === 'string' && /^[a-f0-9]{64}$/.test(row.identityFingerprint) &&
     Number.isFinite(row.distanceMeters) && row.distanceMeters >= 0 && row.distanceMeters <= ADDRESS_METERS &&
     (row.basis === 'osm-brand-nearby' || row.basis === 'osm-brand-and-street-number') &&
-    typeof row.checkedAt === 'string' && Number.isFinite(Date.parse(row.checkedAt)));
+    typeof row.checkedAt === 'string' && Number.isFinite(Date.parse(row.checkedAt)))
+    // Unreadable hours are dropped; the identity match still stands without them.
+    .map(({openingHours, ...row}) => typeof openingHours === 'string' && normalizeOsmHours(openingHours) === openingHours ? {...row, openingHours} : row);
   return {version: 1, osmBase: typeof (value as CorroborationRegistry).osmBase === 'string' ? (value as CorroborationRegistry).osmBase : undefined, records};
 }
 
 /** Current listings whose identity is unchanged since OSM corroborated them. */
 export function corroboratedStoreIds(stores: readonly Store[], registry: CorroborationRegistry): ReadonlySet<string> {
+  return new Set(currentCorroborations(stores, registry).keys());
+}
+
+/** The same rows, keyed by listing, for the hours they carry. */
+export function currentCorroborations(stores: readonly Store[], registry: CorroborationRegistry): ReadonlyMap<string, StoreCorroboration> {
   const candidates = new Map(stores.map(store => [store.id, store]));
   const counts = new Map<string, number>();
   for (const row of registry.records) counts.set(row.storeId, (counts.get(row.storeId) ?? 0) + 1);
-  return new Set(registry.records.filter(row => {
+  return new Map(registry.records.filter(row => {
     const store = candidates.get(row.storeId);
     return store && counts.get(row.storeId) === 1 && row.identityFingerprint === listingIdentityFingerprint(store);
-  }).map(row => row.storeId));
+  }).map(row => [row.storeId, row]));
 }

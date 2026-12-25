@@ -41,6 +41,7 @@ export function ListingDetails({store, actions}: {store: Store; actions?: ReactN
         <p>{t("source")}: {sourceUrl ? <a className="underline underline-offset-2" href={sourceUrl} target="_blank" rel="noopener noreferrer">{source?.source === "official-independent-website" ? t("operatorWebsite") : sourceNames[source!.source] ?? source!.source}</a> : source?.source ?? t("unknown")}</p>
         <p>{t("retrieved")}: <time dateTime={source?.fetchedAt}>{date(source?.fetchedAt)}</time></p>
         {source?.sourceUpdatedAt && <p>{t("sourceDate")}: <time dateTime={source.sourceUpdatedAt}>{date(source.sourceUpdatedAt)}</time></p>}
+        {store.openingHours && <p>{store.hoursSource === "openstreetmap" ? <>{t("hoursFromOsm")} <a className="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></> : t("hoursFromOperator")}</p>}
         {hasOnlineVerification(store) ? <><p className="font-medium text-foreground">{t("verifiedOnline", {date: date(store.verification!.checkedAt)})}</p><p>{t("verificationMethod")}</p></> : <p>{t("sourceOnly")}</p>}
       </InfoDisclosure>
       {evidence.length > 0 && <InfoDisclosure label={t("details")} icon={<ListChecks className="size-4" aria-hidden />}>

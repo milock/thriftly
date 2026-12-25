@@ -30,6 +30,8 @@
   "accessVintage": "EPA 資料：2021 年發布版",
   "partialCensus": "部分人口普查指標目前無法取得。",
   "retrieved": "來源取得時間",
+  "hoursFromOsm": "營業時間由志工標註，可能已過時。出發前請致電確認，節假日尤其如此。",
+  "hoursFromOperator": "營業時間由門市營運方提供，節假日可能有所不同。",
   "independent": "獨立商店",
   "verifiedOnline": "線上查證：{date}",
   "verificationMethod": "我們查閱了營運方網站，核對其是否為零售店、地址和當地營運方。未進行實地到訪。",

@@ -30,6 +30,8 @@
   "accessVintage": "Datos de la EPA: versión de 2021",
   "partialCensus": "Algunos factores del censo no están disponibles.",
   "retrieved": "Fuente obtenida",
+  "hoursFromOsm": "El horario lo registran voluntarios y puede estar desactualizado. Llama antes de ir, sobre todo en días festivos.",
+  "hoursFromOperator": "El horario proviene del operador de la tienda. Puede cambiar en días festivos.",
   "independent": "Tienda independiente",
   "verifiedOnline": "Verificada en línea: {date}",
   "verificationMethod": "Consultamos el sitio web del operador para comprobar que se trata de una tienda minorista, así como la dirección y el operador local. No hicimos una visita presencial.",

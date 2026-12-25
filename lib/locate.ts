@@ -6,7 +6,8 @@ import { computeVisitScore } from "@/lib/visit-score";
 import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { matchesBrands } from "@/lib/brands";
 import { confirmedPlaceIds, parseGooglePlaceRegistry } from "@/lib/google-place-registry";
-import { corroboratedStoreIds, parseCorroborationRegistry } from "@/lib/osm-corroboration";
+import { currentCorroborations, parseCorroborationRegistry, type StoreCorroboration } from "@/lib/osm-corroboration";
+import { parseStoreHoursText } from "@/lib/hours-source";
 
 // The bundled, pre-scored national store dataset (built by the weekly job from
 // classified source snapshots). Read once and memoized. This is the primary data source:
@@ -38,6 +39,14 @@ function dataset(): Dataset {
   }
   return datasetCache;
 }
+/** The operator's own hours first, then the matched OpenStreetMap shop's. */
+function withHours(store: ScoredStore, corroboration: StoreCorroboration | undefined): ScoredStore {
+  const operator = store.openingHours ?? parseStoreHoursText(store.sourceTags?.storeHoursDescription);
+  if (operator) return {...store, openingHours: operator, hoursSource: 'operator'};
+  // The operator says something we cannot read, such as "temporarily closed".
+  if (store.sourceTags?.storeHoursDescription || !corroboration?.openingHours) return store;
+  return {...store, openingHours: corroboration.openingHours, hoursSource: 'openstreetmap'};
+}
 let publishedCache: ScoredStore[] | null = null;
 function nationalDataset(): ScoredStore[] {
   if (publishedCache) return publishedCache;
@@ -48,8 +57,9 @@ function nationalDataset(): ScoredStore[] {
   // brand corroborates (lib/osm-corroboration.ts). Missing file means Google only.
   let corroborations = parseCorroborationRegistry(null);
   try { corroborations = parseCorroborationRegistry(JSON.parse(readFileSync(join(process.cwd(), 'data', 'store-corroborations.json'), 'utf8'))); } catch { /* Google-confirmed listings only. */ }
-  const corroborated = corroboratedStoreIds(dataset().stores, corroborations);
-  publishedCache = dataset().stores.flatMap((store): ScoredStore[] => {
+  const corroborated = currentCorroborations(dataset().stores, corroborations);
+  publishedCache = dataset().stores.flatMap((candidate): ScoredStore[] => {
+    const store = withHours(candidate, corroborated.get(candidate.id));
     const googlePlaceId = ids.get(store.id);
     if (googlePlaceId) return [{...store, googlePlaceId, identityBasis: 'google' as const}];
     return corroborated.has(store.id) ? [{...store, identityBasis: 'openstreetmap' as const}] : [];

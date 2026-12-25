@@ -122,3 +122,28 @@ export function weeklyRows(week: Week | null, now: Date = new Date(), timezone?:
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
   return week.map((intervals, i) => ({ day: weekday.format(new Date(Date.UTC(2026, 0, 5 + i))), hours: formatDayHours(intervals, locale, labels), isToday: i === clock?.day }));
 }
+
+/**
+ * One line for a whole week: "Mon–Sat 9 AM–9 PM, Sun 10 AM–6 PM". Day names come from
+ * the message catalog and times are built here, not by Intl, so the server and every
+ * browser produce the same text. English and Filipino use a 12-hour clock.
+ */
+export function summarizeWeek(week: Week, locale: string, dayNames: readonly string[], labels: HourLabels = DEFAULT_LABELS): string {
+  const digits = (value: string) => locale === "ar" ? value.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : value;
+  const time = (minutes: number) => {
+    const hour = Math.floor(minutes / 60) % 24, minute = String(minutes % 60).padStart(2, "0");
+    if (locale !== "en" && locale !== "tl") return digits(`${hour}:${minute}`);
+    return `${hour % 12 || 12}${minute === "00" ? "" : `:${minute}`} ${hour < 12 ? "AM" : "PM"}`;
+  };
+  const text = week.map(intervals => !intervals.length ? labels.closed
+    : intervals[0][0] === 0 && intervals[0][1] === 1440 ? labels.allDay
+    : intervals.map(([start, end]) => `${time(start)}–${time(end)}`).join(" & "));
+  const parts: string[] = [];
+  for (let day = 0; day < 7;) {
+    let last = day;
+    while (last < 6 && text[last + 1] === text[day]) last++;
+    parts.push(`${dayNames[day]}${last > day ? `–${dayNames[last]}` : ""} ${text[day]}`);
+    day = last + 1;
+  }
+  return parts.join(", ");
+}

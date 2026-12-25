@@ -32,6 +32,8 @@ export interface Store {
   locality?: string; // city, "San Diego"
   region?: string; // "CA"
   openingHours?: string;
+  /** Who published openingHours, for attribution next to them. */
+  hoursSource?: 'operator' | 'openstreetmap';
   /** IANA time zone at the store, independent of the shopper's browser zone. */
   timezone?: string;
   facilityType?: 'retail' | 'outlet' | 'donation' | 'warehouse' | 'office' | 'services' | 'unknown';

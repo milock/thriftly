@@ -5,8 +5,10 @@ import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { ScoreDetails } from "@/components/score-details";
 import { ListingDetails } from "@/components/listing-details";
 import { useTranslations, useLocale } from "next-intl";
-import { safeWebsiteUrl, formatDistance } from "@/lib/format";
-import { Navigation, ExternalLink } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { safeWebsiteUrl, formatDistance, formatPhone, telUrl } from "@/lib/format";
+import { parseHours, summarizeWeek } from "@/lib/hours";
+import { Navigation, ExternalLink, Clock, Phone } from "lucide-react";
 import type { ScoredStore } from "@/lib/types";
 import {storeOpenNow} from "@/lib/store-status";
 import { scoreColor, scoreInk, scoreTier } from "@/lib/score-color";
@@ -17,10 +19,16 @@ function directionsUrl(s: ScoredStore): string {
   return `https://www.google.com/maps/dir/?${params}`;
 }
 
+const noSubscription = () => () => {};
+
 /** Ranks the published listings by Visit score. */
 export function RankedStores({ stores, cityName, radiusMiles }: { stores: ScoredStore[]; cityName: string; radiusMiles?: number }) {
   const t = useTranslations("ui");
   const locale = useLocale();
+  // "Open now" depends on the clock, and these pages are cached for a day, so it is
+  // only worked out in the browser. The weekly hours are part of the page itself.
+  const inBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
+  const dayNames = t("weekdaysShort").split(" ");
   const ranked = stores.filter(s => radiusMiles === undefined || s.distanceMiles <= radiusMiles).sort((a, b) => b.score.total - a.score.total);
   return (
     <ol className="divide-y divide-border border-y border-border">
@@ -29,7 +37,8 @@ export function RankedStores({ stores, cityName, radiusMiles }: { stores: Scored
         const scored = hasNeighborhoodBaseline(s.score);
         const total = Math.round(s.score.total);
         const tier = scoreTier(s.score.total);
-        const open = storeOpenNow(s);
+        const open = inBrowser ? storeOpenNow(s) : null;
+        const week = parseHours(s.openingHours);
         const addr = [s.street, s.locality, s.region].filter(Boolean).join(", ") || s.address;
         return (
           <li
@@ -67,6 +76,8 @@ export function RankedStores({ stores, cityName, radiusMiles }: { stores: Scored
                 <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
                   {t("downtown", { distance: formatDistance(s.distanceMiles, locale), city: cityName })}{open !== null && <> · {t(open ? "open" : "closed")}</>}
                 </p>
+                {week && <p data-store-hours className="mt-1.5 flex items-start gap-1.5 text-sm leading-relaxed"><Clock className="mt-1 size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span><span className="sr-only">{t("hours")}: </span>{summarizeWeek(week, locale, dayNames, { closed: t("closedDay"), allDay: t("allDay") })}</span></p>}
+                {s.phone && <a data-store-phone href={telUrl(s.phone)} className="inline-flex min-h-11 items-center gap-1.5 text-sm underline-offset-4 hover:underline"><Phone className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">{t("call")} </span><bdi dir="ltr">{formatPhone(s.phone)}</bdi></a>}
                 <ListingDetails store={s} actions={<>
                   <a href={directionsUrl(s)} target="_blank" rel="noopener noreferrer" className="me-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-[13px] font-medium text-background hover:bg-foreground/90"><Navigation className="size-3.5" aria-hidden />{t("directions")}</a>
                   {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" aria-label={t("website")} title={t("website")} className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"><ExternalLink className="size-4" aria-hidden /></a>}

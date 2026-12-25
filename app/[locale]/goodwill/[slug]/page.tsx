@@ -16,6 +16,7 @@ import { AddToOsm } from "@/components/add-to-osm";
 import { CityHeader, CityFooter } from "@/components/city/chrome";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { JsonLd } from "@/components/json-ld";
+import { storeSchema } from "@/lib/store-schema";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -125,19 +126,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
               itemListElement: stores.slice(0, 20).map((s, i) => ({
                 "@type": "ListItem",
                 position: i + 1,
-                item: {
-                  "@type": "Store",
-                  identifier: s.id,
-                  name: s.locality ? `${s.name}, ${s.locality}` : s.name,
-                  address: {
-                    "@type": "PostalAddress",
-                    streetAddress: s.street,
-                    addressLocality: s.locality,
-                    addressRegion: s.region,
-                    addressCountry: "US",
-                  },
-                  geo: { "@type": "GeoCoordinates", latitude: s.location.lat, longitude: s.location.lon },
-                },
+                item: storeSchema(s, s.locality ? `${s.name}, ${s.locality}` : s.name),
               })),
             },
           ]

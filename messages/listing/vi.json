@@ -30,6 +30,8 @@
   "accessVintage": "Dữ liệu EPA: bản phát hành năm 2021",
   "partialCensus": "Một số yếu tố điều tra dân số không có sẵn.",
   "retrieved": "Thời điểm truy xuất nguồn",
+  "hoursFromOsm": "Giờ mở cửa do tình nguyện viên ghi lại và có thể đã cũ. Hãy gọi trước khi đi, nhất là vào dịp lễ.",
+  "hoursFromOperator": "Giờ mở cửa do đơn vị điều hành cửa hàng cung cấp. Giờ ngày lễ có thể khác.",
   "independent": "Cửa hàng độc lập",
   "verifiedOnline": "Đã xác minh trực tuyến: {date}",
   "verificationMethod": "Chúng tôi đã kiểm tra website của đơn vị vận hành để xác nhận đây là cửa hàng bán lẻ, địa chỉ và đơn vị vận hành tại địa phương. Không có chuyến ghé thăm trực tiếp.",

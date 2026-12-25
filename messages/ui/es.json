@@ -19,6 +19,8 @@
   "allDay": "Abierto las 24 horas",
   "hours": "Horario",
   "weeklyHours": "Horario semanal",
+  "weekdaysShort": "lun mar mié jue vie sáb dom",
+  "closedDay": "cerrado",
   "radius": "Radio de búsqueda",
   "minScore": "Puntuación mínima de visita",
   "openOnly": "Solo abiertos ahora",

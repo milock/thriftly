@@ -19,6 +19,8 @@
   "allDay": "Bukas nang 24 oras",
   "hours": "Oras",
   "weeklyHours": "Oras bawat linggo",
+  "weekdaysShort": "Lun Mar Miy Huw Biy Sab Lin",
+  "closedDay": "sarado",
   "radius": "Saklaw ng paghahanap",
   "minScore": "Pinakamababang iskor ng pagbisita",
   "openOnly": "Bukas ngayon lamang",

@@ -30,6 +30,8 @@
   "accessVintage": "Datos ng EPA: release noong 2021",
   "partialCensus": "May ilang salik mula sa Senso na hindi available.",
   "retrieved": "Petsa ng pagkuha sa source",
+  "hoursFromOsm": "Mga boluntaryo ang nagtala ng oras at maaaring luma na ito. Tumawag muna, lalo na tuwing may holiday.",
+  "hoursFromOperator": "Galing sa operator ng tindahan ang oras. Maaaring iba ito tuwing may holiday.",
   "independent": "Independiyenteng tindahan",
   "verifiedOnline": "Na-verify online: {date}",
   "verificationMethod": "Sinuri namin ang website ng operator para alamin kung retail shop ito, pati ang address at lokal na operator. Hindi kami bumisita nang personal.",
