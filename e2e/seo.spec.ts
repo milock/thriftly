@@ -6,7 +6,7 @@ test.beforeEach(async ({page}) => { await blockStoreDetails(page); });
 test('city metadata, disclosed source date and methodology are aligned',async({page})=>{
   await page.route('**/api/enrich**',r=>r.fulfill({json:{enriched:{}}}));
   await page.goto('/goodwill/los-angeles-ca');
-  await expect(page).toHaveTitle('Goodwill stores in Los Angeles, CA: map & scores | Thriftly');
+  await expect(page).toHaveTitle(/^Goodwill near Los Angeles, CA: \d+ locations, (hours|phone numbers) & map \| Thriftly$/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://www.thriftly.xyz/goodwill/los-angeles-ca');
   await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content',/Los Angeles/);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content','https://www.thriftly.xyz/goodwill/los-angeles-ca');

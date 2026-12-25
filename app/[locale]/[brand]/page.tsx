@@ -17,7 +17,8 @@ function resolve(id: string) { if (id === 'thrift-stores') return null; const br
 export async function generateMetadata({params}: {params: Promise<{locale: string; brand: string}>}): Promise<Metadata> {
   const {locale, brand: id} = await params; const brand = resolve(id);
   const t = await getTranslations({locale, namespace: 'directory'});
-  return pageMetadata(brand ? t('brandTitle', {brand: brand.name}) : t('allTitle'), brand ? t('brandDescription', {brand: brand.name}) : t('allDescription'), `/${id}`, true, locale);
+  const count = allBundledStores().filter(store => matchesBrands(store, brand ? [brand.id] : [])).length;
+  return pageMetadata(brand ? t('brandMeta', {brand: brand.name, count}) : t('allMeta', {count}), brand ? t('brandDescription', {brand: brand.name}) : t('allDescription'), `/${id}`, true, locale);
 }
 export default async function DirectoryHub({params}: {params: Promise<{locale: string; brand: string}>}) {
   const {locale, brand: id} = await params; const brand = resolve(id); setRequestLocale(locale);

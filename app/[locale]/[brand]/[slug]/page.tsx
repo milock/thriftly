@@ -5,6 +5,7 @@ import {Link} from '@/i18n/navigation';
 import {BRANDS, getBrand, matchesBrands} from '@/lib/brands';
 import {CITIES, getCity} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
+import {mostShowHours, nearbyCities} from '@/lib/city-pages';
 import {datasetGeneratedAt, locateBundledStores} from '@/lib/locate';
 import {pageMetadata, SITE_URL} from '@/lib/seo';
 import {localizedPath} from '@/i18n/routing';
@@ -37,8 +38,10 @@ function resolve(id: string, slug: string) {
 export async function generateMetadata({params}: {params: Promise<{locale: string; brand: string; slug: string}>}): Promise<Metadata> {
   const {locale, brand: id, slug} = await params; const {brand, city, stores} = resolve(id, slug);
   const t = await getTranslations({locale, namespace: 'directory'}); const place = `${city.city}, ${city.state}`;
-  const title = brand ? t('cityBrandTitle', {brand: brand.name, place}) : t('cityAllTitle', {place});
-  const desc = !stores.length ? t('cityEmptyDescription', {place}) : brand ? t('cityBrandDescription', {brand: brand.name, count: stores.length, radius: city.radiusMiles, place}) : t('cityAllDescription', {count: stores.length, radius: city.radiusMiles, place});
+  const count = stores.length; const hours = mostShowHours(stores);
+  const title = !count ? (brand ? t('cityBrandTitle', {brand: brand.name, place}) : t('cityAllTitle', {place}))
+    : brand ? t(hours ? 'cityBrandMetaHours' : 'cityBrandMeta', {brand: brand.name, count, place}) : t(hours ? 'cityAllMetaHours' : 'cityAllMeta', {count, place});
+  const desc = !stores.length ? t('cityEmptyDescription', {place}) : brand ? t(hours ? 'cityBrandDescriptionHours' : 'cityBrandDescription', {brand: brand.name, count, radius: city.radiusMiles, place}) : t(hours ? 'cityAllDescriptionHours' : 'cityAllDescription', {count, radius: city.radiusMiles, place});
   return pageMetadata(title, desc, `/${id}/${slug}`, stores.length > 0, locale);
 }
 export default async function DirectoryCity({params}: {params: Promise<{locale: string; brand: string; slug: string}>}) {
@@ -47,6 +50,7 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
   const place = `${city.city}, ${city.state}`; const title = brand ? t('cityBrandTitle', {brand: brand.name, place}) : t('cityAllTitle', {place});
   const hubTitle = brand ? t('brandTitle', {brand: brand.name}) : t('allTitle');
   const date = datasetGeneratedAt(brand ? [brand.id] : []);
+  const nearby = nearbyCities(city, brand ? [brand.id] : []);
   const representedBrands = BRANDS.filter(b => stores.some(store => matchesBrands(store, [b.id])));
   const url = (path: string) => SITE_URL + localizedPath(path, locale);
   const jsonLd = {'@context': 'https://schema.org', '@graph': [
@@ -66,6 +70,7 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
     <BrandNavigation city={city} active={id}/>
     {stores.length > 0 && <section className="mt-4"><h2 className="sr-only">{t('cityResults', {city: city.city})}</h2><div><CityStores initial={stores} cityName={city.city} lat={center?.lat} lon={center?.lon} radiusMiles={city.radiusMiles} brandIds={brand ? [brand.id] : []} generatedAt={date} initialDateLabel={date ? new Intl.DateTimeFormat(locale, {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(date)) : undefined}/></div></section>}
     <InfoDisclosure label={t('coverageLabel')}><p>{date && <>{t('sourceDate', {date: new Intl.DateTimeFormat(locale, {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(date))})}. </>}{t('independent')}</p></InfoDisclosure>
+    {nearby.length > 0 && <section className="mt-12"><h2 className="text-xl font-semibold tracking-tight">{t('nearbyCities')}</h2><div className="mt-4 grid grid-cols-1 gap-x-8 min-[400px]:grid-cols-2 sm:grid-cols-3">{nearby.map(other => <Link key={other.slug} href={`/${id}/${other.slug}`} prefetch={false} className="min-h-12 border-b border-border py-3 text-sm font-medium hover:text-brand">{other.city}, {other.state}</Link>)}</div></section>}
     <Link href={`/${id}`} className="mt-8 inline-block underline">{t('browseCities')}</Link>
   </div></main><CityFooter/></div>;
 }
