@@ -12,6 +12,7 @@ import {InfoDisclosure} from '@/components/info-disclosure';
 import {CityStores} from '@/components/city/city-stores';
 import {BrandNavigation} from '@/components/city/brand-navigation';
 import {JsonLd} from '@/components/json-ld';
+import {nearestFirst} from '@/lib/distance';
 
 const SLUG='san-diego-ca';
 const PATH=`/independent-thrift-stores/${SLUG}`;
@@ -36,7 +37,7 @@ export default async function IndependentCity({params}:{params:Promise<{locale:s
  const url=(path:string)=>SITE_URL+localizedPath(path,locale);
  const schema={'@context':'https://schema.org','@graph':[
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:p('home'),item:url('/')},{'@type':'ListItem',position:2,name:t('allTitle'),item:url('/thrift-stores')},{'@type':'ListItem',position:3,name:title,item:url(PATH)}]},
-  ...(stores.length?[{'@type':'ItemList',name:title,numberOfItems:stores.length,itemListElement:stores.slice(0,20).map((store,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'Store',identifier:store.id,name:store.name,address:{'@type':'PostalAddress',streetAddress:store.street,addressLocality:store.locality,addressRegion:store.region,addressCountry:'US'},geo:{'@type':'GeoCoordinates',latitude:store.location.lat,longitude:store.location.lon}}}))}]:[]),
+  ...(stores.length?[{'@type':'ItemList',name:title,numberOfItems:stores.length,itemListElement:nearestFirst(stores).slice(0,20).map((store,i)=>({'@type':'ListItem',position:i+1,item:{'@type':'Store',identifier:store.id,name:store.name,address:{'@type':'PostalAddress',streetAddress:store.street,addressLocality:store.locality,addressRegion:store.region,addressCountry:'US'},geo:{'@type':'GeoCoordinates',latitude:store.location.lat,longitude:store.location.lon}}}))}]:[]),
  ]};
  const mapHref=center?`/search?lat=${center.lat}&lon=${center.lon}&radius=${city.radiusMiles}&label=${encodeURIComponent(place)}&brands=independent`:'/search?brands=independent';
  return <div className="flex min-h-dvh flex-col"><JsonLd data={schema}/><CityHeader/><main id="main-content" tabIndex={-1} className="flex-1"><div className="site-gutter mx-auto max-w-3xl py-6 sm:py-12">

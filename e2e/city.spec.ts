@@ -32,6 +32,20 @@ test.describe("local SEO hierarchy", () => {
     await expect(page.getByText(/we don.t have scored goodwill data/i)).toHaveCount(0);
   });
 
+  test("store cards lead with hours and directions, closest store first", async ({ page }) => {
+    await page.goto("/savers/phoenix-az");
+    const cards = page.locator("li[data-store-id]");
+    const card = cards.first();
+    await expect(card.locator('[data-store-hours="listed"]')).toContainText(/\d (AM|PM)–\d/);
+    const top = async (locator: import("@playwright/test").Locator) => (await locator.boundingBox())!.y;
+    const directions = await top(card.getByRole("link", { name: "Directions", exact: true }));
+    expect(await top(card.locator("[data-store-hours]"))).toBeLessThan(directions);
+    expect(directions).toBeLessThan(await top(card.getByRole("button", { name: /show score details/i })));
+    const miles = (await cards.getByText(/from the Phoenix search center/).allTextContents()).map(text => Number(text.match(/[\d.]+/)![0]));
+    expect(miles).toEqual([...miles].sort((a, b) => a - b));
+    expect(miles.length).toBeGreaterThan(1);
+  });
+
   test("the landing page links into the hierarchy", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("link", { name: /browse cities/i })).toHaveAttribute("href", "/thrift-stores");

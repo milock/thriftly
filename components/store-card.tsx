@@ -5,7 +5,7 @@ import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { useTranslations, useLocale } from "next-intl";
 
 import { useEffect, useRef } from "react";
-import { Navigation, Globe, Phone, ChevronDown } from "lucide-react";
+import { Navigation, Globe, Phone, ChevronDown, Clock } from "lucide-react";
 import type { ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ScoreDetails } from "@/components/score-details";
@@ -88,24 +88,18 @@ export function StoreCard({ store, rank, selected, highest = false, onSelect }: 
           {scored ? <ScoreDetails score={store.score} /> : <span className="flex size-14 items-center justify-center rounded-full bg-muted text-2xl text-muted-foreground" aria-label={t("notScored")}>—</span>}
         </div>
         {sub && <p data-store-address className="col-span-2 break-words text-sm leading-relaxed text-muted-foreground"><bdi dir="ltr">{sub}</bdi></p>}
+        <p data-store-hours={week ? "listed" : "unknown"} className={cn("col-span-2 flex items-start gap-1.5 text-sm leading-relaxed", !week && "text-muted-foreground")}>
+          <Clock className="mt-1 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          {week ? <span>
+            {open !== null && <span className={cn("font-medium", open ? "text-brand" : "text-muted-foreground")}>{t(open ? "open" : "closedNow")}</span>}
+            {open !== null && today && <> · </>}
+            {today && <>{t("today")}: {today}</>}
+          </span> : <span>{t("hoursNotListed")}</span>}
+        </p>
         <div className="col-span-2 flex items-end justify-between gap-3">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             {store.facilityType === "outlet" && <><span>{t(store.facilityType)}</span><span aria-hidden>·</span></>}
             <span className="tabular">{t("away", { distance: formatDistance(store.distanceMiles, locale) })}</span>
-            {open !== null && (
-              <>
-                <span aria-hidden>·</span>
-                <span className="font-medium" style={open ? { color: "var(--brand)" } : undefined}>
-                  {open ? t("open") : t("closed")}
-                </span>
-              </>
-            )}
-            {today && open !== null && (
-              <>
-                <span aria-hidden className="hidden sm:inline">·</span>
-                <span className="hidden truncate sm:inline">{today}</span>
-              </>
-            )}
           </div>
           <ChevronDown
           className={cn(
@@ -117,7 +111,8 @@ export function StoreCard({ store, rank, selected, highest = false, onSelect }: 
         </div>
       </div>
 
-      <div className="px-4 pb-3"><ListingDetails store={store} actions={<a href={directions} target="_blank" rel="noopener noreferrer" className="me-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-[13px] font-medium text-background hover:bg-foreground/90"><Navigation className="size-3.5" aria-hidden />{t("directions")}</a>} /></div>
+      <div className="px-4 pb-3"><ListingDetails store={store} actions={<><a href={directions} target="_blank" rel="noopener noreferrer" className="me-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-[13px] font-medium text-background hover:bg-foreground/90"><Navigation className="size-3.5" aria-hidden />{t("directions")}</a>
+        {phone && <a href={telUrl(phone)} className="me-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-border px-4 text-[13px] font-medium text-foreground hover:bg-accent"><Phone className="size-3.5" aria-hidden />{t("call")}</a>}</>} /></div>
       {expanded && (
         <div className="space-y-3.5 border-t px-4 pb-4 pt-3.5">
           <div className="flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
@@ -125,12 +120,6 @@ export function StoreCard({ store, rank, selected, highest = false, onSelect }: 
               <a data-store-website href={safeWebsiteUrl(website)!} target="_blank" rel="noopener noreferrer" className={ACTION}>
                 <Globe className="size-3.5" />
                 <span className="max-w-[10rem] truncate">{prettyDomain(website!)}</span>
-              </a>
-            )}
-            {phone && (
-              <a href={telUrl(phone)} className={ACTION}>
-                <Phone className="size-3.5" />
-                {t("call")}
               </a>
             )}
             {week && <StoreHours week={week} timezone={store.timezone} />}

@@ -10,6 +10,7 @@ import { mostShowHours, nearbyCities } from "@/lib/city-pages";
 import { cityCentroid } from "@/lib/city-data";
 import { locateBundledStores, datasetGeneratedAt } from "@/lib/locate";
 import type { ScoredStore } from "@/lib/types";
+import { parseHours, summarizeWeek } from "@/lib/hours";
 import { BrandNavigation } from "@/components/city/brand-navigation";
 import { InfoDisclosure } from "@/components/info-disclosure";
 import { CityStores } from "@/components/city/city-stores";
@@ -18,6 +19,7 @@ import { CityHeader, CityFooter } from "@/components/city/chrome";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { JsonLd } from "@/components/json-ld";
 import { storeSchema } from "@/lib/store-schema";
+import { nearestFirst } from "@/lib/distance";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -57,12 +59,25 @@ function searchHref(c: City, lat: number | null, lon: number | null): string {
   return `/search?lat=${lat}&lon=${lon}&radius=${c.radiusMiles}&label=${label}&brands=goodwill`;
 }
 
-function buildFaqs(c: City, stores: ScoredStore[], t: Awaited<ReturnType<typeof getTranslations>>) {
+type Translator = Awaited<ReturnType<typeof getTranslations>>;
+function buildFaqs(c: City, stores: ScoredStore[], locale: string, t: Translator, ui: Translator) {
   const top = stores.find(store => store.score.catchment.tractCount > 0 && Object.values(store.score.factors).some(factor => factor.value != null));
+  // The first question people have, answered with the closest store that lists its hours.
+  const known = nearestFirst(stores).find(store => parseHours(store.openingHours));
+  const week = known && parseHours(known.openingHours);
+  const hours = week ? [{
+    q: t("faqHoursQ", {city: c.city}),
+    a: t("faqHoursA", {
+      city: c.city,
+      place: [known.street, known.locality ?? c.city].filter(Boolean).join(", "),
+      hours: summarizeWeek(week, locale, ui("weekdaysShort").split(" "), {closed: ui("closedDay"), allDay: ui("allDay")}),
+    }),
+  }] : [];
   return [
+    ...hours,
+    {q: t("faqCountQ", {city: c.city}), a: t("faqCountA", {city: c.city, count: stores.length, radius: c.radiusMiles})},
     {q: t("faqBestQ", {city: c.city}), a: top ? t("faqBestA", {place: [top.street, top.locality ?? c.city].filter(Boolean).join(", "), score: Math.round(top.score.total)}) : t("faqNoScore")},
     {q: t("faqScoreQ", {city: c.city}), a: t("faqScoreA")},
-    {q: t("faqCountQ", {city: c.city}), a: t("faqCountA", {city: c.city, count: stores.length, radius: c.radiusMiles})},
   ];
 }
 
@@ -97,7 +112,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
 
   const { stores, lat, lon } = await getCityResult(c);
   const count = stores.length;
-  const faqs = buildFaqs(c, stores, t);
+  const faqs = buildFaqs(c, stores, locale, t, await getTranslations({locale, namespace: "ui"}));
   const stateSlug = stateSlugFor(c.state);
 
   const directory = await getTranslations({locale, namespace: "directory"});
@@ -124,8 +139,8 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
               "@type": "ItemList",
               name: t("cityList", {place: `${c.city}, ${c.state}`}),
               numberOfItems: count,
-              itemListOrder: "https://schema.org/ItemListOrderDescending",
-              itemListElement: stores.slice(0, 20).map((s, i) => ({
+              itemListOrder: "https://schema.org/ItemListOrderAscending",
+              itemListElement: nearestFirst(stores).slice(0, 20).map((s, i) => ({
                 "@type": "ListItem",
                 position: i + 1,
                 item: storeSchema(s, s.locality ? `${s.name}, ${s.locality}` : s.name),
