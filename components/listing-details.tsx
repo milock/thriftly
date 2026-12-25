@@ -32,7 +32,6 @@ export function ListingDetails({store, actions}: {store: Store; actions?: ReactN
   const sourceUrl = safeWebsiteUrl(source?.sourceUrl);
   const date = (value?: string) => formatSourceDate(value, locale, store.timezone) ?? t("unknown");
   return <div className="text-xs leading-relaxed text-muted-foreground">
-    <StoreReviewsLink store={store} />
     <div className="flex flex-wrap items-center gap-x-1">
       {actions}
       <InfoDisclosure label={t("listingInfo")}>
@@ -56,5 +55,6 @@ export function ListingDetails({store, actions}: {store: Store; actions?: ReactN
       </InfoDisclosure>}
       <ReportListing storeId={store.id} storeName={store.name} />
     </div>
+    <StoreReviewsLink store={store} />
   </div>;
 }

@@ -25,7 +25,7 @@ describe('localized public-page messages', () => {
       for (const message of Object.values(catalogs[locale])) {
         const formatter = new IntlMessageFormat(message, locale);
         for (const count of [0, 1, 2, 3, 11, 100]) {
-          expect(() => formatter.format({count, radius: 25, score: 80, value: 40, distance: 0.3, city: 'San Diego', place: 'San Diego'})).not.toThrow();
+          expect(() => formatter.format({count, radius: 25, score: 80, value: 40, distance: 0.3, city: 'San Diego', place: 'San Diego', hours: 'Mon–Sat 9 AM–9 PM'})).not.toThrow();
         }
       }
     });

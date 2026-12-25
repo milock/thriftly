@@ -13,3 +13,8 @@ export function haversineMiles(a: LatLng, b: LatLng): number {
     Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
   return 2 * EARTH_RADIUS_MILES * Math.asin(Math.sqrt(h));
 }
+
+/** Closest store first. City pages show, link and describe their stores in this order. */
+export function nearestFirst<T extends { distanceMiles: number }>(stores: readonly T[]): T[] {
+  return [...stores].sort((a, b) => a.distanceMiles - b.distanceMiles);
+}

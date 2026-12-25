@@ -14,4 +14,4 @@ Google is the live source for matched names, addresses, positions, hours, status
 
 ## Interface
 
-Extend the established Geist typography, neutral light and dark surfaces, green primary actions, and simple list rows. Prioritize store identity, rating, score, and directions on small screens; keep chain and independent filters distinguishable. Put source dates, verification scope, and detailed evidence in hover, focus, and tap disclosures. Google attribution stays visible. Every live score opens a breakdown. The pilot inherits the existing interface rather than creating a new visual identity.
+Extend the established Geist typography, neutral light and dark surfaces, green primary actions, and simple list rows. Lead every store card with its hours and directions, next to the name, address, and phone number, and keep the Visit score below them; keep chain and independent filters distinguishable. Put source dates, verification scope, and detailed evidence in hover, focus, and tap disclosures. Google attribution stays visible. Every live score opens a breakdown. The pilot inherits the existing interface rather than creating a new visual identity.
