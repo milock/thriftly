@@ -19,6 +19,8 @@
   "allDay": "24 小时营业",
   "hours": "营业时间",
   "weeklyHours": "每周营业时间",
+  "weekdaysShort": "周一 周二 周三 周四 周五 周六 周日",
+  "closedDay": "休息",
   "radius": "搜索半径",
   "minScore": "最低到访评分",
   "openOnly": "仅显示营业中",

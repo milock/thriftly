@@ -19,6 +19,8 @@
   "allDay": "Mở cửa 24 giờ",
   "hours": "Giờ mở cửa",
   "weeklyHours": "Giờ mở cửa trong tuần",
+  "weekdaysShort": "T2 T3 T4 T5 T6 T7 CN",
+  "closedDay": "đóng cửa",
   "radius": "Bán kính tìm kiếm",
   "minScore": "Điểm chuyến ghé thăm tối thiểu",
   "openOnly": "Chỉ cửa hàng đang mở",

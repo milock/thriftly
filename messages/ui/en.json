@@ -19,6 +19,8 @@
   "allDay": "Open 24 hours",
   "hours": "Hours",
   "weeklyHours": "Weekly hours",
+  "weekdaysShort": "Mon Tue Wed Thu Fri Sat Sun",
+  "closedDay": "closed",
   "radius": "Search radius",
   "minScore": "Minimum Visit score",
   "openOnly": "Open now only",

@@ -59,6 +59,12 @@ export function telUrl(phone: string): string {
   return `tel:${phone.replace(/[^+\d]/g, "")}`;
 }
 
+/** "(808) 792-5100" for a US number. Anything else is shown as published. */
+export function formatPhone(phone: string): string {
+  const match = phone.replace(/[^\d]/g, "").match(/^1?(\d{3})(\d{3})(\d{4})$/);
+  return match ? `(${match[1]}) ${match[2]}-${match[3]}` : phone;
+}
+
 export function ensureHttp(url: string): string {
   return /^https?:\/\//i.test(url) ? url : `https://${url}`;
 }

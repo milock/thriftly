@@ -264,7 +264,9 @@ All free / open, mostly keyless:
   street address and the neighborhood ("North Park"), which becomes the card title. See `lib/locate.ts`.
 - **Autocomplete - Photon** (`photon.komoot.io`), purpose-built for typeahead, US-filtered.
 - **Map tiles - CARTO** (Positron light/dark) over OpenStreetMap data.
-- **Store hours** are parsed from OSM `opening_hours` by `lib/hours.ts` (a pragmatic parser for the
+- **Store hours** come from the operator where it publishes them, and otherwise from the matched
+  OpenStreetMap shop (`lib/hours-source.ts` accepts only text it fully understands). They are
+  rendered from OSM-style `opening_hours` by `lib/hours.ts` (a pragmatic parser for the
   common `Mo-Sa 10:00-20:00; Su 10:00-18:00` / `24/7` forms) to drive "Open now" + the weekly view.
 
 ## Project structure

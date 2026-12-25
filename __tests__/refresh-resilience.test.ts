@@ -98,6 +98,18 @@ describe('OpenStreetMap corroboration', () => {
     expect(corroborateStores([store()], [shop()], {now, blocked: new Set(['goodwill/1'])})).toEqual([]);
     expect(corroborateStores([store({facilityType: 'donation'})], [shop()], {now})).toEqual([]);
   });
+  it('keeps readable hours from the matched shop, and only those', () => {
+    const now = new Date(NOW);
+    const hours = (value: string) => corroborateStores([store()], [shop({}, {opening_hours: value})], {now})[0].openingHours;
+    expect(hours('Mo-Sa 09:00-21:00, Su 10:00-18:00; PH off')).toBe('Mo-Sa 09:00-21:00; Su 10:00-18:00');
+    expect(hours('by appointment')).toBeUndefined();
+    const [record] = corroborateStores([store()], [shop(), shop({id: 'way/11', lat: 32.7001}, {opening_hours: 'Mo-Su 09:00-20:00'})], {now});
+    expect(record.openingHours).toBe('Mo-Su 09:00-20:00');
+    expect(parseCorroborationRegistry({version: 1, records: [record]}).records[0].openingHours).toBe('Mo-Su 09:00-20:00');
+    const [cleaned] = parseCorroborationRegistry({version: 1, records: [{...record, openingHours: '<b>always</b>'}]}).records;
+    expect(cleaned.storeId).toBe(record.storeId);
+    expect(cleaned.openingHours).toBeUndefined();
+  });
   it('publishes a corroboration only while the listing is unchanged', () => {
     const registry = parseCorroborationRegistry({version: 1, records: corroborateStores([store()], [shop()], {now: new Date(NOW)})});
     expect([...corroboratedStoreIds([store()], registry)]).toEqual(['goodwill/1']);

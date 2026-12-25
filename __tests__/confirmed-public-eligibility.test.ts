@@ -38,6 +38,18 @@ describe('public registry gates', () => {
     mockFiles({version: 1, records: []}, [first, {...second, street: '200 Main St'}], {version: 1, records: [corroboration(second)]});
     expect((await import('@/lib/locate')).allBundledStores()).toEqual([]);
   });
+  it('shows the operator hours first and matched OpenStreetMap hours second', async () => {
+    const osmHours = 'Mo-Sa 09:00-20:00';
+    const corroboration = (store: ScoredStore) => ({storeId: store.id, osmId: `node/${store.id === 'one' ? 1 : 2}`, identityFingerprint: listingIdentityFingerprint(store), distanceMeters: 12, basis: 'osm-brand-nearby', checkedAt: '2026-11-16', openingHours: osmHours});
+    const hours = async (stores: ScoredStore[]) => {
+      vi.resetModules();
+      mockFiles({version: 1, records: []}, stores, {version: 1, records: stores.map(corroboration)});
+      return (await import('@/lib/locate')).allBundledStores().map(store => [store.openingHours, store.hoursSource]);
+    };
+    expect(await hours([first, {...second, openingHours: 'Mo-Su 10:00-18:00'}])).toEqual([[osmHours, 'openstreetmap'], ['Mo-Su 10:00-18:00', 'operator']]);
+    expect(await hours([{...first, sourceTags: {storeHoursDescription: 'Store Hours: 9am-9pm Monday - Saturday'}}])).toEqual([['Mo-Sa 09:00-21:00', 'operator']]);
+    expect(await hours([{...first, sourceTags: {storeHoursDescription: 'This location is temporarily closed'}}])).toEqual([[undefined, undefined]]);
+  });
   it('does not call an all-missing Census catchment a usable neighborhood score', async () => {
     const missing = {...first, score: computeGoodsScore({medianHomeValue: null, medianHouseholdIncome: null, medianGrossRent: null, pctBachelorsPlus: null, tractCount: 2, population: 1000})};
     mockFiles({version: 1, records: [{storeId: 'one', placeId: 'ChIJconfirmed', identityFingerprint: listingIdentityFingerprint(first), checkedAt: '2026-11-06'}]}, [missing]);

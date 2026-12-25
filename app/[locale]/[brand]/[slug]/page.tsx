@@ -13,6 +13,7 @@ import {InfoDisclosure} from '@/components/info-disclosure';
 import {CityStores} from '@/components/city/city-stores';
 import {BrandNavigation} from '@/components/city/brand-navigation';
 import {JsonLd} from '@/components/json-ld';
+import {storeSchema} from '@/lib/store-schema';
 
 export const revalidate = 86400;
 export function generateStaticParams() {
@@ -54,7 +55,7 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
       {'@type': 'ListItem', position: 2, name: hubTitle, item: url(`/${id}`)},
       {'@type': 'ListItem', position: 3, name: place, item: url(`/${id}/${slug}`)},
     ]},
-    ...(stores.length ? [{'@type': 'ItemList', name: title, numberOfItems: stores.length, itemListElement: stores.slice(0, 20).map((store, i) => ({'@type': 'ListItem', position: i + 1, item: {'@type': 'Store', identifier: store.id, name: store.name, address: {'@type': 'PostalAddress', streetAddress: store.street, addressLocality: store.locality, addressRegion: store.region, addressCountry: 'US'}, geo: {'@type': 'GeoCoordinates', latitude: store.location.lat, longitude: store.location.lon}}}))}] : []),
+    ...(stores.length ? [{'@type': 'ItemList', name: title, numberOfItems: stores.length, itemListElement: stores.slice(0, 20).map((store, i) => ({'@type': 'ListItem', position: i + 1, item: storeSchema(store)}))}] : []),
   ]};
   const mapHref = center ? `/search?lat=${center.lat}&lon=${center.lon}&radius=${city.radiusMiles}&label=${encodeURIComponent(place)}${brand ? `&brands=${brand.id}` : ''}` : '/search';
   return <div className="flex min-h-dvh flex-col"><JsonLd data={jsonLd}/><CityHeader/><main id="main-content" tabIndex={-1} className="flex-1"><div className="site-gutter mx-auto max-w-3xl py-6 sm:py-12">
