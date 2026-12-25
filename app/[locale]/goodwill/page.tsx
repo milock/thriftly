@@ -4,6 +4,8 @@ import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
 import { STATES } from "@/lib/cities";
+import { matchesBrands } from "@/lib/brands";
+import { allBundledStores } from "@/lib/locate";
 import { CityHeader, CityFooter } from "@/components/city/chrome";
 import { JsonLd } from "@/components/json-ld";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,7 +17,8 @@ export async function generateMetadata({params}: {params: Promise<{locale: strin
   const {locale} = await params;
   setRequestLocale(locale);
   const t = await getTranslations({locale, namespace: "pages"});
-  return pageMetadata(t("hub"), t("hubDescription"), "/goodwill", true, locale);
+  const count = allBundledStores().filter(store => matchesBrands(store, ["goodwill"])).length;
+  return pageMetadata(t("hubMeta", {count}), t("hubDescription"), "/goodwill", true, locale);
 }
 
 export default async function GoodwillHub({params}: {params: Promise<{locale: string}>}) {

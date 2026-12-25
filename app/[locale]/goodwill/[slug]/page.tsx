@@ -5,7 +5,8 @@ import { pageMetadata } from "@/lib/seo";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, ChevronDown } from "lucide-react";
-import { getCity, citiesInState, STATES, CITIES, type City } from "@/lib/cities";
+import { getCity, STATES, CITIES, type City } from "@/lib/cities";
+import { mostShowHours, nearbyCities } from "@/lib/city-pages";
 import { cityCentroid } from "@/lib/city-data";
 import { locateBundledStores, datasetGeneratedAt } from "@/lib/locate";
 import type { ScoredStore } from "@/lib/types";
@@ -76,9 +77,12 @@ export async function generateMetadata({
   setRequestLocale(locale);
   const t = await getTranslations({locale, namespace: "pages"});
   const {stores} = await getCityResult(c);
-  const title = t("cityMeta", {place: `${c.city}, ${c.state}`});
+  const hours = mostShowHours(stores);
+  const title = stores.length
+    ? t(hours ? "cityMetaHours" : "cityMeta", {count: stores.length, place: `${c.city}, ${c.state}`})
+    : t("stateTitle", {place: `${c.city}, ${c.state}`});
   const description = stores.length
-    ? t("cityDescription", {count: stores.length, radius: c.radiusMiles, place: `${c.city}, ${c.stateName}`})
+    ? t(hours ? "cityDescriptionHours" : "cityDescription", {count: stores.length, radius: c.radiusMiles, place: `${c.city}, ${c.stateName}`})
     : t("cityEmptyDescription", {place: `${c.city}, ${c.stateName}`});
   return pageMetadata(title, description, `/goodwill/${c.slug}`, stores.length > 0, locale);
 
@@ -96,10 +100,8 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const faqs = buildFaqs(c, stores, t);
   const stateSlug = stateSlugFor(c.state);
 
-  const related = citiesInState(c.state)
-    .filter((x) => x.slug !== c.slug)
-    .filter((x) => { const center = cityCentroid(x.slug); return center && locateBundledStores(center, x.radiusMiles, ["goodwill"]).length > 0; })
-    .slice(0, 8);
+  const directory = await getTranslations({locale, namespace: "directory"});
+  const related = nearbyCities(c, ["goodwill"]);
 
   const base = SITE_URL + (locale === "en" ? "" : `/${locale}`);
   const jsonLd = {
@@ -251,7 +253,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
 
           {related.length > 0 && (
             <section className="mt-14">
-              <h2 className="text-xl font-semibold tracking-tight">{t("more", {place: c.stateName})}</h2>
+              <h2 className="text-xl font-semibold tracking-tight">{directory("nearbyCities")}</h2>
               <div className="mt-4 grid grid-cols-1 gap-x-8 min-[400px]:grid-cols-2 sm:grid-cols-3">
                 {related.map((r) => (
                   <Link
@@ -259,7 +261,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
                     href={`/goodwill/${r.slug}`}
                     className="group flex min-h-14 items-center justify-between gap-3 border-b border-border py-3 text-sm font-medium transition-colors hover:text-brand"
                   >
-                    {r.city}
+                    {r.city}, {r.state}
                     <ArrowRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
                   </Link>
                 ))}
