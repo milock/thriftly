@@ -80,7 +80,7 @@ export function RankedStores({ stores, cityName, radiusMiles }: { stores: Scored
                 {s.phone && <a data-store-phone href={telUrl(s.phone)} className="inline-flex min-h-11 items-center gap-1.5 text-sm underline-offset-4 hover:underline"><Phone className="size-3.5 shrink-0 text-muted-foreground" aria-hidden /><span className="sr-only">{t("call")} </span><bdi dir="ltr">{formatPhone(s.phone)}</bdi></a>}
                 <ListingDetails store={s} actions={<>
                   <a href={directionsUrl(s)} target="_blank" rel="noopener noreferrer" className="me-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md bg-foreground px-4 text-[13px] font-medium text-background hover:bg-foreground/90"><Navigation className="size-3.5" aria-hidden />{t("directions")}</a>
-                  {website && <a href={website} target="_blank" rel="noopener noreferrer" aria-label={t("website")} title={t("website")} className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"><ExternalLink className="size-4" aria-hidden /></a>}
+                  {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" aria-label={t("website")} title={t("website")} className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"><ExternalLink className="size-4" aria-hidden /></a>}
                 </>} />
               </div>
             </div>

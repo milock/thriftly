@@ -122,7 +122,7 @@ export function StoreCard({ store, rank, selected, highest = false, onSelect }: 
         <div className="space-y-3.5 border-t px-4 pb-4 pt-3.5">
           <div className="flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
             {safeWebsiteUrl(website) && (
-              <a href={safeWebsiteUrl(website)!} target="_blank" rel="noopener noreferrer" className={ACTION}>
+              <a data-store-website href={safeWebsiteUrl(website)!} target="_blank" rel="noopener noreferrer" className={ACTION}>
                 <Globe className="size-3.5" />
                 <span className="max-w-[10rem] truncate">{prettyDomain(website!)}</span>
               </a>
