@@ -1,15 +1,6 @@
 {
   "version": 1,
-  "checkedAt": "2026-12-21T19:20:55.989Z",
-  "count": 1,
-  "records": [
-    {
-      "storeId": "salvation-army/fd7c8b02-68db-4121-92e0-b79787cfa442",
-      "placeId": "ChIJbR8lvf5K5IkRoXrfiaF14A0",
-      "previousFingerprint": "85625e11508d8cd633cfda4949cb3243d57a363e8a3fee366e69ebf51a18a9e0",
-      "identityFingerprint": "0933145bc2cbeb7dff990e496112e959717b705e9db0a8c18865738a43d79ed9",
-      "movedMeters": 9,
-      "basis": "same-street"
-    }
-  ]
+  "checkedAt": "2026-12-25T17:38:06.069Z",
+  "count": 0,
+  "records": []
 }
