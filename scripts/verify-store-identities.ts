@@ -33,6 +33,6 @@ function main(){
  const previousIds=new Set(existing.records.map(r=>r.storeId));
  atomicJson('data/store-corroborations.json',{version:1,source:'openstreetmap',license:'ODbL-1.0',attribution:'© OpenStreetMap contributors',osmBase:osm.osmBase,records});
  const confirmed=confirmedPlaceIds(current,next);
- console.log(JSON.stringify({corroborated:records.length,newlyPublic:records.filter(r=>!confirmed.has(r.storeId)).length,added:records.filter(r=>!previousIds.has(r.storeId)).length,dropped:[...previousIds].filter(id=>!records.some(r=>r.storeId===id)).length,blockedByGoogle:blocked.size}));
+ console.log(JSON.stringify({corroborated:records.length,withHours:records.filter(r=>r.openingHours).length,newlyPublic:records.filter(r=>!confirmed.has(r.storeId)).length,added:records.filter(r=>!previousIds.has(r.storeId)).length,dropped:[...previousIds].filter(id=>!records.some(r=>r.storeId===id)).length,blockedByGoogle:blocked.size}));
 }
 main();
