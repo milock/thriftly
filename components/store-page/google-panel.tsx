@@ -27,8 +27,8 @@ export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: st
   const [state, setState] = useState<PanelState>(hasGoogleMapsApiKey ? "waiting" : "unavailable");
 
   useEffect(() => {
-    const element = section.current, target = host.current;
-    if (!hasGoogleMapsApiKey || !element || !target) return;
+    const element = section.current;
+    if (!hasGoogleMapsApiKey || !element) return;
     let visible = false, active = false, started = false, over = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let panel: HTMLElement | undefined;
@@ -63,7 +63,7 @@ export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: st
         }));
         panel.addEventListener("gmp-load", () => finish("ready"), { once: true });
         panel.addEventListener("gmp-error", fail, { once: true });
-        target.append(panel);
+        host.current?.append(panel);
       } catch { fail(); }
     }
     function onGesture() { active = true; void start(); }
