@@ -93,9 +93,11 @@ export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: st
       <div ref={host} className={`google-place-panel ${state === "ready" ? "" : "invisible absolute inset-x-0 top-0 h-0 overflow-hidden"}`} />
       {state !== "ready" && (
         <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          <div className={`grid h-44 grid-cols-3 grid-rows-2 gap-1 ${state === "loading" ? "animate-pulse motion-reduce:animate-none" : ""}`} aria-hidden>
-            <span className="col-span-2 row-span-2 bg-muted" /><span className="bg-muted" /><span className="bg-muted" />
-          </div>
+          {state !== "unavailable" && (
+            <div className={`grid h-44 grid-cols-3 grid-rows-2 gap-1 ${state === "loading" ? "animate-pulse motion-reduce:animate-none" : ""}`} aria-hidden>
+              <span className="col-span-2 row-span-2 bg-muted" /><span className="bg-muted" /><span className="bg-muted" />
+            </div>
+          )}
           <div className="p-5">
             <p role="status" className="text-sm leading-relaxed text-muted-foreground">
               {state === "unavailable" ? "Google’s photos and reviews for this store can’t be shown here right now." : "Photos, reviews and busy times for this store load from Google."}
