@@ -86,7 +86,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
         <div className="site-gutter mx-auto max-w-5xl py-6 sm:py-10">
           <nav aria-label={pages("breadcrumb")} className="flex flex-wrap text-[13px] text-muted-foreground">
             {crumbs.map(crumb => <span key={crumb.href}><Link href={crumb.href} className="hover:text-foreground">{crumb.name}</Link><span className="px-1.5" aria-hidden>/</span></span>)}
-            <span className="text-foreground" aria-current="page">{store.street ?? label}</span>
+            <span className="text-foreground" aria-current="page"><bdi dir="ltr">{store.street ?? label}</bdi></span>
           </nav>
 
           <div className="mt-6 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
