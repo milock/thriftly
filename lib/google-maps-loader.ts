@@ -8,19 +8,34 @@ const googleLanguages: Record<string, string> = {
 };
 
 let mapsLibrary: Promise<google.maps.MapsLibrary> | undefined;
+let placesLibrary: Promise<google.maps.PlacesLibrary> | undefined;
 let configured = false;
+
+/** One key and one set of options, whichever Google library a page asks for first. */
+async function configuredLoader(locale: string) {
+  const { setOptions, importLibrary } = await import("@googlemaps/js-api-loader");
+  if (!configured) {
+    setOptions({ key: apiKey, language: googleLanguages[locale] ?? locale, region: "US", v: "weekly" });
+    configured = true;
+  }
+  return importLibrary;
+}
 
 export function loadGoogleMaps(locale: string): Promise<google.maps.MapsLibrary> {
   if (!apiKey) return Promise.reject(new Error("Google Maps browser key is missing"));
 
-  return mapsLibrary ??= import("@googlemaps/js-api-loader").then(({ setOptions, importLibrary }) => {
-    if (!configured) {
-      setOptions({ key: apiKey, language: googleLanguages[locale] ?? locale, region: "US", v: "weekly" });
-      configured = true;
-    }
-    return importLibrary("maps");
-  }).catch(error => {
+  return mapsLibrary ??= configuredLoader(locale).then(importLibrary => importLibrary("maps")).catch(error => {
     mapsLibrary = undefined;
+    throw error;
+  });
+}
+
+/** Registers the Places UI Kit elements, which render Google's own live content. */
+export function loadGooglePlaces(locale: string): Promise<google.maps.PlacesLibrary> {
+  if (!apiKey) return Promise.reject(new Error("Google Maps browser key is missing"));
+
+  return placesLibrary ??= configuredLoader(locale).then(importLibrary => importLibrary("places")).catch(error => {
+    placesLibrary = undefined;
     throw error;
   });
 }

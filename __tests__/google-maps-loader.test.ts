@@ -44,6 +44,17 @@ describe("Google Maps browser loader", () => {
     expect(importLibrary).toHaveBeenCalledTimes(2);
   });
 
+  it("shares one configuration between the map and the place panel", async () => {
+    importLibrary.mockImplementation(async (name: string) => ({ name }));
+    const { loadGoogleMaps, loadGooglePlaces } = await loadModule();
+
+    await loadGooglePlaces("en");
+    await loadGoogleMaps("en");
+    await loadGooglePlaces("en");
+    expect(setOptions).toHaveBeenCalledTimes(1);
+    expect(importLibrary.mock.calls).toEqual([["places"], ["maps"]]);
+  });
+
   it("skips Google entirely when the key is missing", async () => {
     const { hasGoogleMapsApiKey, loadGoogleMaps } = await loadModule("  ");
 

@@ -17,6 +17,7 @@ export function pageKind(pathname: string): string {
   if (path === '/') return 'home';
   if (path === '/search') return 'search';
   if (/^\/goodwill\/state\//.test(path)) return 'state';
+  if (/^\/stores\//.test(path)) return 'store';
   if (/^\/[^/]+\/[^/]+/.test(path)) return 'city';
   return 'other';
 }
