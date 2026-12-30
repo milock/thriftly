@@ -151,7 +151,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
                 {nearby.map(other => (
                   <li key={other.id} data-store-id={other.id} className="flex items-center justify-between gap-4 border-t border-border py-4">
                     <div className="min-w-0">
-                      <h3 className="font-medium">{storeHref(other, locale) ? <a href={storeHref(other, locale)!} className="underline-offset-4 hover:underline"><bdi>{other.name}</bdi></a> : <bdi>{other.name}</bdi>}</h3>
+                      <h3 className="font-medium">{storeHref(other, locale) ? <a href={storeHref(other, locale)!} className="underline decoration-border underline-offset-4 hover:decoration-foreground"><bdi>{other.name}</bdi></a> : <bdi>{other.name}</bdi>}</h3>
                       <p className="text-sm text-muted-foreground"><bdi dir="ltr">{[other.street, other.locality].filter(Boolean).join(", ")}</bdi></p>
                       <p className="tabular text-sm text-muted-foreground">{t("away", { distance: formatDistance(other.distanceMiles, locale) })}</p>
                     </div>

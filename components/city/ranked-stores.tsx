@@ -46,7 +46,7 @@ export function RankedStores({ stores, cityName, radiusMiles }: { stores: Scored
         const addr = [s.street, s.locality, s.region].filter(Boolean).join(", ") || s.address;
         return (
           <li key={s.id} data-store-id={s.id} className="relative py-5">
-            <h3 className="break-words text-[17px] font-semibold leading-snug">{page ? <a data-store-page href={page} className="underline-offset-4 hover:underline"><bdi>{s.name}</bdi></a> : <bdi>{s.name}</bdi>}</h3>
+            <h3 className="break-words text-[17px] font-semibold leading-snug">{page ? <a data-store-page href={page} className="underline decoration-border underline-offset-4 hover:decoration-foreground"><bdi>{s.name}</bdi></a> : <bdi>{s.name}</bdi>}</h3>
             {addr && <p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground"><bdi dir="ltr">{addr}</bdi></p>}
             <p className="text-xs leading-relaxed text-muted-foreground">{t("downtown", { distance: formatDistance(s.distanceMiles, locale), city: cityName })}</p>
             <p data-store-hours={week ? "listed" : "unknown"} className={`mt-2 flex items-start gap-2 leading-relaxed ${week ? "text-[15px] font-medium" : "text-sm text-muted-foreground"}`}>
