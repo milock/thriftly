@@ -22,8 +22,8 @@ type Params = { slug: string; locale: string };
 export const dynamicParams = false;
 
 // English only while the design is in review. Other languages get the normal 404.
-export function generateStaticParams({ params }: { params: { locale: string } }) {
-  return params.locale === "en" ? storesWithPages().map(store => ({ slug: storeSlug(store) })) : [];
+export function generateStaticParams() {
+  return storesWithPages().map(store => ({ locale: "en", slug: storeSlug(store) }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
