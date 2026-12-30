@@ -91,7 +91,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
               <div className="mt-5 flex flex-wrap gap-2">
                 <a href={directionsUrl(store)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-foreground px-6 font-medium text-background hover:bg-foreground/90"><Navigation className="size-4" aria-hidden />{t("directions")}</a>
                 {store.phone && <a data-store-phone href={telUrl(store.phone)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 font-medium hover:bg-accent"><Phone className="size-4" aria-hidden /><span className="sr-only">{t("call")} </span><bdi dir="ltr">{formatPhone(store.phone)}</bdi></a>}
-                {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg px-4 font-medium text-muted-foreground hover:text-foreground">{t("website")}<ExternalLink className="size-4" aria-hidden /></a>}
+                {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg font-medium text-muted-foreground hover:text-foreground sm:px-4">{t("website")}<ExternalLink className="size-4" aria-hidden /></a>}
               </div>
 
               {store.openingHours && (
