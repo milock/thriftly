@@ -17,7 +17,7 @@ function args(ast:MessageFormatElement[]):string[]{
  return [...names].sort();
 }
 describe('locale contract',()=>{
- for(const namespace of ['ui','pages']) it(`${namespace} catalogs preserve every key and ICU argument`,()=>{
+ for(const namespace of ['ui','pages','store']) it(`${namespace} catalogs preserve every key and ICU argument`,()=>{
   const en=flatten(JSON.parse(readFileSync(`messages/${namespace}/en.json`,'utf8')));
   for(const locale of locales){
    const catalog=flatten(JSON.parse(readFileSync(`messages/${namespace}/${locale}.json`,'utf8')));

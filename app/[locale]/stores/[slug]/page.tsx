@@ -14,26 +14,28 @@ import { getBrand, storeBrandId } from "@/lib/brands";
 import { directionsUrl, formatCurrency, formatDistance, formatPercent, formatPhone, mapsPlaceUrl, safeWebsiteUrl, telUrl } from "@/lib/format";
 import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
-import { cityPageFor, storeBySlug, storeServices, storeSlug, storesNearby, storesWithPages } from "@/lib/store-pages";
+import { localizedPath } from "@/i18n/routing";
+import { storeHref, storeLabel, storeSlug } from "@/lib/store-link";
+import { cityPageFor, storeBySlug, storeServices, storesNearby, storesWithPages } from "@/lib/store-pages";
 import { storeSchema } from "@/lib/store-schema";
 
 type Params = { slug: string; locale: string };
 
 export const dynamicParams = false;
 
-// English only while the design is in review. Other languages get the normal 404.
 export function generateStaticParams() {
-  return storesWithPages().map(store => ({ locale: "en", slug: storeSlug(store) }));
+  return storesWithPages().map(store => ({ slug: storeSlug(store) }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug, locale } = await params;
   const store = storeBySlug(slug);
   if (!store) notFound();
-  const place = [store.street, store.locality].filter(Boolean).join(", ");
-  const title = `${store.name} at ${place}: ${store.openingHours ? "hours, phone & directions" : "phone & directions"}`;
-  const description = `${store.openingHours ? "Opening hours, phone number" : "Phone number"} and directions for the ${store.name} store at ${[place, store.region].filter(Boolean).join(", ")}, with other thrift stores nearby.`;
-  return pageMetadata(title, description, `/stores/${slug}`, false, locale);
+  const t = await getTranslations({ locale, namespace: "store" });
+  const label = storeLabel(store);
+  const title = t(store.phone ? "title" : "titleNoPhone", { store: label, place: [store.street, store.locality].filter(Boolean).join(", ") });
+  const description = t(store.phone ? "description" : "descriptionNoPhone", { store: label, place: [store.street, store.locality, store.region].filter(Boolean).join(", ") });
+  return pageMetadata(title, description, `/stores/${slug}`, true, locale);
 }
 
 export default async function StorePage({ params }: { params: Promise<Params> }) {
@@ -43,13 +45,17 @@ export default async function StorePage({ params }: { params: Promise<Params> })
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "ui" });
   const pages = await getTranslations({ locale, namespace: "pages" });
+  const page = await getTranslations({ locale, namespace: "store" });
 
   const brandId = storeBrandId(store);
   const brand = brandId ? getBrand(brandId) : undefined;
   const city = cityPageFor(store);
   const website = safeWebsiteUrl(store.website);
   const services = storeServices(store);
-  const operator = store.sourceTags?.operator;
+  const label = storeLabel(store);
+  // The sentence around it ends with its own full stop.
+  const operator = store.sourceTags?.operator?.replace(/\.$/, "");
+  const shopAndDonations = services.retail && services.donations;
   const nearby = storesNearby(store);
   const postcode = store.sourceTags?.["addr:postcode"];
   const cityLine = [store.locality, [store.region, postcode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
@@ -71,8 +77,8 @@ export default async function StorePage({ params }: { params: Promise<Params> })
       <JsonLd data={{
         "@context": "https://schema.org",
         "@graph": [
-          { "@type": "BreadcrumbList", itemListElement: [...crumbs, { name: store.street ?? store.name, href: `/stores/${slug}` }].map((crumb, i) => ({ "@type": "ListItem", position: i + 1, name: crumb.name, item: SITE_URL + (crumb.href === "/" ? "" : crumb.href) })) },
-          storeSchema(store, store.locality ? `${store.name}, ${store.locality}` : store.name),
+          { "@type": "BreadcrumbList", itemListElement: [...crumbs, { name: store.street ?? label, href: `/stores/${slug}` }].map((crumb, i) => ({ "@type": "ListItem", position: i + 1, name: crumb.name, item: SITE_URL + (crumb.href === "/" && locale === "en" ? "" : localizedPath(crumb.href, locale)) })) },
+          storeSchema(store, store.locality ? `${label}, ${store.locality}` : label),
         ],
       }} />
       <CityHeader />
@@ -80,12 +86,12 @@ export default async function StorePage({ params }: { params: Promise<Params> })
         <div className="site-gutter mx-auto max-w-5xl py-6 sm:py-10">
           <nav aria-label={pages("breadcrumb")} className="flex flex-wrap text-[13px] text-muted-foreground">
             {crumbs.map(crumb => <span key={crumb.href}><Link href={crumb.href} className="hover:text-foreground">{crumb.name}</Link><span className="px-1.5" aria-hidden>/</span></span>)}
-            <span className="text-foreground" aria-current="page">{store.street ?? store.name}</span>
+            <span className="text-foreground" aria-current="page">{store.street ?? label}</span>
           </nav>
 
           <div className="mt-6 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
             <div>
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-[1.05]"><bdi>{store.name}</bdi>{store.street && <span className="block text-muted-foreground"><bdi dir="ltr">{store.street}</bdi></span>}</h1>
+              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-[1.05]"><bdi>{label}</bdi>{store.street && <span className="block text-muted-foreground"><bdi dir="ltr">{store.street}</bdi></span>}</h1>
               <p className="mt-3 text-lg text-muted-foreground"><bdi dir="ltr">{cityLine}</bdi></p>
               <div className="mt-5"><OpenStatus hours={store.openingHours} timezone={store.timezone} /></div>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -100,35 +106,35 @@ export default async function StorePage({ params }: { params: Promise<Params> })
                   <div className="mt-3"><HoursChart hours={store.openingHours} timezone={store.timezone} /></div>
                   <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
                     {store.hoursSource === "openstreetmap"
-                      ? <>Mapped by <a className="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Call ahead around holidays.</>
-                      : "Published by the store’s operator. Call ahead around holidays."}
+                      ? page.rich("hoursFromMap", { link: chunks => <a className="underline underline-offset-2" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{chunks}</a> })
+                      : page("hoursFromOperator")}
                   </p>
                 </section>
               )}
             </div>
 
             {store.googlePlaceId && (
-              <section aria-label="Photos and reviews from Google" className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <section aria-label={page("googleLabel")} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
                 <GooglePanel placeId={store.googlePlaceId} mapsUrl={mapsPlaceUrl(store)} />
               </section>
             )}
 
             <div className="space-y-12">
-              {(operator || services.donations) && (
+              {(operator || shopAndDonations) && (
                 <section>
-                  <h2 className="text-xl font-semibold tracking-tight">About this store</h2>
+                  <h2 className="text-xl font-semibold tracking-tight">{page("about")}</h2>
                   <p className="mt-3 max-w-prose leading-relaxed text-muted-foreground">
-                    {services.donations && services.retail && <>{brand?.name ?? store.name}’s store locator lists this address as both a shop and a donation center. </>}
-                    {operator && <>It’s run by <bdi className="text-foreground">{operator}</bdi>{operator.endsWith(".") ? "" : "."}</>}
+                    {shopAndDonations && <>{page("services", { brand: brand?.name ?? label })} </>}
+                    {operator && page.rich("runBy", { operator, name: chunks => <bdi className="text-foreground">{chunks}</bdi> })}
                   </p>
                 </section>
               )}
               {hasNeighborhoodBaseline(store.score) && (
                 <section>
-                  <h2 className="text-xl font-semibold tracking-tight">The neighborhood</h2>
+                  <h2 className="text-xl font-semibold tracking-tight">{page("neighborhood")}</h2>
                   <div className="mt-4 flex items-start gap-5">
                     <ScoreDetails score={store.score} />
-                    <p className="max-w-prose leading-relaxed text-muted-foreground">The Visit score sums up the area around the store, using Census and walkability data. It can’t tell you what’s on the racks today.</p>
+                    <p className="max-w-prose leading-relaxed text-muted-foreground">{page("scoreNote")}</p>
                   </div>
                   <dl className="mt-6 grid grid-cols-2 gap-x-8 gap-y-5">
                     {facts.map(fact => <div key={fact.label} className="flex flex-col-reverse justify-end"><dt className="text-sm text-muted-foreground">{fact.label}</dt><dd className="tabular text-2xl font-semibold tracking-tight">{fact.value}</dd></div>)}
@@ -140,12 +146,12 @@ export default async function StorePage({ params }: { params: Promise<Params> })
 
           {nearby.length > 0 && (
             <section className="mt-16">
-              <h2 className="text-xl font-semibold tracking-tight">More thrift stores nearby</h2>
+              <h2 className="text-xl font-semibold tracking-tight">{page("nearby")}</h2>
               <ul className="mt-4 grid gap-x-14 sm:grid-cols-2">
                 {nearby.map(other => (
                   <li key={other.id} data-store-id={other.id} className="flex items-center justify-between gap-4 border-t border-border py-4">
                     <div className="min-w-0">
-                      <h3 className="font-medium"><bdi>{other.name}</bdi></h3>
+                      <h3 className="font-medium">{storeHref(other, locale) ? <a href={storeHref(other, locale)!} className="underline-offset-4 hover:underline"><bdi>{other.name}</bdi></a> : <bdi>{other.name}</bdi>}</h3>
                       <p className="text-sm text-muted-foreground"><bdi dir="ltr">{[other.street, other.locality].filter(Boolean).join(", ")}</bdi></p>
                       <p className="tabular text-sm text-muted-foreground">{t("away", { distance: formatDistance(other.distanceMiles, locale) })}</p>
                     </div>
@@ -155,13 +161,13 @@ export default async function StorePage({ params }: { params: Promise<Params> })
               </ul>
               {brand && city && (
                 <Link href={`/${brand.id}/${city.slug}`} className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
-                  All {brand.name} stores near {city.city}<ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
+                  {page("allNear", { brand: brand.name, city: city.city })}<ArrowRight className="size-3.5 rtl:rotate-180" aria-hidden />
                 </Link>
               )}
             </section>
           )}
 
-          <div className="mt-10 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground"><span>Wrong or out of date? Report it.</span><ReportListing storeId={store.id} storeName={store.name} /></div>
+          <div className="mt-10 flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground"><span>{page("report")}</span><ReportListing storeId={store.id} storeName={store.name} /></div>
         </div>
       </main>
       <CityFooter />

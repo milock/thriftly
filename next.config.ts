@@ -66,7 +66,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      { source: "/stores/:path*", headers: [{ key: "Content-Security-Policy", value: StorePageSecurityPolicy }] },
+      ...["/stores/:path*", "/:locale(es|zh-Hans|zh-Hant|tl|vi|ar)/stores/:path*"].map(source => (
+        { source, headers: [{ key: "Content-Security-Policy", value: StorePageSecurityPolicy }] }
+      )),
     ];
   },
 };

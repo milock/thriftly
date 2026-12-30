@@ -3,28 +3,17 @@ import {cityCentroid} from '@/lib/city-data';
 import {haversineMiles, nearestFirst} from '@/lib/distance';
 import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {matchesBrands, storeBrandId} from '@/lib/brands';
+import {hasStorePage, storeSlug} from '@/lib/store-link';
 import type {ScoredStore, Store} from '@/lib/types';
 
-/**
- * Stores with their own page. One listing while the design is being reviewed: the page is
- * English only, noindex, out of the sitemap and linked from nowhere.
- */
-const PREVIEW_STORE_IDS = ['way/640977682'];
-
-/** "goodwill-258-livingston-street-brooklyn-ny": readable, and stable while the address is. */
-export function storeSlug(store: Pick<Store, 'name' | 'street' | 'locality' | 'region'>): string {
-  return [store.name, store.street, store.locality, store.region].filter(Boolean).join(' ')
-    .normalize('NFKD').replace(/[\u0300-\u036f'’]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+let pagesCache: Map<string, ScoredStore> | null = null;
+function pages(): Map<string, ScoredStore> {
+  return pagesCache ??= new Map(allBundledStores().filter(hasStorePage).map(store => [storeSlug(store), store]));
 }
 
-export function storesWithPages(): ScoredStore[] {
-  return allBundledStores().filter(store => PREVIEW_STORE_IDS.includes(store.id));
-}
+export function storesWithPages(): ScoredStore[] { return [...pages().values()]; }
 
-export function storeBySlug(slug: string): ScoredStore | undefined {
-  return storesWithPages().find(store => storeSlug(store) === slug);
-}
+export function storeBySlug(slug: string): ScoredStore | undefined { return pages().get(slug); }
 
 /** The closest other listed shops of any brand, measured from this store. */
 export function storesNearby(store: ScoredStore, limit = 6, radiusMiles = 15): ScoredStore[] {

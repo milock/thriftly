@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 import { hasGoogleMapsApiKey, loadGooglePlaces, onGoogleMapsAuthFailure } from "@/lib/google-maps-loader";
 
@@ -21,6 +21,7 @@ const CONTENT = [
  * and the visitor has done something. Scrapers that only render the page never load it.
  */
 export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: string }) {
+  const t = useTranslations("store");
   const locale = useLocale();
   const section = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -100,10 +101,10 @@ export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: st
           )}
           <div className="p-5">
             <p role="status" className="text-sm leading-relaxed text-muted-foreground">
-              {state === "unavailable" ? "Google’s photos and reviews for this store can’t be shown here right now." : "Photos, reviews and busy times for this store load from Google."}
+              {t(state === "unavailable" ? "googleElsewhere" : "googleLoading")}
             </p>
             <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
-              See them on Google Maps<ExternalLink className="size-3.5" aria-hidden />
+              {t("googleLink")}<ExternalLink className="size-3.5" aria-hidden />
             </a>
           </div>
         </div>

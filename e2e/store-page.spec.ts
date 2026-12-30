@@ -36,7 +36,7 @@ test('a store page answers open, where and how to get there', async ({page}) => 
   await expect(today).toContainText('Tue');
   await expect(today).toContainText('9 AM–9 PM');
   await expect(today.locator('[data-now]')).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -65,10 +65,33 @@ test('without Google the page still links to its photos and reviews', async ({pa
   await expect(panel.getByRole('link', {name: /see them on google maps/i})).toHaveAttribute('href', /query_place_id=/);
 });
 
-test('only store pages may reach Google’s place service, and only in English for now', async ({request}) => {
+test('only store pages may reach Google’s place service, in every language', async ({request}) => {
   const policy = async (url: string) => (await request.get(url)).headers()['content-security-policy'];
-  expect(await policy(path)).toContain('https://places.googleapis.com');
-  expect(await policy(path)).toContain("frame-ancestors 'none'");
+  for (const url of [path, `/es${path}`, `/zh-Hans${path}`]) {
+    expect(await policy(url)).toContain('https://places.googleapis.com');
+    expect(await policy(url)).toContain("frame-ancestors 'none'");
+  }
   expect(await policy('/goodwill/new-york-ny')).not.toContain('https://places.googleapis.com');
-  expect((await request.get(`/es${path}`)).status()).toBe(404);
+  expect((await request.get('/stores/no-such-store')).status()).toBe(404);
+});
+
+test('a city page leads to the store page with a full page load', async ({page}) => {
+  await mockPlaces(page, 'gmp-load');
+  await page.goto('/goodwill/new-york-ny');
+  const response = page.waitForResponse(reply => new URL(reply.url()).pathname === path && reply.request().isNavigationRequest());
+  await page.locator(`a[data-store-page][href="${path}"]`).click();
+  expect((await response).headers()['content-security-policy']).toContain('https://places.googleapis.com');
+  await expect(page.getByRole('heading', {level: 1})).toHaveText(/Goodwill\s*258 Livingston Street/);
+});
+
+test('store pages speak the visitor’s language', async ({page}) => {
+  await mockPlaces(page, 'gmp-error');
+  await page.clock.setFixedTime(new Date('2026-12-29T15:00:00Z'));
+  await page.goto(`/es${path}`);
+  await expect(page.locator('[data-open-status="open"]')).toHaveText('Abierto hasta las 21:00');
+  await expect(page.getByRole('heading', {name: 'Sobre esta tienda'})).toBeVisible();
+  await page.goto(`/ar${path}`);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', {name: 'الحي'})).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
