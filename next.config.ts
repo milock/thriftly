@@ -23,6 +23,12 @@ const ContentSecurityPolicy = [
   "upgrade-insecure-requests",
 ].join("; ");
 
+// Store pages show Google's own place panel, which fetches its content from the browser
+// and serves photos from Google's image host. Every other page keeps the tighter policy.
+const StorePageSecurityPolicy = ContentSecurityPolicy
+  .replace("connect-src 'self'", "connect-src 'self' https://places.googleapis.com https://placewidgets.googleapis.com")
+  .replace("img-src 'self'", "img-src 'self' https://lh3.googleusercontent.com https://places.googleapis.com");
+
 const securityHeaders = [
   { key: "Content-Security-Policy", value: ContentSecurityPolicy },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -58,7 +64,12 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      ...["/stores/:path*", "/:locale(es|zh-Hans|zh-Hant|tl|vi|ar)/stores/:path*"].map(source => (
+        { source, headers: [{ key: "Content-Security-Policy", value: StorePageSecurityPolicy }] }
+      )),
+    ];
   },
 };
 

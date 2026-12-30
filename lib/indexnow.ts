@@ -6,6 +6,8 @@ import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {SITE_URL} from '@/lib/seo';
 import {locales, localizedPath} from '@/i18n/routing';
 import {losAngelesOutlets} from '@/lib/outlets';
+import {storesWithPages} from '@/lib/store-pages';
+import {storeSlug} from '@/lib/store-link';
 import type {ScoredStore} from '@/lib/types';
 
 // IndexNow (https://www.indexnow.org/documentation) tells Bing, Yandex, Naver,
@@ -73,6 +75,7 @@ export function pageFingerprints(): Record<string, string> {
   for (const state of STATES) out[`/goodwill/state/${state.slug}`] = hash(goodwillCitiesByState.get(state.code) ?? []);
   const outlets = losAngelesOutlets();
   if (outlets.length) out['/goodwill/los-angeles-ca/outlets'] = hash(outlets.map(storeDigest));
+  for (const store of storesWithPages()) out[`/stores/${storeSlug(store)}`] = hash([storeDigest(store)]);
   return out;
 }
 

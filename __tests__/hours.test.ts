@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseHours, isOpenNow, todayHours, weeklyRows } from "@/lib/hours";
+import { parseHours, isOpenNow, openStatus, todayHours, weeklyRows } from "@/lib/hours";
 
 describe("parseHours", () => {
   it("returns null for empty/unparseable input", () => {
@@ -89,5 +89,23 @@ describe("store-local time zones", () => {
     const rows = weeklyRows(parseHours("Mo 09:00-17:00"), new Date("2026-11-04T12:00:00Z"), "UTC", "es", { closed: "Cerrado", allDay: "Abierto las 24 horas" });
     expect(rows[0].day).toBe("lun");
     expect(rows[1].hours).toBe("Cerrado");
+  });
+});
+
+describe("openStatus", () => {
+  const week = parseHours("Mo-Tu 09:00-21:00; Th-Sa 09:00-21:00; Su 10:00-20:00");
+  const at = (iso: string) => openStatus(week, new Date(iso), "America/New_York");
+
+  it("says when an open store closes", () => {
+    expect(at("2026-12-29T15:00:00Z")).toEqual({ open: true, closesAt: 1260 });
+  });
+  it("finds the next opening today, tomorrow or after a closed day", () => {
+    expect(at("2026-12-29T12:00:00Z")).toEqual({ open: false, opensAt: 540, opensDay: 1, inDays: 0 });
+    expect(at("2026-12-28T02:00:00Z")).toEqual({ open: false, opensAt: 540, opensDay: 0, inDays: 1 });
+    expect(at("2026-12-30T02:30:00Z")).toEqual({ open: false, opensAt: 540, opensDay: 3, inDays: 2 });
+  });
+  it("stays silent without hours or a time zone", () => {
+    expect(openStatus(null, new Date(), "America/New_York")).toBeNull();
+    expect(openStatus(week, new Date(), undefined)).toBeNull();
   });
 });

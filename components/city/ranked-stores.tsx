@@ -13,6 +13,7 @@ import type { ScoredStore } from "@/lib/types";
 import {holidayHoursLikely, storeOpenNow} from "@/lib/store-status";
 import { scoreColor } from "@/lib/score-color";
 import { nearestFirst } from "@/lib/distance";
+import { storeHref } from "@/lib/store-link";
 
 function directionsUrl(s: ScoredStore): string {
   const params = new URLSearchParams({ api: "1", destination: `${s.location.lat},${s.location.lon}` });
@@ -41,10 +42,11 @@ export function RankedStores({ stores, cityName, radiusMiles }: { stores: Scored
         const website = safeWebsiteUrl(s.website);
         const open = inBrowser ? storeOpenNow(s) : null;
         const week = parseHours(s.openingHours);
+        const page = storeHref(s, locale);
         const addr = [s.street, s.locality, s.region].filter(Boolean).join(", ") || s.address;
         return (
           <li key={s.id} data-store-id={s.id} className="relative py-5">
-            <h3 className="break-words text-[17px] font-semibold leading-snug"><bdi>{s.name}</bdi></h3>
+            <h3 className="break-words text-[17px] font-semibold leading-snug">{page ? <a data-store-page href={page} className="underline decoration-border underline-offset-4 hover:decoration-foreground"><bdi>{s.name}</bdi></a> : <bdi>{s.name}</bdi>}</h3>
             {addr && <p className="mt-1 break-words text-sm leading-relaxed text-muted-foreground"><bdi dir="ltr">{addr}</bdi></p>}
             <p className="text-xs leading-relaxed text-muted-foreground">{t("downtown", { distance: formatDistance(s.distanceMiles, locale), city: cityName })}</p>
             <p data-store-hours={week ? "listed" : "unknown"} className={`mt-2 flex items-start gap-2 leading-relaxed ${week ? "text-[15px] font-medium" : "text-sm text-muted-foreground"}`}>

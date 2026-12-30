@@ -276,3 +276,26 @@ header { padding-top: env(safe-area-inset-top); }
   .search-result-summary p + p { margin: 0; flex-shrink: 0; }
   [data-mobile-toolbar] { padding-top: .25rem; padding-bottom: max(.25rem, env(safe-area-inset-bottom)); }
 }
+
+/* Google's place panel on store pages: our type and surfaces, their content and logo. */
+.google-place-panel gmp-place-details {
+  display: block;
+  width: 100%;
+  color-scheme: light;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  --gmp-mat-color-surface: var(--card);
+  --gmp-mat-color-on-surface: var(--card-foreground);
+  --gmp-mat-color-on-surface-variant: var(--muted-foreground);
+  --gmp-mat-color-primary: var(--brand);
+  --gmp-mat-color-positive: var(--brand);
+  --gmp-mat-color-secondary-container: var(--secondary);
+  --gmp-mat-color-on-secondary-container: var(--secondary-foreground);
+  --gmp-mat-color-neutral-container: var(--muted);
+  --gmp-mat-color-on-neutral-container: var(--muted-foreground);
+  --gmp-mat-color-outline-decorative: var(--border);
+  --gmp-popular-times-bar-color: color-mix(in oklch, var(--foreground) 25%, transparent);
+  --gmp-popular-times-bar-current-hour-color: var(--brand);
+  --gmp-mat-font-family: var(--font-geist-sans), sans-serif;
+}
+.dark .google-place-panel gmp-place-details { color-scheme: dark; }

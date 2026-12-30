@@ -24,6 +24,7 @@ describe('engagement events', () => {
     expect(pageKind('/goodwill/tampa-fl')).toBe('city');
     expect(pageKind('/vi/thrift-stores/phoenix-az')).toBe('city');
     expect(pageKind('/goodwill/state/texas')).toBe('state');
+    expect(pageKind('/stores/goodwill-258-livingston-street-brooklyn-ny')).toBe('store');
     expect(pageKind('/savers')).toBe('other');
   });
 });

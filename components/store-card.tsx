@@ -5,7 +5,7 @@ import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { useTranslations, useLocale } from "next-intl";
 
 import { useEffect, useRef } from "react";
-import { Navigation, Globe, Phone, ChevronDown, Clock } from "lucide-react";
+import { Navigation, Globe, Phone, ChevronDown, Clock, Store } from "lucide-react";
 import type { ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ScoreDetails } from "@/components/score-details";
@@ -21,6 +21,7 @@ import {
   telUrl,
 } from "@/lib/format";
 import { parseHours, todayHours } from "@/lib/hours";
+import { storeHref } from "@/lib/store-link";
 
 interface Props {
   store: ScoredStore;
@@ -49,6 +50,7 @@ export function StoreCard({ store, rank, selected, highest = false, onSelect }: 
   const website = store.website;
   const phone = store.phone;
   const directions = directionsUrl(store);
+  const page = storeHref(store, locale);
 
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -118,6 +120,7 @@ export function StoreCard({ store, rank, selected, highest = false, onSelect }: 
       {expanded && (
         <div className="space-y-3.5 border-t px-4 pb-4 pt-3.5">
           <div className="flex flex-wrap gap-2" onClick={(e) => e.stopPropagation()}>
+            {page && <a data-store-page href={page} className={ACTION}><Store className="size-3.5" aria-hidden />{t("storePage")}</a>}
             {safeWebsiteUrl(website) && (
               <a data-store-website href={safeWebsiteUrl(website)!} target="_blank" rel="noopener noreferrer" className={ACTION}>
                 <Globe className="size-3.5" />
