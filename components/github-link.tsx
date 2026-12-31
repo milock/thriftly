@@ -21,7 +21,7 @@ export function GithubLink({ className }: { className?: string }) {
       rel="noopener noreferrer"
       title={t("github")}
       aria-label={t("github")}
-      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "size-9", className)}
+      className={cn(buttonVariants({ variant: "ghost", size: "icon" }), className)}
     >
       <GithubMark className="size-4" />
     </a>

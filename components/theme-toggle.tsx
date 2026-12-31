@@ -1,30 +1,31 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-
-import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { Sun, Moon } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
-const subscribe = () => () => {};
-
-export function ThemeToggle() {
+/**
+ * Light or dark. `labelled` writes out what it does, for places with room for words.
+ * Which icon shows is left to CSS: the class on <html> is set before first paint, so the
+ * right one is there from the start.
+ */
+export function ThemeToggle({ labelled, className }: { labelled?: boolean; className?: string }) {
   const t = useTranslations("ui");
   const { resolvedTheme, setTheme } = useTheme();
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
-  const isDark = resolvedTheme === "dark";
-
   return (
     <Button
       variant="ghost"
-      size="icon"
-      aria-label={t("theme")}
-      className="size-11"
-      onClick={() => setTheme(isDark ? "light" : "dark")}
+      size={labelled ? "default" : "icon"}
+      title={labelled ? undefined : t("theme")}
+      aria-label={labelled ? undefined : t("theme")}
+      className={cn(labelled && "gap-2 px-0 font-normal hover:bg-transparent hover:text-foreground", className)}
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
-      {/* Avoid hydration mismatch: render a stable icon until mounted. */}
-      {mounted && isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+      <Moon className="size-4 dark:hidden" aria-hidden />
+      <Sun className="hidden size-4 dark:block" aria-hidden />
+      {labelled && t("theme")}
     </Button>
   );
 }
