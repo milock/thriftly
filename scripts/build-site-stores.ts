@@ -8,6 +8,7 @@
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {areaOf} from '../lib/area';
 import type {Enrichment, ListedStore} from '../lib/enriched-store';
 import {buildDatabase, type CurrentStore} from '../lib/listing-database';
 import {detailFile, makeSiteStores, type StoreDetails} from '../lib/site-stores';
@@ -33,7 +34,7 @@ const ids = new Map((read('data/google-place-ids.json').records as {storeId: str
 const current: CurrentStore[] = allCandidateStores().map(({id, name, location, street, locality}) => ({id, name, location, street, locality, placeId: ids.get(id)}));
 const answers = Object.values((optional('look-ups.json')?.tasks ?? {}) as Record<string, {storeId: string; listing?: ListedStore}>).flatMap(({storeId, listing}) => listing ? [[storeId, listing] as const] : []);
 const summaries = new Map(Object.entries((optional('summaries.json')?.stores ?? {}) as Record<string, {text: Enrichment}>).map(([cid, {text}]) => [cid, text]));
-const {site, details} = makeSiteStores({listings, database: buildDatabase([...listings.values()], current, new Map(answers)), source: sourceStores(), summaries, photos: new Set(optional('photos.json') ?? [])});
+const {site, details} = makeSiteStores({listings, database: buildDatabase([...listings.values()], current, new Map(answers)), source: sourceStores(), summaries, photos: new Set(optional('photos.json') ?? []), areaOf: areaOf()});
 if (site.open.length < LEAST_STORES) throw new Error(`Only ${site.open.length} stores. Expected at least ${LEAST_STORES}.`);
 
 mkdirSync(join(OUT, 'details'), {recursive: true});

@@ -78,26 +78,13 @@
     "shops": "independent shops"
   },
   "store": {
-    "titleHoursPhone": [
-      "{store} at {place}: hours, phone & directions",
-      "{store} at {place}: hours & phone",
-      "{store} at {place}: hours",
-      "{store} at {place}"
-    ],
-    "titleHours": [
-      "{store} at {place}: hours & directions",
-      "{store} at {place}: hours",
-      "{store} at {place}"
-    ],
-    "titlePhone": [
-      "{store} at {place}: phone & directions",
-      "{store} at {place}: phone",
-      "{store} at {place}"
-    ],
-    "titlePlain": [
-      "{store} at {place}: directions",
-      "{store} at {place}"
-    ],
+    "inPlace": "{store} in {place}",
+    "atStreet": "{store}, {street}, {place}",
+    "title": "{base}: {facts}",
+    "titleStreet": "{base}: {facts} · {street}",
+    "reviewsHours": "reviews & hours",
+    "reviews": "reviews",
+    "hoursOnly": "hours",
     "where": "{store}, {address}.",
     "hours": "Usual hours: {hours}.",
     "hoursDaily": "Opening hours for each day.",
@@ -117,6 +104,33 @@
     "within": "{count, plural, one {# store} other {# stores}} within {radius, number} miles",
     "usualHours": "Usual hours",
     "closedForGood": "Permanently closed",
-    "closedForNow": "Temporarily closed"
+    "closedForNow": "Temporarily closed",
+    "town": "Thrift stores in {place}"
+  },
+  "town": {
+    "title": [
+      "Thrift stores in {place}: {count, number} shops, hours & directions",
+      "Thrift stores in {place}: {count, number} shops & hours",
+      "Thrift stores in {place}: {count, number} shops",
+      "Thrift stores in {place}"
+    ],
+    "description": "{count, plural, one {# thrift store} other {# thrift stores}} in {place}: {brands}."
+  },
+  "stateAll": {
+    "title": [
+      "Thrift stores in {state}: {count, number} shops by city",
+      "Thrift stores in {state}: {count, number} shops",
+      "Thrift stores in {state}"
+    ],
+    "description": "{count, plural, one {# thrift store} other {# thrift stores}} in {state}: {brands}. Pick a city or town."
+  },
+  "area": {
+    "title": [
+      "Best thrift stores in {place}: {count, number} shops, reviews & hours",
+      "Best thrift stores in {place}: {count, number} shops & reviews",
+      "Best thrift stores in {place}: {count, number} shops",
+      "Best thrift stores in {place}"
+    ],
+    "description": "The {count, number} thrift stores in {place}, ranked by Thrift score: {names} lead the list. See reviews, hours and directions."
   }
 }

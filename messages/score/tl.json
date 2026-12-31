@@ -17,5 +17,13 @@
   "limits3": "Walang score ang tindahang may kulang sa limang rating. Hindi ibig sabihin nito na pangit ang tindahan.",
   "sourceTitle": "Saan galing ang impormasyon",
   "sourceBody": "Galing sa Google listing ng bawat tindahan ang mga rating, paksa ng review, oras, at uri ng tindahan, huling na-update noong {date}.",
-  "code": "Tingnan ang code ng score"
+  "code": "Tingnan ang code ng score",
+  "areaBody": "Halaga ng bahay, kita, antas ng edukasyon at upa sa loob ng tatlong milya, mula sa Census Bureau. Mas magaganda ang karaniwang ipinamimigay sa mas may-kayang lugar.",
+  "staffBody": "Gaano kadalas pinupuri o inirereklamo ng mga review ang mga nagtatrabaho roon.",
+  "pricesBody": "Gaano kadalas binabanggit ng mga review ang murang bilihin o mataas na presyo.",
+  "steadyBody": "Gaano kadalang ito bigyan ng isa o dalawang bituin.",
+  "popularBody": "Ilang tao na ang nag-rate dito.",
+  "accessBody": "Kung kayang pasukan at paradahan ng naka-wheelchair.",
+  "curve": "Inihahambing ang bawat bahagi sa lahat ng ibang tindahan sa bansa, kaya nasa gitna ang karamihan at kaunti ang umaabot sa tuktok.",
+  "sourceArea": "Galing sa U.S. Census Bureau ang mga datos ng kapitbahayan. Galing sa listing ng mga tindahan at sa <link>mga bukas na mapa</link> ang mga pangalan ng kapitbahayan."
 }

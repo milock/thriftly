@@ -3,7 +3,7 @@
 import { useId, useState, type MouseEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, Globe, Navigation, Phone } from "lucide-react";
-import { DayBar } from "@/components/day-bar";
+import { OpenToday } from "@/components/open-today";
 import { ListingEvidence } from "@/components/listing-details";
 import { ReportListing } from "@/components/report-listing";
 import { HoursChart } from "@/components/store-page/hours-chart";
@@ -16,6 +16,7 @@ import { directionsUrl, formatCount, formatDistance, formatPhone, prettyDomain, 
 import { parseHours } from "@/lib/hours";
 import { evidenceForStore } from "@/lib/store-evidence";
 import { storeLabel } from "@/lib/store-link";
+import { storeWhere } from "@/lib/store-name";
 import { storePhoto } from "@/lib/store-photo";
 import type { StorePlace } from "@/lib/store-names";
 import type { ScoredStore } from "@/lib/types";
@@ -28,10 +29,8 @@ const MIN_RATINGS = 5;
  * One store in the results. Closed, it answers what people compare: which one, is it open,
  * how far, and how to get there. Everything else is behind one control that says what it holds.
  */
-export function StoreCard({ store, number, place, region, local, selected, open, fade, onPick, onToggle }: {
+export function StoreCard({ store, place, region, local, selected, open, fade, onPick, onToggle }: {
   store: ScoredStore;
-  /** Its place in the list, which is the number of its marker on the map. */
-  number: number;
   /** What tells it apart when another result has the same name. */
   place?: StorePlace;
   /** Name the state too, because the results cross a state line. */
@@ -46,6 +45,7 @@ export function StoreCard({ store, number, place, region, local, selected, open,
   onToggle: () => void;
 }) {
   const t = useTranslations("ui");
+  const thrift = useTranslations("thrift");
   const locale = useLocale();
   const id = useId();
   const name = storeLabel(store);
@@ -68,8 +68,6 @@ export function StoreCard({ store, number, place, region, local, selected, open,
     <article data-store-card data-store-id={store.id} data-selected={selected || undefined} aria-current={selected || undefined} onClick={pick}
       className={cn("relative scroll-mt-1 px-4 pt-3 pb-1.5 transition-colors sm:px-5", selected ? "bg-accent [--surface:var(--accent)] [--track:color-mix(in_oklch,var(--foreground)_15%,var(--accent))]" : "[@media(hover:hover)]:hover:bg-accent/50")}>
       <div className="flex items-start gap-x-3">
-        {/* Only beside the map. On a phone the two are never on screen together. */}
-        <span aria-hidden className={cn("tabular flex size-6 shrink-0 items-center justify-center rounded-full border text-[0.8125rem] leading-none font-semibold transition-colors max-lg:hidden", selected ? "border-foreground bg-foreground text-background" : "border-foreground/50")}>{formatCount(number, locale)}</span>
         <div className="min-w-0 flex-1">
           <h3 className="type-row relative w-fit break-words"><StoreTitle store={store} place={place?.text} /></h3>
           <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted-foreground">
@@ -82,12 +80,12 @@ export function StoreCard({ store, number, place, region, local, selected, open,
             {rated && <p className="tabular text-muted-foreground">★ {store.rating!.toLocaleString(locale, { minimumFractionDigits: 1 })} ({formatCount(store.reviewCount!, locale)})</p>}
           </div>}
         </div>
-        {photo && <StorePhoto src={photo} alt="" className="w-20 shrink-0 rounded-xl" />}
+        {photo && <StorePhoto src={photo} alt={thrift("photoAlt", { store: name, place: storeWhere(store) })} className="w-20 shrink-0 rounded-xl" />}
         <ScoreButton score={store.score} />
       </div>
-      <div data-store-hours={listed ? "listed" : "unknown"} className="mt-1 lg:ps-9"><DayBar hours={store.openingHours} timezone={store.timezone} /></div>
+      <div data-store-hours={listed ? "listed" : "unknown"} className="mt-1"><OpenToday hours={store.openingHours} timezone={store.timezone} /></div>
       {/* Directions moves to its own line when the longest word beside it no longer fits, as in very large text. */}
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 lg:ps-9">
+      <div className="mt-1 flex flex-wrap items-center gap-x-3">
         <button type="button" data-store-toggle aria-expanded={open} aria-controls={`${id}-panel`} onClick={onToggle}
           className="press -ms-1 inline-flex min-h-11 w-min grow items-center gap-1.5 lg:pointer-fine:min-h-9 rounded-lg px-1 text-start text-sm leading-snug text-muted-foreground hover:text-foreground">
           <ChevronDown aria-hidden className={cn("size-4 shrink-0 transition-transform duration-base", open && "rotate-180")} />
@@ -111,7 +109,7 @@ function Panel({ id, store, fade }: { id: string; store: ScoredStore; fade?: boo
   const website = safeWebsiteUrl(store.website);
   const title = "text-[0.9375rem] font-semibold";
   return (
-    <div id={id} data-store-panel onAnimationEnd={() => setFading(false)} className={cn("space-y-5 pt-2 pb-4 text-sm leading-normal lg:ps-9", fading && "animate-in fade-in-0 duration-base ease-out")}>
+    <div id={id} data-store-panel onAnimationEnd={() => setFading(false)} className={cn("space-y-5 pt-2 pb-4 text-sm leading-normal", fading && "animate-in fade-in-0 duration-base ease-out")}>
       {(store.phone || website) && <div className="flex flex-wrap gap-x-5 text-[0.9375rem]">
         {store.phone && <a data-store-phone href={telUrl(store.phone)} className="press inline-flex min-h-11 items-center gap-2 underline decoration-border underline-offset-4 hover:decoration-current"><Phone aria-hidden className="size-4 text-muted-foreground" /><span className="sr-only">{t("call")} </span><bdi dir="ltr" className="tabular">{formatPhone(store.phone)}</bdi></a>}
         {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="press inline-flex min-h-11 min-w-0 items-center gap-2 underline decoration-border underline-offset-4 hover:decoration-current"><Globe aria-hidden className="size-4 shrink-0 text-muted-foreground" /><span className="sr-only">{t("website")}: </span><bdi dir="ltr" className="truncate">{prettyDomain(website)}</bdi></a>}

@@ -5,17 +5,16 @@ import {Link} from '@/i18n/navigation';
 import {JsonLd} from '@/components/json-ld';
 import {LocalMark} from '@/components/store-page/local-mark';
 import {buttonVariants} from '@/components/ui/button';
-import {cityCentroid} from '@/lib/city-data';
 import type {City} from '@/lib/cities';
 import {formatDistance} from '@/lib/format';
 import {locateBundledStores, nearestStore} from '@/lib/locate';
 import {storeHref} from '@/lib/store-link';
+import {cityCenter} from '@/lib/towns';
 import {cn} from '@/lib/utils';
 import type {ScoredStore} from '@/lib/types';
 import {BrandNavigation} from './brand-navigation';
 import {CityFooter, CityHeader} from './chrome';
 import {CityList} from './city-list';
-import {CityMap} from './city-map';
 import {cityOrder, cityRows, isLocalShop} from './rows';
 
 /**
@@ -45,7 +44,7 @@ export function CityPage({jsonLd, crumbs, title, intro, city, stores, base, bran
   const locale = useLocale();
   // Chinese sets no space between sentences.
   const gap = locale.startsWith('zh') ? '' : ' ';
-  const center = cityCentroid(city.slug);
+  const center = cityCenter(city);
   const rows = cityRows(stores, locale);
   const nearest = !stores.length && center ? nearestStore(center, brandIds) : null;
   const place = `${city.city}, ${city.state}`;
@@ -74,7 +73,7 @@ export function CityPage({jsonLd, crumbs, title, intro, city, stores, base, bran
         {!rows.length && <Link href={search} className={cn(buttonVariants({variant: 'outline'}), 'mt-5')}>{t('streetMap')}<ArrowRight aria-hidden className="rtl:rotate-180" /></Link>}
         {tabs && <BrandNavigation city={city} active={base} />}
         {rows.length > 0 && center && (
-          <CityList rows={rows} total={stores.length} city={city.city} brand={brand} search={search} heading={listHeading} map={<CityMap rows={rows} center={center} city={city.city} slug={city.slug} base={base} />}>
+          <CityList rows={rows} total={stores.length} city={city.city} brand={brand} search={search} heading={listHeading}>
             {afterList}
           </CityList>
         )}
@@ -89,7 +88,7 @@ export function CityPage({jsonLd, crumbs, title, intro, city, stores, base, bran
 export function LocalShops({city}: {city: City}) {
   const t = useTranslations('pages');
   const locale = useLocale();
-  const center = cityCentroid(city.slug);
+  const center = cityCenter(city);
   const shops = center ? cityOrder(locateBundledStores(center, city.radiusMiles).filter(isLocalShop)).slice(0, 4) : [];
   if (!shops.length) return null;
   return (

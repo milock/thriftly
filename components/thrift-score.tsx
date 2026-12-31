@@ -25,7 +25,7 @@ export function ScoreTile({ score, size = "sm", className }: { score: StoreScore
   );
 }
 
-/** The four parts with the points each one adds. */
+/** The ten parts of the score, each with its points and a bar for how much of them it got. */
 export function ScoreParts({ score, className }: { score: StoreScore; className?: string }) {
   const t = useTranslations("thrift");
   const locale = useLocale();
@@ -34,13 +34,12 @@ export function ScoreParts({ score, className }: { score: StoreScore; className?
   const rows = scoreRows(score);
   return (
     <div className={className} data-score-total={total}>
-      <dl className="space-y-3">
+      <dl className="space-y-1.5 text-[0.9375rem] leading-snug">
         {rows.map(({ key, points, most, known }) => (
-          <div key={key} data-score-part={key} data-points={points} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4">
+          <div key={key} data-score-part={key} data-points={points} className="grid grid-cols-[minmax(0,1fr)_minmax(3rem,24%)_3.5rem] items-center gap-x-3">
             <dt>{t(`part_${key}`)}</dt>
+            <dd aria-hidden className="h-1.5 overflow-hidden rounded-full bg-foreground/[0.08]"><div className="h-full rounded-full" style={{ width: `${points / most * 100}%`, backgroundColor: known ? scoreColor(total) : "color-mix(in oklch, var(--foreground) 25%, transparent)" }} /></dd>
             <dd className="tabular text-end"><span className="font-medium">{formatCount(points, locale)}</span><span className="text-muted-foreground"> / {formatCount(most, locale)}</span></dd>
-            {/* As wide as the part counts, so the longest bar is the one that matters most. */}
-            <dd aria-hidden className="col-span-2 mt-1.5"><div className="h-2 overflow-hidden rounded-full bg-foreground/[0.08]" style={{ width: `${most * 2}%` }}><div className="h-full rounded-full" style={{ width: `${points / most * 100}%`, backgroundColor: known ? scoreColor(total) : "color-mix(in oklch, var(--foreground) 25%, transparent)" }} /></div></dd>
           </div>
         ))}
       </dl>

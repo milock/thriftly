@@ -77,26 +77,13 @@
     "shops": "独立小店"
   },
   "store": {
-    "titleHoursPhone": [
-      "{store}（{place}）：营业时间、电话与路线",
-      "{store}（{place}）：营业时间与电话",
-      "{store}（{place}）：营业时间",
-      "{store}（{place}）"
-    ],
-    "titleHours": [
-      "{store}（{place}）：营业时间与路线",
-      "{store}（{place}）：营业时间",
-      "{store}（{place}）"
-    ],
-    "titlePhone": [
-      "{store}（{place}）：电话与路线",
-      "{store}（{place}）：电话",
-      "{store}（{place}）"
-    ],
-    "titlePlain": [
-      "{store}（{place}）：路线",
-      "{store}（{place}）"
-    ],
+    "inPlace": "{store}（{place}）",
+    "atStreet": "{store}（{street}，{place}）",
+    "title": "{base}：{facts}",
+    "titleStreet": "{base}：{facts} · {street}",
+    "reviewsHours": "评价与营业时间",
+    "reviews": "评价",
+    "hoursOnly": "营业时间",
     "where": "{store}，{address}。",
     "hours": "平时营业时间：{hours}。",
     "hoursDaily": "列有每天的营业时间。",
@@ -116,6 +103,29 @@
     "within": "{radius, number} 英里内 {count, number} 家门店",
     "usualHours": "平时营业时间",
     "closedForGood": "已永久停业",
-    "closedForNow": "暂停营业"
+    "closedForNow": "暂停营业",
+    "town": "{place}二手店"
+  },
+  "town": {
+    "title": [
+      "{place}二手店：{count, number} 家商店的营业时间和路线",
+      "{place}二手店：{count, number} 家商店",
+      "{place}二手店"
+    ],
+    "description": "{place}有 {count, number} 家二手店：{brands}。"
+  },
+  "stateAll": {
+    "title": [
+      "{state}二手店：按城市查看 {count, number} 家商店",
+      "{state}二手店"
+    ],
+    "description": "{state}有 {count, number} 家二手店：{brands}。请选择城市。"
+  },
+  "area": {
+    "title": [
+      "{place}最好的 {count, number} 家二手店：评价与营业时间",
+      "{place}最好的 {count, number} 家二手店"
+    ],
+    "description": "{place}的 {count, number} 家二手店，按 Thrift 评分排列，排在前面的是{names}。查看评价、营业时间和路线。"
   }
 }

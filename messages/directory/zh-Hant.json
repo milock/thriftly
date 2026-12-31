@@ -76,7 +76,6 @@
   "mapAll": "美國各地的 {count} 家二手商店，每個圓點代表一家",
   "mapOthers": "淺色圓點是其他二手商店。",
   "mapState": "{place}及周邊的 {n, plural, other {{count} 家 Goodwill 門市}}",
-  "cityOnMap": "{city}，{n, plural, other {{count} 家門市}}",
   "pickState": "選擇一個州",
   "countNear": "附近 {count} 家",
   "topCities": "門市最多的城市",
@@ -101,5 +100,17 @@
   "factSells": "販售商品",
   "factHours": "平日通常營業時間",
   "factOutlets": "清倉店",
-  "findClear": "清除"
+  "findClear": "清除",
+  "townIntro": "{place}有 {count, number} 家二手店。",
+  "moreIn": "{place}的另外 {count, number} 家商店",
+  "allIn": "{place}的所有二手店",
+  "stateAllLead": "{towns, number} 個城鎮，共 {count, number} 家商店。",
+  "townsIn": "另外 {count, number} 個城鎮",
+  "smallTowns": "小城鎮的 {count, number} 家商店",
+  "mapAllIn": "{place}的 {count} 家二手店，每家一個點",
+  "nearStatesAll": "附近的州",
+  "areaTitle": "{place}最好的二手店",
+  "areaIntro": "{place}有 {count, number} 家二手店，依 Thrift 評分從高到低排列。",
+  "areasTitle": "{place}各社區",
+  "areasMore": "另外 {count, number} 個社區"
 }

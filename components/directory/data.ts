@@ -1,12 +1,13 @@
 import {BRANDS, matchesBrands} from '@/lib/brands';
-import {CITIES, STATES, citiesInState, type City, type StateEntry} from '@/lib/cities';
+import {CITIES, getCity, STATES, citiesInState, type City, type StateEntry} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
 import {haversineMiles} from '@/lib/distance';
 import {encodeWeek, type HoursGroup} from '@/lib/dot-map';
 import {parseHours, type Interval} from '@/lib/hours';
 import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {storeHref} from '@/lib/store-link';
-import type {LatLng, ScoredStore} from '@/lib/types';
+import type {ScoredStore} from '@/lib/types';
+import {hasTownPage, townName, townsInState} from '@/lib/towns';
 import {toStateAbbr} from '@/lib/us-states';
 import type {Place, StatePlaces} from './places';
 
@@ -28,12 +29,6 @@ export const hubCities = once((hub): CityStores[] => CITIES.flatMap(city => {
   return stores.length ? [{city, stores}] : [];
 }));
 
-/** "MARIETTA", "Hastings  MN" and "Plymouth, IN" as a person would write them. */
-export function townName(locality: string | undefined, code: string): string {
-  const name = (locality ?? '').replace(new RegExp(`[\\s,]+${code}\\s*$`), '').replace(/\s+/g, ' ').trim();
-  return name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s-])([a-z])/g, (_, before, letter) => before + letter.toUpperCase()) : name;
-}
-
 /** Towns of a state whose stores no city page of that state lists, A to Z. */
 export function otherTowns(hub: string, code: string, locale: string): {place: Place; stores: ScoredStore[]}[] {
   const cities = hubCities(hub).filter(({city}) => city.state === code);
@@ -54,13 +49,24 @@ export function otherTowns(hub: string, code: string, locale: string): {place: P
   });
 }
 
+/**
+ * The rest of a state on the page about every store: towns with a page, and small ones that lead
+ * to their only store or to a search.
+ */
+function allTowns(code: string, locale: string): Place[] {
+  return townsInState(code).filter(town => !getCity(town.slug)).map((town): Place => {
+    const {city, stores, center} = town, page = stores.length === 1 ? storeHref(stores[0], locale) : null, round = (value: number) => Math.round(value * 100) / 100;
+    return hasTownPage(town) ? [city, stores.length] : [city, stores.length, page ?? [round(center.lat), round(center.lon)]];
+  });
+}
+
 /** Every state a hub has something for, A to Z, with its cities and then its other towns. */
 export function hubStates(hub: string, locale: string): StatePlaces[] {
   const stores = hubStores(hub), cities = hubCities(hub);
   return STATES.flatMap(({code, name, slug}) => {
     const places: Place[] = [
       ...cities.filter(({city}) => city.state === code).map(({city, stores}): Place => [city.city, stores.length]),
-      ...otherTowns(hub, code, locale).map(({place}) => place),
+      ...(hub === 'thrift-stores' ? allTowns(code, locale) : otherTowns(hub, code, locale).map(({place}) => place)),
     ];
     return places.length ? [{code, name, slug, count: stores.filter(store => stateOf(store) === code).length, places}] : [];
   }).sort((a, b) => a.name.localeCompare(b.name));
@@ -155,20 +161,3 @@ export const chainsIn = (code: string, except?: string) => BRANDS.filter(brand =
   const count = hubStores(brand.id).filter(store => stateOf(store) === code).length;
   return count ? [{brand, count}] : [];
 });
-
-/**
- * Cities to name on a map: each one at least so many miles from every city named before it.
- * Long Beach beside Los Angeles would be printed over empty ground, next to nobody's stores.
- */
-export function apart(cities: readonly CityStores[], miles: number, named: readonly CityStores[] = []): CityStores[] {
-  const at = ({city}: CityStores) => cityCentroid(city.slug)!, kept: CityStores[] = [];
-  for (const next of cities) if ([...named, ...kept].every(other => haversineMiles(at(other), at(next)) >= miles)) kept.push(next);
-  return kept;
-}
-/** Corner to corner of the ground these places cover. */
-export function milesAcross(places: readonly LatLng[]): number {
-  const lats = places.map(p => p.lat), lons = places.map(p => p.lon);
-  return haversineMiles({lat: Math.min(...lats), lon: Math.min(...lons)}, {lat: Math.max(...lats), lon: Math.max(...lons)});
-}
-/** Where a city stands in its state's list, which puts the largest first. */
-export const cityRank = ({city}: CityStores) => citiesInState(city.state).findIndex(({slug}) => slug === city.slug);

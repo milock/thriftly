@@ -6,7 +6,7 @@ import {storeBrandId} from '@/lib/brands';
 import {duplicateKey, type buildDatabase} from '@/lib/listing-database';
 import {localShopTest} from '@/lib/local-shops';
 import {storeLabel, storeSlug} from '@/lib/store-link';
-import {tidyPlace, tidyStoreName} from '@/lib/store-name';
+import {storeNeighborhood, tidyPlace, tidyStoreName} from '@/lib/store-name';
 import {computeThriftScore, type ScoreInput} from '@/lib/store-score';
 import type {ScoredStore, SourceStore, StoreScore} from '@/lib/types';
 import {toStateAbbr} from '@/lib/us-states';
@@ -28,7 +28,7 @@ export type SiteStores = {
 };
 
 /** What only a store's own page shows. */
-export type StoreDetail = Pick<ListedStore, 'additionalCategories' | 'ratingDistribution' | 'reviewTopics' | 'description' | 'attributes' | 'photoCount' | 'sourceUpdatedAt'> & {text?: Enrichment};
+export type StoreDetail = Pick<ListedStore, 'additionalCategories' | 'ratingDistribution' | 'reviewTopics' | 'description' | 'attributes' | 'photoCount' | 'sourceUpdatedAt' | 'notOffered'> & {text?: Enrichment};
 export type StoreDetails = Record<string, StoreDetail>;
 
 /** The file that holds a store's details, so that a page reads 100 stores and not 26,000. */
@@ -41,7 +41,7 @@ export function detailFile(id: string): string {
 export function siteScore(input: ScoreInput): StoreScore {
   const {total, sortValue, parts} = computeThriftScore(input), tenth = (value: number) => Math.round(value * 10) / 10;
   const points = ({known, points}: {known: boolean; points: number}) => known ? tenth(points) : null;
-  return {total: total === null ? null : tenth(total), sort: tenth(sortValue), parts: {ratings: points(parts.ratings), reviews: points(parts.reviews), hours: points(parts.hours), range: points(parts.range)}};
+  return {total: total === null ? null : tenth(total), sort: tenth(sortValue), parts: Object.fromEntries(Object.entries(parts).map(([key, part]) => [key, points(part)])) as StoreScore['parts']};
 }
 
 const BRAND_NAMES: [id: string, name: string, pattern: RegExp][] = [
@@ -61,7 +61,7 @@ export function brandOf(name: string): {id: string; name: string} | null {
 const isoDate = (value?: string) => value?.replace(' +00:00', 'Z').replace(' ', 'T');
 const present = <T extends object>(value: T): T => Object.fromEntries(Object.entries(value).filter(([, field]) => field !== undefined && field !== null && field !== '')) as T;
 
-export function toSiteStore(listing: ListedStore & {local: boolean}, {known, photo}: {known?: SourceStore; photo: boolean}): ScoredStore {
+export function toSiteStore(listing: ListedStore & {local: boolean}, {known, photo, area}: {known?: SourceStore; photo: boolean; area?: number | null}): ScoredStore {
   const {lat, lon} = listing.location, timezone = tzLookup(lat, lon), brand = brandOf(listing.name);
   const openingHours = parseHours(listing.openingHours) ? listing.openingHours : known?.openingHours;
   const holidays = openingHours === listing.openingHours ? holidayDays(listing.sourceUpdatedAt, timezone, openingHours) : [];
@@ -78,21 +78,24 @@ export function toSiteStore(listing: ListedStore & {local: boolean}, {known, pho
     local: listing.local || undefined,
     category: listing.category,
     location: {lat, lon},
-    street: tidyPlace(listing.street), locality: tidyPlace(listing.city), region: toStateAbbr(listing.region) ?? listing.region, zip: listing.zip,
+    street: tidyPlace(listing.street), neighborhood: storeNeighborhood(listing), locality: tidyPlace(listing.city), region: toStateAbbr(listing.region) ?? listing.region, zip: listing.zip,
     phone: listing.phone ?? known?.phone, website: listing.website ?? known?.website,
     openingHours, hoursSource: openingHours && openingHours !== listing.openingHours ? known?.hoursSource : undefined, holidays: holidays.length ? holidays : undefined, timezone,
     facilityType: outlet ? 'outlet' : 'retail',
     sourceTags: Object.keys(tags).length ? tags : undefined,
     rating: listing.reviewCount ? listing.rating : undefined, reviewCount: listing.reviewCount || undefined,
     photo: photo || undefined,
-    score: siteScore({...listing, hours: parseHours(openingHours), holidayDays: holidays}),
+    score: siteScore({...listing, hours: parseHours(openingHours), holidayDays: holidays, area}),
     distanceMiles: 0,
   });
 }
 
+/** Only the score needs these, and only for access. */
+const accessOnly = (lacks?: Record<string, string[]>) => lacks?.accessibility?.length ? {accessibility: lacks.accessibility} : undefined;
+
 export const toDetail = (listing: ListedStore, text?: Enrichment): StoreDetail => present<StoreDetail>({
   additionalCategories: listing.additionalCategories, ratingDistribution: listing.ratingDistribution, reviewTopics: listing.reviewTopics,
-  description: listing.description, attributes: listing.attributes, photoCount: listing.photoCount, sourceUpdatedAt: isoDate(listing.sourceUpdatedAt), text,
+  description: listing.description, attributes: listing.attributes, notOffered: accessOnly(listing.notOffered), photoCount: listing.photoCount, sourceUpdatedAt: isoDate(listing.sourceUpdatedAt), text,
 });
 
 /** The rule for "local" (lib/local-shops.ts) for the committed stores. */
@@ -104,8 +107,7 @@ export function sourceLocalTest(stores: readonly SourceStore[]): (store: SourceS
 /** A committed store as the site shows it when no listing goes with it. */
 export function fromSource(store: SourceStore, facts: ScoreInput = {}): ScoredStore {
   const {score: _score, sourceTags, ...rest} = store;
-  void _score;
-  return {...rest, sourceTags, ...(sourceTags?.['addr:postcode'] ? {zip: sourceTags['addr:postcode']} : {}), score: siteScore({hours: parseHours(store.openingHours), ...facts})};
+  return {...rest, sourceTags, ...(sourceTags?.['addr:postcode'] ? {zip: sourceTags['addr:postcode']} : {}), score: siteScore({hours: parseHours(store.openingHours), area: _score?.total, ...facts})};
 }
 
 type Input = {
@@ -114,17 +116,18 @@ type Input = {
   source: {open: readonly SourceStore[]; closed: readonly SourceStore[]};
   summaries: ReadonlyMap<string, Enrichment>;
   photos: ReadonlySet<string>;
+  areaOf?: (place: ScoredStore['location']) => number | null;
 };
 
 /** Joins the database with the stores the site already had, so that their pages keep their addresses. */
-export function makeSiteStores({listings, database, source, summaries, photos}: Input): {site: SiteStores; details: StoreDetails} {
+export function makeSiteStores({listings, database, source, summaries, photos, areaOf}: Input): {site: SiteStores; details: StoreDetails} {
   const details: StoreDetails = {}, site: SiteStores = {updatedAt: null, open: [], closed: [], unlisted: [], moved: {}};
   const decisions = new Map(database.decisions.map(decision => [decision.id, decision]));
   const standing = new Map(database.stores.map(listing => [duplicateKey(listing), listing]));
   const known = new Map<string, SourceStore>(), gone: {store: SourceStore; into?: string}[] = [];
   const held = new Set<string>();
   const add = (list: ScoredStore[], listing: ListedStore & {local: boolean}, from?: SourceStore, more: Partial<ScoredStore> = {}) => {
-    const store = {...toSiteStore(listing, {known: from, photo: photos.has(listing.cid)}), ...more};
+    const store = {...toSiteStore(listing, {known: from, photo: photos.has(listing.cid), area: areaOf?.(listing.location)}), ...more};
     list.push(store);
     details[store.id] = toDetail(listing, summaries.get(listing.cid));
   };

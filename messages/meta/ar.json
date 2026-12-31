@@ -79,26 +79,13 @@
     "shops": "متاجر مستقلة"
   },
   "store": {
-    "titleHoursPhone": [
-      "{store} في {place}: ساعات العمل والهاتف والاتجاهات",
-      "{store} في {place}: ساعات العمل والهاتف",
-      "{store} في {place}: ساعات العمل",
-      "{store} في {place}"
-    ],
-    "titleHours": [
-      "{store} في {place}: ساعات العمل والاتجاهات",
-      "{store} في {place}: ساعات العمل",
-      "{store} في {place}"
-    ],
-    "titlePhone": [
-      "{store} في {place}: الهاتف والاتجاهات",
-      "{store} في {place}: الهاتف",
-      "{store} في {place}"
-    ],
-    "titlePlain": [
-      "{store} في {place}: الاتجاهات",
-      "{store} في {place}"
-    ],
+    "inPlace": "{store} في {place}",
+    "atStreet": "{store}، {street}، {place}",
+    "title": "{base}: {facts}",
+    "titleStreet": "{base}: {facts} · {street}",
+    "reviewsHours": "المراجعات وساعات العمل",
+    "reviews": "المراجعات",
+    "hoursOnly": "ساعات العمل",
     "where": "{store}، {address}.",
     "hours": "ساعات العمل المعتادة: {hours}.",
     "hoursDaily": "تتوفر ساعات العمل لكل يوم.",
@@ -118,6 +105,29 @@
     "within": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} ضمن {radius, number} ميل",
     "usualHours": "ساعات العمل المعتادة",
     "closedForGood": "مغلق نهائيًا",
-    "closedForNow": "مغلق مؤقتًا"
+    "closedForNow": "مغلق مؤقتًا",
+    "town": "متاجر السلع المستعملة في {place}"
+  },
+  "town": {
+    "title": [
+      "متاجر السلع المستعملة في {place}: المواعيد والعناوين",
+      "متاجر السلع المستعملة في {place}"
+    ],
+    "description": "متاجر السلع المستعملة في {place}: {brands}."
+  },
+  "stateAll": {
+    "title": [
+      "متاجر السلع المستعملة في {state} حسب المدينة",
+      "متاجر السلع المستعملة في {state}"
+    ],
+    "description": "متاجر السلع المستعملة في {state}: {brands}. اختر مدينة."
+  },
+  "area": {
+    "title": [
+      "أفضل متاجر السلع المستعملة في {place} ({count, number}): المراجعات وساعات العمل",
+      "أفضل متاجر السلع المستعملة في {place} ({count, number})",
+      "أفضل متاجر السلع المستعملة في {place}"
+    ],
+    "description": "متاجر السلع المستعملة في {place} ({count, number}) مرتبة حسب تقييم Thrift، وفي المقدمة {names}. اطّلع على المراجعات وساعات العمل والاتجاهات."
   }
 }

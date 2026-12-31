@@ -19,6 +19,10 @@ Each of the ${stores.length.toLocaleString('en-US')} store pages has a Markdown 
 
 ${[link('All thrift stores', '/thrift-stores'), ...BRANDS.map(brand => link(brand.name, `/${brand.id}`)), link('Independent thrift stores in San Diego', '/independent-thrift-stores/san-diego-ca')].join('\n')}
 
+## Thrift stores by state
+
+${STATES.map(state => link(state.name, `/thrift-stores/state/${state.slug}`)).join('\n')}
+
 ## Goodwill by state
 
 ${STATES.map(state => link(state.name, `/goodwill/state/${state.slug}`)).join('\n')}

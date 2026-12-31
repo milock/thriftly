@@ -6,11 +6,12 @@ import {cityCentroid} from '@/lib/city-data';
 import {haversineMiles} from '@/lib/distance';
 import {formatCount, formatDistance} from '@/lib/format';
 import {locateBundledStores, nearestStore} from '@/lib/locate';
+import {cityCenter, type Town} from '@/lib/towns';
 import {cn} from '@/lib/utils';
 
 /** For a city with nothing around it: the closest page that lists the nearest store, however far that is. */
 function beyond(city: City, brandIds: readonly string[]): City[] {
-  const center = cityCentroid(city.slug), store = center && nearestStore(center, brandIds);
+  const center = cityCenter(city), store = center && nearestStore(center, brandIds);
   if (!store) return [];
   const pages = CITIES.flatMap(other => {
     const at = other.slug === city.slug ? null : cityCentroid(other.slug), miles = at ? haversineMiles(at, store.location) : Infinity;
@@ -25,7 +26,7 @@ export function NearbyCities({city, cities: around, base, brandIds, children}: {
   const page = useTranslations('pages');
   const ui = useTranslations('ui');
   const locale = useLocale();
-  const center = cityCentroid(city.slug);
+  const center = cityCenter(city);
   const cities = around.length ? around : beyond(city, brandIds);
   if (!center || !cities.length) return children ? <div className="section-gap">{children}</div> : null;
   return (
@@ -33,7 +34,7 @@ export function NearbyCities({city, cities: around, base, brandIds, children}: {
       <h2 className="type-section">{around.length ? t('nearbyCities') : page('nearestCity')}</h2>
       <ul className={cn('mt-3 grid gap-x-8 border-t border-border', cities.length > 1 && 'min-[26rem]:grid-cols-2 lg:grid-cols-4')}>
         {cities.map(other => {
-          const at = cityCentroid(other.slug)!, n = locateBundledStores(at, other.radiusMiles, brandIds).length;
+          const at = cityCenter(other)!, n = 'stores' in other ? (other as Town).stores.length : locateBundledStores(at, other.radiusMiles, brandIds).length;
           return (
             <li key={other.slug} className="border-b border-border">
               <Link href={`/${base}/${other.slug}`} prefetch={false} className="group/city block py-3">

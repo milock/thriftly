@@ -21,10 +21,11 @@ import {mostShowHours} from '@/lib/city-pages';
 import {haversineMiles} from '@/lib/distance';
 import {formatPhone} from '@/lib/format';
 import {parseHours, summarizeWeek} from '@/lib/hours';
-import {allBundledStores, locateBundledStores} from '@/lib/locate';
+import {allBundledStores, locateBundledStores, storeDetail} from '@/lib/locate';
 import {sitePage, tally, type SitePage} from '@/lib/site-page';
 import {shortStoreLabel, storeLabel} from '@/lib/store-link';
-import {tidyPlace} from '@/lib/store-name';
+import {areaPlace, tidyPlace} from '@/lib/store-name';
+import {MIN_RATINGS} from '@/lib/store-score';
 import {fitTitle} from '@/lib/title-width';
 import type {ScoredStore} from '@/lib/types';
 
@@ -50,12 +51,20 @@ function createWords(language: Locale) {
     /** The longest wording of a title that is not cut off in results. */
     title: (key: string, values: Values) => fitTitle((t.raw(key) as string[]).map((_, i) => t(`${key}.${i}`, values))),
     /**
-     * The same for a store with a shorter name to fall back on. Its hours or phone number matter
-     * more in results than its full name, so the wording without them comes last.
+     * A store's title: where it is, then whether the page has reviews and hours, then its street
+     * where there is room. `places` go from full to short, and so do `names`. `sameName` puts the
+     * street first, because another store would have the same title without it.
      */
-    storeTitle: (key: string, names: readonly string[], place: string) => {
-      const wordings = names.map(store => (t.raw(key) as string[]).map((_, i) => t(`${key}.${i}`, {store, place})));
-      return fitTitle([...wordings.flatMap(all => all.slice(0, -1)), ...wordings.map(all => all[all.length - 1])]);
+    storeTitle: ({names, places, street, reviews, hours, sameName}: {names: readonly string[]; places: readonly string[]; street: string; reviews: boolean; hours: boolean; sameName: boolean}) => {
+      const say = (key: string, values: Values) => t(`store.${key}`, values);
+      const facts = [...(reviews && hours ? ['reviewsHours'] : []), ...(reviews ? ['reviews'] : []), ...(hours ? ['hoursOnly'] : [])].map(key => say(key, {}));
+      const bases = names.flatMap(store => places.map(place => street && (sameName || !place) ? say('atStreet', {store, street, place}) : say('inPlace', {store, place})));
+      const first = facts[0];
+      return fitTitle([
+        ...(first ? bases.flatMap(base => [...(street && !sameName ? [say('titleStreet', {base, facts: first, street})] : []), say('title', {base, facts: first})]) : []),
+        ...facts.slice(1, 2).flatMap(fact => bases.map(base => say('title', {base, facts: fact}))),
+        ...bases,
+      ]);
     },
     list: (items: string[], type: 'conjunction' | 'disjunction' | 'unit' = 'conjunction') => new Intl.ListFormat(language, {type, style: type === 'unit' ? 'narrow' : 'long'}).format(items),
     weekly: (hours: string | undefined) => {
@@ -113,6 +122,10 @@ function wordsFor(page: SitePage, locale: string): PageWords | null {
       return {title: title(`${key}.title`, values), description: describe([t(`${key}.description`, values)])};
     }
     case 'state': {
+      if (!page.brand) {
+        const values = {state: page.state.name, count, brands: brandTally(page.stores, locale)};
+        return {title: title('stateAll.title', values), description: describe([t('stateAll.description', values)], t('tail'))};
+      }
       const cities = citiesInState(page.state.code).filter(city => reaches(city.slug, city.radiusMiles, ['goodwill'])).slice(0, 4).map(city => city.city);
       if (!cities.length) return null;
       const values = {state: page.state.name, count, cities: list(cities, 'disjunction')};
@@ -123,6 +136,14 @@ function wordsFor(page: SitePage, locale: string): PageWords | null {
       return {title: title('independent.title', values), description: describe([t('independent.description', values)], t('tail'))};
     }
     case 'city': {
+      if (page.area) {
+        const values = {place: page.area.place, count, names: list(page.stores.slice(0, 3).map(shortStoreLabel))};
+        return {title: title('area.title', values), description: describe([t('area.description', values)])};
+      }
+      if (page.town) {
+        const values = {place: `${page.city.city}, ${page.city.state}`, count, brands: brandTally(page.stores, locale)};
+        return {title: title('town.title', values), description: describe([t('town.description', values)], t('tail'))};
+      }
       const key = page.brand ? 'cityBrand' : 'cityAll';
       const areas = tally(page.stores, store => tidyPlace(store.locality)).slice(0, 4).map(([area]) => area);
       const values = {
@@ -150,17 +171,46 @@ function brandTally(stores: readonly ScoredStore[], locale: string): string {
   }));
 }
 
+/** The name a visitor would search a store by: the first of these that fits. */
+function storePlaces(store: ScoredStore): string[] {
+  const locality = tidyPlace(store.locality), town = [locality, store.region].filter(Boolean).join(', '), hood = store.neighborhood;
+  // "Goodwill Waterford Lakes in Waterford Lakes" says it twice.
+  if (!hood || !locality || storeLabel(store).toLowerCase().includes(hood.toLowerCase())) return [...new Set([town, locality])];
+  const place = areaPlace(hood, locality);
+  return [`${place}, ${store.region}`, place];
+}
+
+let nameCounts: Map<string, number> | null = null;
+const nameKey = (store: ScoredStore) => `${shortStoreLabel(store)}|${storePlaces(store).at(-1)}`.toLowerCase();
+/** Two Goodwills in one neighborhood. The state is not part of it, because a tight title leaves it out. */
+function sharesName(store: ScoredStore): boolean {
+  if (!nameCounts) {
+    nameCounts = new Map();
+    for (const other of allBundledStores()) { const key = nameKey(other); nameCounts.set(key, (nameCounts.get(key) ?? 0) + 1); }
+  }
+  return (nameCounts.get(nameKey(store)) ?? 0) > 1;
+}
+
 function storeWords(store: ScoredStore, locale: string): PageWords | null {
   // The store page has its own words for a shop that has closed.
   if (store.closure) return null;
   const {t, storeTitle, weekly, describe} = metaTranslator(locale);
-  const label = storeLabel(store), week = weekly(store.openingHours);
-  const facts = week ? store.phone ? 'titleHoursPhone' : 'titleHours' : store.phone ? 'titlePhone' : 'titlePlain';
-  const locality = tidyPlace(store.locality), address = [tidyPlace(store.street), locality, [store.region, store.sourceTags?.['addr:postcode']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const label = storeLabel(store), week = weekly(store.openingHours), street = streetOnly(store.street);
+  const locality = tidyPlace(store.locality), address = [tidyPlace(store.street), locality, [store.region, store.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const title = storeTitle({
+    names: [...new Set([label, shortStoreLabel(store)])], places: storePlaces(store), street,
+    reviews: (store.reviewCount ?? 0) >= MIN_RATINGS, hours: !!week, sameName: sharesName(store),
+  });
+  // Written from the listing and its reviews. Only in English. The address follows where there is room.
+  const written = locale === 'en' ? storeDetail(store.id).text?.searchDescription : undefined;
+  if (written) {
+    const where = [street, [store.region, store.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+    return {title, description: `${written}${written.length + where.length < LONGEST_DESCRIPTION ? ` ${where}.` : ''}`};
+  }
   const {lat} = store.location, degrees = NEARBY_MILES / 68;
   const nearby = allBundledStores().filter(other => other.id !== store.id && Math.abs(other.location.lat - lat) < degrees && haversineMiles(store.location, other.location) <= NEARBY_MILES).length;
   return {
-    title: storeTitle(`store.${facts}`, [...new Set([label, shortStoreLabel(store)])], [streetOnly(store.street), locality].filter(Boolean).join(', ')),
+    title,
     description: describe([
       t('store.where', {store: label, address}),
       week && (week.length > LONGEST_WEEK ? t('store.hoursDaily') : t('store.hours', {hours: week})),

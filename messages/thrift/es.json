@@ -42,5 +42,12 @@
   "source": "Esta página usa la ficha de la tienda en Google, revisada el {date}.",
   "ai": "AI wrote the descriptions from that listing.",
   "unlisted": "No pudimos confirmar esta tienda en la última revisión. Llama antes de ir.",
-  "photoAlt": "{store}, {street}"
+  "photoAlt": "Foto de {store} en {place}",
+  "part_area": "Vecindario",
+  "part_staff": "Personal",
+  "part_prices": "Precios",
+  "part_steady": "Pocas notas bajas",
+  "part_popular": "Número de valoraciones",
+  "part_access": "Acceso y estacionamiento",
+  "pins": "Puntuación Thrift"
 }

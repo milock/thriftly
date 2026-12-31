@@ -42,5 +42,12 @@
   "source": "Trang này dùng thông tin của cửa hàng trên Google, kiểm tra ngày {date}.",
   "ai": "AI wrote the descriptions from that listing.",
   "unlisted": "Chúng tôi chưa xác nhận được cửa hàng này ở lần kiểm tra gần nhất. Hãy gọi trước khi đi.",
-  "photoAlt": "{store}, {street}"
+  "photoAlt": "Ảnh {store} tại {place}",
+  "part_area": "Khu vực xung quanh",
+  "part_staff": "Nhân viên",
+  "part_prices": "Giá cả",
+  "part_steady": "Ít điểm thấp",
+  "part_popular": "Số lượt đánh giá",
+  "part_access": "Lối vào và chỗ đỗ xe",
+  "pins": "Điểm Thrift"
 }

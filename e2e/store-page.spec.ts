@@ -60,10 +60,10 @@ test('store pages speak the visitor’s language', async ({page}) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('a store page shows its score in four parts, its stars and what shoppers mention', async ({page}) => {
+test('a store page shows its score in ten parts, its stars and what shoppers mention', async ({page}) => {
   await page.goto(path);
   await expect(page.locator('[data-score]').first()).toHaveAttribute('data-score', /^\d+$/);
-  await expect(page.locator('main [data-score-part]')).toHaveCount(4);
+  await expect(page.locator('main [data-score-part]')).toHaveCount(10);
   await expect(page.getByRole('heading', {name: 'Reviews', exact: true})).toBeVisible();
   await page.getByRole('link', {name: /reviews\)/}).first().click();
   await expect(page.getByRole('heading', {name: 'Reviews', exact: true})).toBeInViewport();

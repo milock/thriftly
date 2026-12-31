@@ -76,7 +76,6 @@
   "mapAll": "{count} thrift at resale store sa buong Estados Unidos, isang tuldok bawat isa",
   "mapOthers": "Ang mga maputlang tuldok ay iba pang thrift store.",
   "mapState": "{n, plural, one {{count} Goodwill} other {{count} Goodwill}} sa loob at paligid ng {place}",
-  "cityOnMap": "{city}, {n, plural, one {{count} tindahan} other {{count} tindahan}}",
   "pickState": "Pumili ng estado",
   "countNear": "{count} sa malapit",
   "topCities": "Mga lungsod na may pinakamaraming tindahan",
@@ -101,5 +100,17 @@
   "factSells": "Ano ang itinitinda",
   "factHours": "Karaniwang oras tuwing weekday",
   "factOutlets": "Mga outlet",
-  "findClear": "I-clear"
+  "findClear": "I-clear",
+  "townIntro": "{count, plural, one {# thrift store} other {# na thrift store}} sa {place}.",
+  "moreIn": "{count, plural, one {# pang tindahan} other {# pang tindahan}} sa {place}",
+  "allIn": "Lahat ng thrift store sa {place}",
+  "stateAllLead": "{count, plural, one {# tindahan} other {# na tindahan}} sa {towns, plural, one {# lungsod o bayan} other {# na lungsod at bayan}}.",
+  "townsIn": "{count, plural, one {# pang bayan} other {# pang bayan}}",
+  "smallTowns": "{count, plural, one {# tindahan} other {# na tindahan}} sa mas maliliit na bayan",
+  "mapAllIn": "{count} thrift store sa {place}, isang tuldok bawat isa",
+  "nearStatesAll": "Mga kalapit na estado",
+  "areaTitle": "Pinakamagagandang thrift store sa {place}",
+  "areaIntro": "{count, plural, one {# thrift store} other {# na thrift store}} sa {place}, nauuna ang may pinakamataas na Thrift score.",
+  "areasTitle": "{place} ayon sa kapitbahayan",
+  "areasMore": "{count, plural, one {# pang kapitbahayan} other {# pang kapitbahayan}}"
 }
