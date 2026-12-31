@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { LatLng, SourceStore } from "@/lib/types";
+import type { SourceStore } from "@/lib/types";
 import { confirmedPlaceIds, parseGooglePlaceRegistry } from "@/lib/google-place-registry";
 import { currentCorroborations, parseCorroborationRegistry, type StoreCorroboration } from "@/lib/osm-corroboration";
 import { parseStoreClosures } from "@/lib/store-closures";

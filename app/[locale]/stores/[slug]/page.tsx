@@ -124,7 +124,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
 
   // A list of chain stores repeats a few names. The street tells them apart, so it leads. The town is named only where it is another one.
   const rowText = (other: ScoredStore) => {
-    const name = storeLabel(other), lead = !storeBrandId(other) || !other.street ? name : other.street, rest = lead === name ? other.street : name;
+    const name = storeLabel(other), lead = !storeBrandId(other) || !other.street ? name : other.street, rest = lead === name ? other.street : getBrand(storeBrandId(other)!)!.name;
     const town = other.locality === store.locality ? undefined : other.locality;
     return { name: lead, place: (rest || town) && <>{rest && <span className="text-foreground">{rest}</span>}{rest && town && ", "}{town}</> };
   };
@@ -133,7 +133,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
     <div id="nearby" className="scroll-mt-20">
       {cards.length > 0 && (
         <Section title={x("localNearby")} className="mt-14 lg:mt-20">
-          <ul className="mt-5 grid gap-x-6 gap-y-5 sm:mt-6 sm:grid-cols-3">
+          <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 sm:mt-6 sm:grid-cols-3">
             {cards.map(other => (
               <li key={other.id} data-store-id={other.id} className="group relative flex items-center gap-4 sm:block">
                 <StorePhoto src={storePhoto(other, "small")} alt="" className="max-sm:w-28 max-sm:shrink-0 max-sm:rounded-xl" />

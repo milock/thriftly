@@ -17,8 +17,9 @@ import {cityOrder} from '@/components/city/rows';
 import {storeSchema} from '@/lib/store-schema';
 
 export const revalidate = 86400;
-export function generateStaticParams() {
-  return CITIES.flatMap(city => {
+/** English pages are made with the site. The other languages' are made on their first visit and kept, so a deploy stays quick. */
+export function generateStaticParams({params}: {params: {locale: string}}) {
+  return params.locale !== 'en' ? [] : CITIES.flatMap(city => {
     const center = cityCentroid(city.slug);
     if (!center) return [];
     const stores = locateBundledStores(center, city.radiusMiles);

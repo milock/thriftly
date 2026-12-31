@@ -46,7 +46,6 @@ export function StoreCard({ store, number, place, region, local, selected, open,
   onToggle: () => void;
 }) {
   const t = useTranslations("ui");
-  const l = useTranslations("listing");
   const locale = useLocale();
   const id = useId();
   const name = storeLabel(store);

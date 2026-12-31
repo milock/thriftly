@@ -29,8 +29,9 @@ const SITE_URL = "https://www.thriftly.xyz";
 const HANDFUL = 12;
 
 // Static: every store and city comes from the bundled list, no data fetch.
-export function generateStaticParams() {
-  return STATES.map((s) => ({ state: s.slug }));
+/** English pages are made with the site. The other languages' are made on their first visit and kept, so a deploy stays quick. */
+export function generateStaticParams({ params }: { params: { locale: string } }) {
+  return params.locale !== "en" ? [] : STATES.map((s) => ({ state: s.slug }));
 }
 
 export async function generateMetadata({
