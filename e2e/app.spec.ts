@@ -205,7 +205,7 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   const details = popup.getByRole("button", { name: /show score details/i });
   await details.click();
   const breakdown = page.getByRole("dialog", { name: "Visit score", exact: true }).and(page.locator("[data-open]"));
-  await expect(page.getByText("Median household income", { exact: true })).toBeVisible();
+  await expect(breakdown.getByText("Median household income", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByText("Median household income", { exact: true })).toBeHidden();
   await expect(popup).toBeVisible();

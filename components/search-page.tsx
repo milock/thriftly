@@ -66,7 +66,7 @@ function Toggle({ pressed, onClick, off, describedBy, children }: { pressed: boo
 }
 
 /** A phone on its side has little height, so the filters and the count share one line there. */
-const LANDSCAPE = "max-lg:[@media(max-height:500px)]:flex max-lg:[@media(max-height:500px)]:flex-wrap max-lg:[@media(max-height:500px)]:items-center max-lg:[@media(max-height:500px)]:gap-x-4 max-lg:[@media(max-height:500px)]:py-0 max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:flex-1 max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:py-0";
+const LANDSCAPE = "max-lg:[@media(max-height:500px)]:flex max-lg:[@media(max-height:500px)]:flex-wrap max-lg:[@media(max-height:500px)]:items-center max-lg:[@media(max-height:500px)]:gap-x-4 max-lg:[@media(max-height:500px)]:py-0 max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:flex-1 max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:py-0! max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:items-center! max-lg:[@media(max-height:500px)]:[&_h1]:py-0";
 
 interface Props {
   initialStores?: ScoredStore[];
@@ -298,7 +298,7 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
       </div>}
       <div className="search-result-summary flex flex-wrap items-center gap-x-3">
         <div role="status" aria-live="polite" className="min-w-0 flex-1 basis-32">
-          <h1 className="py-1.5 text-[0.9375rem] leading-snug font-medium text-pretty">{loading ? t("searchNearby") : areaLabel ? t("resultsNear", { count: visible.length, place: areaLabel }) : t("results", { count: visible.length })}</h1>
+          <h1 className="py-1.5 text-[0.9375rem] leading-snug font-medium text-pretty">{loading ? t("searchNearby") : error ? t("loadError") : areaLabel ? t("resultsNear", { count: visible.length, place: areaLabel }) : t("results", { count: visible.length })}</h1>
         </div>
         <div className="-me-3 ms-auto flex shrink-0 items-center">
           <Select value={filters.sort} onValueChange={value => changeFilters({ ...filters, sort: value as SortKey })}>

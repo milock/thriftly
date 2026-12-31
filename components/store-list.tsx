@@ -43,11 +43,11 @@ function RowSkeleton() {
   );
 }
 
-function Message({ title, children, action, role }: { title: string; children?: ReactNode; action?: ReactNode; role?: "alert" }) {
+function Message({ title, children, action, role }: { title?: string; children?: ReactNode; action?: ReactNode; role?: "alert" }) {
   return (
     <div role={role} className="px-4 py-10 sm:px-5">
-      <p className="type-row">{title}</p>
-      {children && <div className="mt-1.5 max-w-prose space-y-1.5 text-[0.9375rem] leading-normal text-muted-foreground">{children}</div>}
+      {title && <p className="type-row">{title}</p>}
+      {children && <div className="mt-1.5 max-w-prose first:mt-0 space-y-1.5 text-[0.9375rem] leading-normal text-muted-foreground">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -56,7 +56,8 @@ function Message({ title, children, action, role }: { title: string; children?: 
 export function StoreList({ stores, loading, error, arriving, selectedId, openIds, isLocal, onPick, onToggle, nearest, onExpand, onReset, onRetry, filteredOut, filterNote }: Props) {
   const t = useTranslations("ui");
   if (loading) return <ul aria-hidden className="divide-y motion-safe:animate-pulse">{[0, 1, 2, 3, 4, 5].map(i => <RowSkeleton key={i} />)}</ul>;
-  if (error) return <Message role="alert" title={t("loadError")} action={<Button onClick={onRetry}>{t("retry")}</Button>}><p>{t("loadRetry")}</p></Message>;
+  // The result line above says that the stores did not load.
+  if (error) return <Message role="alert" action={<Button onClick={onRetry}>{t("retry")}</Button>}><p>{t("loadRetry")}</p></Message>;
   if (!stores.length) {
     if (filteredOut) return <Message title={t("filteredEmpty")} action={<Button onClick={onReset}>{t("resetFilters")}</Button>}><p>{filterNote ?? t("filteredHelp")}</p></Message>;
     if (nearest) {

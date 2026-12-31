@@ -9,6 +9,7 @@ import { hasOnlineVerification } from "@/lib/independent-stores";
 import { formatSourceDate, safeWebsiteUrl } from "@/lib/format";
 import { InfoDisclosure } from "@/components/info-disclosure";
 import { ReportListing } from "@/components/report-listing";
+import { StoreReviewsLink } from "@/components/store-reviews-link";
 import evidenceTranslations from "@/data/store-evidence-translations.json";
 
 const translatedEvidence: Record<string, Record<string, {value?: string; caveat?: string}>> = evidenceTranslations;
@@ -79,5 +80,6 @@ export function ListingDetails({store, actions}: {store: Store; actions?: ReactN
       </InfoDisclosure>}
       <ReportListing storeId={store.id} storeName={store.name} />
     </div>
+    <StoreReviewsLink store={store} />
   </div>;
 }
