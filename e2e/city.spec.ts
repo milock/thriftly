@@ -32,7 +32,7 @@ test.describe("local SEO hierarchy", () => {
     await expect(page.getByText(/we list no goodwill stores/i)).toHaveCount(0);
   });
 
-  test("store rows lead with directions and hours, closest store first", async ({ page, isMobile }) => {
+  test("store rows lead with the score, directions and hours, best score first", async ({ page, isMobile }) => {
     // Late in the evening before a holiday a row only says "Closed now", so the time is set.
     await page.clock.setFixedTime(new Date("2027-01-13T19:00:00Z"));
     await page.goto("/savers/phoenix-az");
@@ -50,12 +50,12 @@ test.describe("local SEO hierarchy", () => {
     } else expect(directions).toBeLessThan(hours);
     expect(directions).toBeLessThan(await top(card.locator("summary")));
     await expect(card.locator("summary")).toHaveCount(1);
-    await expect(card.getByText("Thrift score")).toBeHidden();
+    await expect(card.getByText("Shopper ratings")).toBeHidden();
     await card.locator("summary").click();
-    await expect(card.getByText("Thrift score")).toBeVisible();
-    const miles = (await cards.getByText(/from the center/).allTextContents()).map(text => Number(text.match(/[\d.]+/)![0]));
-    expect(miles).toEqual([...miles].sort((a, b) => a - b));
-    expect(miles.length).toBeGreaterThan(1);
+    await expect(card.getByText("Shopper ratings")).toBeVisible();
+    const scores = await cards.locator("[data-score]").evaluateAll(tiles => tiles.map(tile => Number(tile.getAttribute("data-score")) || 0));
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(scores.length).toBeGreaterThan(1);
   });
 
   test("Back from a store returns to the same filtered list, open row and place", async ({ page, isMobile }) => {

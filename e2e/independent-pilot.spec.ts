@@ -9,7 +9,7 @@ test.beforeEach(async({page})=>{
  await page.route('**/api/enrich**',route=>route.fulfill({json:{enriched:{}}}));
  await blockStoreDetails(page);
 });
-test('pilot shows source-verified shops with correction and visit links',async({page})=>{
+test('the local shop list shows its shops with correction and visit links',async({page})=>{
  await page.setViewportSize({width:320,height:740});
  await page.goto(path);
  await expect(page.getByRole('heading',{level:1})).toHaveText('Independent thrift stores in San Diego, CA');
@@ -19,7 +19,6 @@ test('pilot shows source-verified shops with correction and visit links',async({
  const published = await rows.count();
  expect(published).toBeGreaterThanOrEqual(3);
  await rows.first().locator('summary').click();
- await expect(rows.first().getByText('Verified online: 11/05/2026')).toBeVisible();
  for(const row of (await rows.all()).slice(1)) await row.locator('summary').click();
  await expect(page.getByRole('main').getByRole('link',{name:/^Website /})).toHaveCount(published);
  await expect(page.getByRole('button',{name:/report a problem/i})).toHaveCount(published);

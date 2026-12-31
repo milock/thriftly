@@ -6,6 +6,7 @@ import {storeHref, storeLabel} from '@/lib/store-link';
 import {storePhoto} from '@/lib/store-photo';
 import type {LatLng, ScoredStore, StoreScore} from '@/lib/types';
 import evidenceTranslations from '@/data/store-evidence-translations.json';
+import {byScore} from '@/lib/score-view';
 
 // Runs on the server only. The list in the browser gets just what a row shows, so the
 // evidence files, the brand rules and the full records stay out of the page.
@@ -45,7 +46,7 @@ export const isLocalShop = (store: ScoredStore): boolean => !!store.local;
 
 /** The order of a city page: best Thrift score first, then the closest. The page's structured data uses it too. */
 export function cityOrder(stores: readonly ScoredStore[]): ScoredStore[] {
-  return [...stores].sort((a, b) => b.score.sort - a.score.sort || a.distanceMiles - b.distanceMiles);
+  return [...stores].sort(byScore);
 }
 
 /** A city page lists this many. Its search link has the rest. */

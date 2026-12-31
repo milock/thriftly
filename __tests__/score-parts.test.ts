@@ -4,7 +4,7 @@ import {IntlMessageFormat} from 'intl-messageformat';
 import {NOT_FOUND_CITIES} from '@/lib/not-found-cities';
 import {locales} from '@/i18n/routing';
 import {getCity} from '@/lib/cities';
-import {PART_KEYS, scoreRows, scoreSpread, shownScore} from '@/lib/score-view';
+import {byScore, PART_KEYS, scoreRows, scoreSpread, shownScore} from '@/lib/score-view';
 import {PARTS} from '@/lib/store-score';
 
 const known = (level: number) => ({ratings: level, reviews: level, hours: level, range: level});
@@ -22,6 +22,8 @@ describe('the parts shown beside a score', () => {
     expect(scoreRows({total: 100, sort: 100, parts: known(100)}).map(row => row.points)).toEqual([50, 20, 15, 15]);
     expect(scoreRows({total: 70, sort: 70, parts: {...known(70), hours: null}}).filter(row => !row.known).map(row => row.key)).toEqual(['hours']);
     expect(shownScore({total: null, sort: 70, parts: known(70)})).toBeNull();
+    const store = (total: number | null, distanceMiles: number) => ({score: {total, sort: total ?? 70, parts: known(70)}, distanceMiles});
+    expect([store(null, 1), store(40, 9), store(80, 5), store(80, 2)].sort(byScore).map(({score, distanceMiles}) => [score.total, distanceMiles])).toEqual([[80, 2], [80, 5], [40, 9], [null, 1]]);
   });
 });
 

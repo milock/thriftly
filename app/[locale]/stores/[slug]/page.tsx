@@ -36,8 +36,8 @@ import { cn } from "@/lib/utils";
 type Params = { slug: string; locale: string };
 
 /** The stores most people look for are made with the site. Every other page is made on its first visit and kept. */
-export function generateStaticParams({ params }: { params: { locale: string } }) {
-  return params.locale === "en" ? popularStores().map(store => ({ slug: storeSlug(store) })) : [];
+export function generateStaticParams() {
+  return popularStores().map(store => ({ locale: "en", slug: storeSlug(store) }));
 }
 
 /** The store at this address. An address whose store turned out to be another one leads there. */

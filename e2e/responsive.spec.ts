@@ -100,9 +100,9 @@ test('narrow cards keep an address on one readable line', async ({page}) => {
 
 const scoreLayouts = [
   { locale: 'English', prefix: '', direction: 'ltr', colorScheme: 'light', map: 'Map',
-    score: /Show score details/i, neighborhood: 'Neighborhood signal', method: 'How we score stores' },
+    method: 'How the score works' },
   { locale: 'Arabic dark mode', prefix: '/ar', direction: 'rtl', colorScheme: 'dark', map: 'خريطة',
-    score: /عرض التفاصيل/, neighborhood: 'مؤشر الحي', method: 'كيف نقيّم المتاجر' },
+    method: 'كيف يُحسب التقييم' },
 ] as const;
 
 for (const layout of scoreLayouts) {
@@ -121,7 +121,7 @@ for (const layout of scoreLayouts) {
     await page.getByRole('tab', {name: layout.map, exact: true}).click();
     const map = page.locator('[data-google-map][data-state=ready]');
     await map.getByRole('button', {name: /Goodwill.*Girard Avenue/i}).click();
-    await map.getByRole('dialog').getByRole('button', {name: layout.score}).click();
+    await map.getByRole('dialog').locator('[data-score-button]').click();
     const breakdown = page.locator('[data-slot="popover-content"][data-open]').filter({
       has: page.locator('[data-score-total]'),
     });
@@ -135,7 +135,7 @@ for (const layout of scoreLayouts) {
     await expect.poll(fits).toBe(true);
     // Everything is there at once: nothing inside a breakdown has to be opened.
     await expect(breakdown.locator('details')).toHaveCount(0);
-    await expect(breakdown.locator('[data-score-component=neighborhood]')).toContainText(layout.neighborhood);
+    await expect(breakdown.locator('[data-score-part]')).toHaveCount(4);
     const method = breakdown.getByRole('link', {name: layout.method});
     await method.scrollIntoViewIfNeeded();
     await expect(method).toBeInViewport();

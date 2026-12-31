@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 test("ranks stores by score and tells stores with one name apart", async ({ page }) => {
   await page.goto("/search");
-  await expect(page.getByRole("button", { name: /thrift score 89.*show score details/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /thrift score 89.*show how it adds up/i })).toBeVisible();
   // Three stores are called Goodwill, so the town is part of each name.
   await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Goodwill La Jolla", "Goodwill Pacific Beach", "Goodwill Clairemont"]);
   await expect(page.locator("[data-store-address]").first()).toHaveText("7631 Girard Avenue");
@@ -208,8 +208,8 @@ test('sorting by distance puts the closest store first and keeps each score', as
   await page.route('**/api/stores**',r=>r.fulfill({json:sorted}));
   await gotoClientSearch(page, '/search?lat=32.84&lon=-117.27&sort=distance');
   await expect(page.locator('[data-store-card]').first()).toContainText('Pacific Beach');
-  await expect(page.locator('[data-store-card]',{hasText:'La Jolla'})).toContainText('Score 89');
-  await expect(page.locator('[data-store-card]').first()).toContainText('Score 72');
+  await expect(page.locator('[data-store-card]',{hasText:'La Jolla'})).toContainText('Thrift score 89');
+  await expect(page.locator('[data-store-card]').first()).toContainText('Thrift score 72');
 });
 test('unknown hours cannot silently hide the entire result set', async ({page}) => {
   const unknown = structuredClone(storesResponse);
@@ -251,12 +251,12 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   await expect(popup).toBeVisible();
   await expect(popup.getByRole("link", { name: "Directions", exact: true }))
     .toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/dir\//);
-  const details = popup.getByRole("button", { name: /show score details/i });
+  const details = popup.locator("[data-score-button]");
   await details.click();
   const breakdown = page.getByRole("dialog", { name: "Thrift score", exact: true }).and(page.locator("[data-open]"));
-  await expect(breakdown.getByText("Median household income", { exact: true })).toBeVisible();
+  await expect(breakdown.getByText("Shopper ratings", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByText("Median household income", { exact: true })).toBeHidden();
+  await expect(breakdown).toBeHidden();
   await expect(popup).toBeVisible();
   await popup.getByRole("button", { name: "Close", exact: true }).click();
   await expect(popup).toBeHidden();
@@ -293,7 +293,7 @@ test("cards and map popups link to the store and never look it up", async ({ pag
 test("a store uses the same score in the card, map and breakdown", async ({ page, isMobile }) => {
   await gotoClientSearch(page, "/search?lat=32.84&lon=-117.27&radius=8");
   const card = page.locator("[data-store-card]").filter({ hasText: "Girard Avenue" });
-  const cardScore = card.getByRole("button", { name: /thrift score 89 out of 100.*show score details/i });
+  const cardScore = card.getByRole("button", { name: /thrift score.*89/i });
   await expect(cardScore).toBeVisible();
   await cardScore.click();
   const breakdown = page.getByRole("dialog", { name: "Thrift score", exact: true }).and(page.locator("[data-open]"));
@@ -308,9 +308,9 @@ test("a store uses the same score in the card, map and breakdown", async ({ page
   await expect(pin).toHaveText("1");
   await pin.press("Enter");
   const popup = map.getByRole("dialog");
-  await popup.getByRole("button", { name: /thrift score 89 out of 100.*show score details/i }).click();
+  await popup.getByRole("button", { name: /thrift score.*89/i }).click();
   await expect(breakdown.locator("[data-score-total]")).toHaveAttribute("data-score-total", "89");
-  await expect(breakdown.locator("[data-score-component=googleRatings]")).toHaveCount(0);
+  await expect(breakdown.locator("[data-score-part]")).toHaveCount(4);
 });
 
 test("closely spaced stores all stay reachable, and numbers follow the list", async ({ page, isMobile }) => {

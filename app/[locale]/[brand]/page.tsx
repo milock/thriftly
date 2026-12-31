@@ -11,7 +11,6 @@ import {LocalShops, Section} from '@/components/directory/parts';
 import {StateGroups} from '@/components/directory/state-groups';
 import {JsonLd} from '@/components/json-ld';
 
-export const revalidate = 86400;
 export function generateStaticParams() { return ['thrift-stores', ...BRANDS.filter(b => b.id !== 'goodwill').map(b => b.id)].map(brand => ({brand})); }
 function resolve(id: string) { if (id === 'thrift-stores') return undefined; const brand = getBrand(id); if (!brand || id === 'goodwill') notFound(); return brand; }
 

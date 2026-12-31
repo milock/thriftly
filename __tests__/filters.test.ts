@@ -18,9 +18,9 @@ describe("applyFilters", () => {
     expect(out.map((s) => s.id)).toEqual(["a"]);
   });
 
-  it("breaks a tie by distance, and leaves out unscored stores only under a minimum score", () => {
+  it("breaks a tie by distance, puts unscored stores last, and leaves them out only under a minimum score", () => {
     const mixed = [store("far", 80, 9), store("near", 80, 1), { ...store("new", 0, 2), score: UNSCORED }, store("low", 40, 1)];
-    expect(applyFilters(mixed, DEFAULT_FILTERS).map((s) => s.id)).toEqual(["near", "far", "new", "low"]);
+    expect(applyFilters(mixed, DEFAULT_FILTERS).map((s) => s.id)).toEqual(["near", "far", "low", "new"]);
     expect(applyFilters(mixed, { ...DEFAULT_FILTERS, minScore: 50 }).map((s) => s.id)).toEqual(["near", "far"]);
   });
 

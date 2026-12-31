@@ -20,14 +20,12 @@ import { nearestFirst } from "@/lib/distance";
 
 const SITE_URL = "https://www.thriftly.xyz";
 
-export const revalidate = 86400;
-export const dynamicParams = false;
 
 // Pre-render every city. Each just filters the bundled national dataset by the
 // bundled centroid — no Overpass/Census/geocoding at build or request time.
-/** English pages are made with the site. The other languages' are made on their first visit and kept, so a deploy stays quick. */
-export function generateStaticParams({ params }: { params: { locale: string } }) {
-  return params.locale !== "en" ? [] : CITIES.map((c) => ({ slug: c.slug }));
+/** English pages are made with the site. Other languages are made on their first visit and kept, so a deploy stays quick. Naming the language matters: one empty list here and Next.js makes none at all. */
+export function generateStaticParams() {
+  return CITIES.map((c) => ({ locale: "en", slug: c.slug }));
 }
 
 interface CityResult {

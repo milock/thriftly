@@ -5,6 +5,7 @@ import { haversineMiles } from "@/lib/distance";
 import { matchesBrands } from "@/lib/brands";
 import { sampleSite } from "@/lib/sample-stores";
 import { detailFile, type SiteStores, type StoreDetail, type StoreDetails } from "@/lib/site-stores";
+import {byScore} from "@/lib/score-view";
 
 const SITE = join(process.cwd(), "data", "site");
 /** Tests always get the committed stores. Elsewhere they stand in only while there is no database. */
@@ -64,7 +65,7 @@ export function locateBundledStores(center: LatLng, radiusMiles: number, brandId
     const distanceMiles = haversineMiles(center, stores[i].location);
     if (distanceMiles <= radiusMiles) found.push({ ...stores[i], distanceMiles });
   }
-  return found.sort((a, b) => b.score.sort - a.score.sort || a.distanceMiles - b.distanceMiles);
+  return found.sort(byScore);
 }
 
 /** The most stores one search sends to the browser. */

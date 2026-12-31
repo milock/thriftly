@@ -38,7 +38,7 @@ export const CityStoreRow = memo(function CityStoreRow({ row, fromYou, city, hid
   const t = useTranslations("pages");
   const ui = useTranslations("ui");
   const locale = useLocale();
-  // The report form needs scripts anyway, so it is not worth its weight in rows nobody opens.
+  // The report form and the score's parts are not worth their weight in rows nobody opens.
   const [opened, setOpened] = useState(alone);
   const { street, name, streetLeads, place, phone, photo } = row;
   const lead = streetLeads ? street! : name;
@@ -132,10 +132,11 @@ function Details({ row, city, opened }: { row: CityRow; city: string; opened: bo
           {practical.map(fact => <div key={fact.id}><p><span className="font-medium">{l(fact.field)}:</span> <bdi>{fact.text}</bdi></p>{fact.caveat && <p className="text-muted-foreground">{fact.caveat}</p>}</div>)}
           {origins.map(fact => <p key={fact.url} className="text-muted-foreground"><a href={fact.url} target="_blank" rel="noopener noreferrer"><bdi>{fact.source}</bdi></a> · {l("checked")}: {fact.checked}</p>)}
         </div>
-        <div>
+        {/* A long list would carry sixty of these for nobody. The store's own page always has it. */}
+        {opened && <div>
           <p className="mb-2 font-medium">{thrift("name")}</p>
           <ScoreParts score={score} />
-        </div>
+        </div>}
       </div>
       <div className="mt-3 min-h-11">{opened && <ReportListing storeId={row.id} storeName={`${row.name}${row.street ? `, ${row.street}` : ""}`} label={l("correction")} />}</div>
     </div>

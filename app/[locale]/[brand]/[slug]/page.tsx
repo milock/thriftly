@@ -14,16 +14,15 @@ import {NearbyCities} from '@/components/city/nearby-cities';
 import {cityOrder} from '@/components/city/rows';
 import {storeSchema} from '@/lib/store-schema';
 
-export const revalidate = 86400;
-/** English pages are made with the site. The other languages' are made on their first visit and kept, so a deploy stays quick. */
-export function generateStaticParams({params}: {params: {locale: string}}) {
-  return params.locale !== 'en' ? [] : CITIES.flatMap(city => {
+/** English pages are made with the site. Other languages are made on their first visit and kept, so a deploy stays quick. Naming the language matters: one empty list here and Next.js makes none at all. */
+export function generateStaticParams() {
+  return CITIES.flatMap(city => {
     const center = cityCentroid(city.slug);
     if (!center) return [];
     const stores = locateBundledStores(center, city.radiusMiles);
     return ['thrift-stores', ...BRANDS.filter(b => b.id !== 'goodwill').map(b => b.id)]
       .filter(id => id === 'thrift-stores' ? stores.length > 0 : stores.some(store => store.brandId === id))
-      .map(brand => ({brand, slug: city.slug}));
+      .map(brand => ({locale: 'en', brand, slug: city.slug}));
   });
 }
 function resolve(id: string, slug: string) {

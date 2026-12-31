@@ -20,16 +20,15 @@ import { cityCentroid } from "@/lib/city-data";
 import { formatCount } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamicParams = false;
 
 const SITE_URL = "https://www.thriftly.xyz";
 /** Up to this many stores, the page shows each one, numbered on the map. */
 const HANDFUL = 12;
 
 // Static: every store and city comes from the bundled list, no data fetch.
-/** English pages are made with the site. The other languages' are made on their first visit and kept, so a deploy stays quick. */
-export function generateStaticParams({ params }: { params: { locale: string } }) {
-  return params.locale !== "en" ? [] : STATES.map((s) => ({ state: s.slug }));
+/** English pages are made with the site. Other languages are made on their first visit and kept, so a deploy stays quick. Naming the language matters: one empty list here and Next.js makes none at all. */
+export function generateStaticParams() {
+  return STATES.map((s) => ({ locale: "en", state: s.slug }));
 }
 
 export async function generateMetadata({

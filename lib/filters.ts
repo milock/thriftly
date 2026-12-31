@@ -3,6 +3,7 @@ import { DEPARTMENTS, documentedDepartments, type Department } from "@/lib/store
 import {storeOpenNow} from "@/lib/store-status";
 import { matchesBrands, type StoreFilterId } from "@/lib/brands";
 import { localFirst } from "@/lib/local-shops";
+import {byScore} from "@/lib/score-view";
 
 export type SortKey = "score" | "distance" | "best-nearby";
 
@@ -53,7 +54,7 @@ export function applyFilters(stores: ScoredStore[], f: Filters, { now, isLocal =
     return true;
   });
   const sorted = [...filtered];
-  if (f.sort === "score") sorted.sort((a, b) => b.score.sort - a.score.sort || a.distanceMiles - b.distanceMiles);
+  if (f.sort === "score") sorted.sort(byScore);
   else if (f.sort === "distance") return localFirst(sorted, s => s.distanceMiles, isLocal);
   else sorted.sort((a, b) => bestNearby(b) - bestNearby(a));
   return sorted;

@@ -4,7 +4,7 @@ import type {ReactNode} from 'react';
 import {ImageResponse} from 'next/og';
 import {isLocale, type Locale} from '@/i18n/routing';
 import {position, weekScale} from '@/lib/day-bar';
-import {COUNTRY, dotPath, fitFrame, projectCountry, spread, type Point} from '@/lib/dot-map';
+import {COUNTRY, dotPath, fitFrame, projectCountry, spread, thin, type Point} from '@/lib/dot-map';
 import {clockTime, parseHours, type Week} from '@/lib/hours';
 import {allBundledStores} from '@/lib/locate';
 import {metaTranslator, streetOnly} from '@/lib/page-words';
@@ -101,7 +101,7 @@ const countryDots = new Map<string, Point[]>();
 function place(stores: readonly ScoredStore[]): Point[] {
   const key = `${stores.length} ${stores[0]?.id} ${stores.at(-1)?.id}`, known = countryDots.get(key);
   if (known) return known;
-  const points = spread(stores.flatMap(store => { const at = projectCountry(store.location); return at ? [at] : []; }), 9, {...COUNTRY, margin: 8}, {reach: 14});
+  const points = spread(thin(stores.flatMap(store => { const at = projectCountry(store.location); return at ? [at] : []; }), 9), 9, {...COUNTRY, margin: 8}, {reach: 14});
   countryDots.set(key, points);
   return points;
 }

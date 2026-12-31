@@ -38,7 +38,7 @@ export function HubHero({ hub, brand, title, here, states }: { hub: string; bran
           <p className="type-body mt-3 max-w-[46ch] text-muted-foreground">
             {t("hubLead", { count, n: covered, states: formatCount(covered, locale) })}
             {/* A closed Sunday changes the day someone goes, so it is said before anything else. */}
-            {facts.known > 0 && facts.sunday / facts.known < 0.5 && <> {t("leadSunday")}</>}
+            {brand && facts.known > 0 && facts.sunday / facts.known < 0.5 && <> {t("leadSunday")}</>}
           </p>
           <div className="mt-6 grid gap-6">{brand ? <><div>{near}</div>{small ? <JumpToState states={states} /> : finder}</> : <>{finder}<div>{near}</div></>}</div>
         </div>

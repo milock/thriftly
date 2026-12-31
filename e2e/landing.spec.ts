@@ -20,9 +20,9 @@ test.describe("landing page", () => {
     const score = page.locator("#how-it-works");
     await expect(score.getByRole("heading", { name: /how the thrift score works/i })).toBeVisible();
     // Every part of the score is named with its share, and the full method is one step away.
-    await expect(score.getByRole("listitem")).toHaveCount(5);
-    await expect(score.getByText(/home values/i)).toBeVisible();
-    await expect(score.getByText("38%")).toBeVisible();
+    await expect(score.getByRole("listitem")).toHaveCount(4);
+    await expect(score.getByText(/shopper ratings/i)).toBeVisible();
+    await expect(score.getByText("50%")).toBeVisible();
     await expect(score.getByRole("link", { name: /more about the score/i })).toHaveAttribute("href", "/how-we-score");
   });
 

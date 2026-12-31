@@ -31,3 +31,8 @@ export function scoreSpread(totals: readonly number[]): ScoreSpread {
   const at = (share: number) => Math.round(sorted[Math.floor((sorted.length - 1) * share)] ?? 0);
   return {bins, low: at(0.25), high: at(0.75)};
 }
+
+type Ranked = {score: StoreScore; distanceMiles: number};
+/** Highest score first, then the closest. Stores without a score come after every store that has one. */
+export const byScore = (a: Ranked, b: Ranked): number =>
+  Number(a.score.total === null) - Number(b.score.total === null) || b.score.sort - a.score.sort || a.distanceMiles - b.distanceMiles;

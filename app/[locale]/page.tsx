@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight } from "lucide-react";
+import { cityOrder, isLocalShop } from "@/components/city/rows";
 import { CityFooter, CityHeader } from "@/components/city/chrome";
 import { HomeCities, type HomeCity } from "@/components/home-cities";
 import { HomeCountry, type Side } from "@/components/home-country";
@@ -11,7 +12,6 @@ import { Link } from "@/i18n/navigation";
 import { BRANDS } from "@/lib/brands";
 import { CITIES, getCity } from "@/lib/cities";
 import { cityCentroid } from "@/lib/city-data";
-import { nearestFirst } from "@/lib/distance";
 import { formatCount } from "@/lib/format";
 import { allBundledStores, locateBundledStores } from "@/lib/locate";
 import { hasStorePage } from "@/lib/store-link";
@@ -50,8 +50,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   }).sort((a, b) => b.stores.length - a.stores.length);
   const cityPages = CITIES.filter(({ slug }) => nearCity(slug)?.stores.length).length;
   const local = nearCity(LOCAL_CITY)!;
-  // The ones that can say when they open go first.
-  const independent = nearestFirst(local.stores.filter(store => store.operatorType === "independent"));
+  const independent = cityOrder(local.stores.filter(isLocalShop));
   const shops = [...independent.filter(hasStorePage), ...independent.filter(store => !hasStorePage(store))];
 
   return (
