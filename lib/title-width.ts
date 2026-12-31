@@ -8,7 +8,7 @@ export const TITLE_WIDTH = 580;
 export function titleWidth(text: string): number {
   let width = 0;
   for (const letter of text) {
-    width += /[⺀-鿿＀-￯　-〿]/.test(letter) ? 20
+    width += /[\u2e80-\u9fff\uff00-\uffef]/.test(letter) ? 20
       : /[\u0300-\u036f\u064b-\u065f]/.test(letter) ? 0
       : /[؀-ۿ]/.test(letter) ? 9
       : /[iljI|'’.,:;! ()/tfr-]/.test(letter) ? 6
