@@ -6,7 +6,7 @@
  * CHROMIUM_PATH names a browser other than Playwright's own.
  */
 import {createServer} from 'node:http';
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import sharp from 'sharp';
 import {getCity} from '../lib/cities';
@@ -36,13 +36,16 @@ footer{display:flex;justify-content:space-between;align-items:baseline;font-size
 .pin{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 5px #0004;display:grid;place-items:center;font:600 16px Geist}
 </style>${body}<script type="module">${script}</script>`;
 
-const files: Record<string, [string, string]> = {
+// Every file the page may ask for, read by name from this list only.
+const MAPLIBRE = 'node_modules/maplibre-gl/dist';
+const files = new Map<string, [string, string]>(Object.entries({
   '/maplibre.css': ['node_modules/maplibre-gl/dist/maplibre-gl.css', 'text/css'],
   '/geist.woff2': ['node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2', 'font/woff2'],
-};
+  ...Object.fromEntries(readdirSync(MAPLIBRE).filter(name => name.endsWith('.mjs')).map(name => [`/lib/${name}`, [`${MAPLIBRE}/${name}`, 'text/javascript']])),
+} as Record<string, [string, string]>));
 let page = '';
 const server = createServer((request, response) => {
-  const path = request.url!, [file, type] = files[path] ?? (/^\/lib\/[\w.-]+\.mjs$/.test(path) ? [`node_modules/maplibre-gl/dist/${path.slice(5)}`, 'text/javascript'] : ['', 'text/html']);
+  const [file, type] = files.get(request.url!) ?? ['', 'text/html'];
   response.writeHead(200, {'Content-Type': type}).end(file ? readFileSync(file) : page);
 });
 await new Promise<void>(ready => server.listen(0, '127.0.0.1', ready));
@@ -56,6 +59,7 @@ try {
   for (const slug of process.argv.length > 2 ? process.argv.slice(2) : CITIES) {
     const city = getCity(slug)!, center = cityCentroid(slug)!;
     const stores = locateBundledStores(center, city.radiusMiles).filter(store => shownScore(store.score) !== null).sort(byScore), best = stores.slice(0, LISTED);
+    if (best.length < LISTED) throw new Error(`Only ${best.length} stores near ${slug}. Get the full store data first: scripts/build-site-stores.ts.`);
     const area = (store: typeof best[0]) => store.neighborhood ?? townName(store.locality, store.region ?? '');
     const lons = best.map(store => store.location.lon), lats = best.map(store => store.location.lat);
     const tile = (score: number) => `background:${scoreColor(score)};color:${scoreInk(score)}`;
