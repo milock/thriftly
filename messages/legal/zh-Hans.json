@@ -19,5 +19,17 @@
   "googlePrivacy": "Google 隐私政策",
   "vercelPrivacy": "Vercel 隐私政策",
   "project": "Thriftly 项目与源代码",
-  "home": "首页"
+  "home": "首页",
+  "contents": "本页内容",
+  "privacyHeading0": "搜索地点",
+  "privacyHeading1": "Google 评分与地点详情",
+  "privacyHeading2": "问题报告",
+  "privacyHeading3": "防止滥用、日志与保留",
+  "privacyHeading4": "托管、分析与偏好设置",
+  "privacyHeading5": "Google Analytics",
+  "termsHeading0": "门店信息",
+  "termsHeading1": "评分",
+  "termsHeading2": "你提交的内容",
+  "termsHeading3": "Google 地图与其他来源",
+  "links": "相关政策与源代码"
 }

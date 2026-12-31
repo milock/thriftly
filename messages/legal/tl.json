@@ -19,5 +19,17 @@
   "googlePrivacy": "Patakaran sa privacy ng Google",
   "vercelPrivacy": "Patakaran sa privacy ng Vercel",
   "project": "Proyekto at source code ng Thriftly",
-  "home": "Home"
+  "home": "Home",
+  "contents": "Nasa pahinang ito",
+  "privacyHeading0": "Paghahanap ng lugar",
+  "privacyHeading1": "Mga rating sa Google at detalye ng lugar",
+  "privacyHeading2": "Mga ulat ng problema",
+  "privacyHeading3": "Limitasyon sa pang-aabuso, mga log at pagtatago",
+  "privacyHeading4": "Hosting, analytics at mga kagustuhan",
+  "privacyHeading5": "Google Analytics",
+  "termsHeading0": "Mga listing",
+  "termsHeading1": "Mga iskor",
+  "termsHeading2": "Ang ipinapadala mo sa amin",
+  "termsHeading3": "Google Maps at iba pang pinagmulan",
+  "links": "Mga kaugnay na patakaran at source code"
 }

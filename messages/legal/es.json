@@ -19,5 +19,17 @@
   "googlePrivacy": "Política de privacidad de Google",
   "vercelPrivacy": "Política de privacidad de Vercel",
   "project": "Proyecto Thriftly y código fuente",
-  "home": "Inicio"
+  "home": "Inicio",
+  "contents": "En esta página",
+  "privacyHeading0": "Buscar un lugar",
+  "privacyHeading1": "Valoraciones de Google y datos del lugar",
+  "privacyHeading2": "Informes de problemas",
+  "privacyHeading3": "Límites contra el abuso, registros y conservación",
+  "privacyHeading4": "Alojamiento, analítica y preferencias",
+  "privacyHeading5": "Google Analytics",
+  "termsHeading0": "Fichas de tiendas",
+  "termsHeading1": "Puntuaciones",
+  "termsHeading2": "Lo que nos envías",
+  "termsHeading3": "Google Maps y otras fuentes",
+  "links": "Políticas enlazadas y código fuente"
 }

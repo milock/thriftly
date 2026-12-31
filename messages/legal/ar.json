@@ -19,5 +19,17 @@
   "googlePrivacy": "سياسة خصوصية Google",
   "vercelPrivacy": "سياسة خصوصية Vercel",
   "project": "مشروع Thriftly والشفرة المصدرية",
-  "home": "الرئيسية"
+  "home": "الرئيسية",
+  "contents": "في هذه الصفحة",
+  "privacyHeading0": "البحث عن مكان",
+  "privacyHeading1": "تقييمات Google وتفاصيل الأماكن",
+  "privacyHeading2": "بلاغات المشكلات",
+  "privacyHeading3": "الحد من إساءة الاستخدام والسجلات والاحتفاظ",
+  "privacyHeading4": "الاستضافة والتحليلات والتفضيلات",
+  "privacyHeading5": "Google Analytics",
+  "termsHeading0": "قوائم المتاجر",
+  "termsHeading1": "التقييمات",
+  "termsHeading2": "ما ترسله إلينا",
+  "termsHeading3": "خرائط Google والمصادر الأخرى",
+  "links": "السياسات المرتبطة والشفرة المصدرية"
 }
