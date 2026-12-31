@@ -25,7 +25,7 @@ function MapKey({ total, lit, zones, mark }: { total: number; lit: number | null
       {/* The prerendered page gives only the total. This holds the room the two counts need, so nothing below moves. */}
       {zones.length > 0 && <span aria-hidden className={`${row} invisible`}>{item("mapOpen", total)}{item("mapRest", total)}</span>}
       <span className={row}>
-        {lit === null || holiday || !zones.length ? item("mapStores", total) : <>{item("mapOpen", lit)}{item("mapRest", total - lit)}</>}
+        {lit === null || holiday || !zones.length ? item("mapStores", total) : <>{lit > 0 && item("mapOpen", lit)}{lit < total && item("mapRest", total - lit)}</>}
         {holiday && <span>{t("holidayHours")}</span>}
       </span>
     </figcaption>

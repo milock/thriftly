@@ -38,6 +38,8 @@ test('language menu fits narrow and wide layouts in both directions and themes',
     await page.locator('[data-language-picker]').click();
     const menu = page.getByRole('listbox');
     await expect(menu).toBeVisible();
+    // The menu grows into place, so it is measured once it has settled.
+    await page.locator('[data-slot="select-content"]').evaluate(async menu => { await Promise.all(menu.getAnimations({subtree: true}).map(animation => animation.finished)); });
     const box = (await page.locator('[data-slot="select-content"]').boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(width);

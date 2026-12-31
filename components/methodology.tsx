@@ -1,58 +1,28 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
-import { Link } from "@/i18n/navigation";
+import { useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Info } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { WEIGHTS } from "@/lib/reference-ranges";
-import type { FactorKey } from "@/lib/types";
+import { buttonVariants } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { localizedPath } from "@/i18n/routing";
 
-const ORDER: FactorKey[] = [
-  "medianHomeValue",
-  "medianHouseholdIncome",
-  "pctBachelorsPlus",
-  "medianGrossRent",
-];
-
+/** What the score and the order of the list mean, beside the control that sorts them. The full method has its own page. */
 export function Methodology() {
   const t = useTranslations("ui");
   const l = useTranslations("listing");
-  const d = useTranslations("directory");
+  const locale = useLocale();
+  // The panel, not the link at its end, so that a short screen starts with the title.
+  const panel = useRef<HTMLDivElement>(null);
   return (
     <Popover>
-      <PopoverTrigger aria-label={t("howScoring")} className="inline-flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-md text-[13px] font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:w-auto lg:px-2">
-        <Info className="size-4" />
-        <span className="hidden lg:inline">{t("howScoring")}</span>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-[22rem] max-w-[calc(100vw-2rem)] max-h-[min(var(--available-height),80dvh)] overflow-y-auto p-0">
-        <div className="border-b p-4">
-          <h3 className="text-sm font-semibold">{t("score")}</h3>
-          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-            {t("methodIntro")}
-          </p>
-        </div>
-        <p className="border-b p-4 text-sm leading-relaxed">{l("scoreMethod")}</p>
-        <p className="px-4 pt-3 text-sm font-medium">{l("neighborhoodScore")}</p>
-        <ul className="divide-y">
-          {ORDER.map((k) => (
-            <li key={k} className="flex gap-3 p-4">
-              <span className="tabular mt-0.5 w-9 shrink-0 text-sm font-semibold">
-                {Math.round(WEIGHTS[k] * 100)}%
-              </span>
-              <div>
-                <p className="text-[13px] font-medium">{t(k)}</p>
-                <p className="text-[12px] leading-relaxed text-muted-foreground">
-                  {t(k + "Blurb")}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p className="border-t p-3 text-[11px] leading-relaxed text-muted-foreground">
-          {t("methodSource")}
-        </p>
-        <div className="flex flex-wrap gap-4 border-t p-3 text-xs underline"><Link href="/privacy">{d("privacy")}</Link><Link href="/terms">{d("terms")}</Link></div>
+      <PopoverTrigger aria-label={t("howScoring")} title={t("howScoring")} className={buttonVariants({ variant: "ghost", size: "icon", className: "text-muted-foreground" })}><Info aria-hidden /></PopoverTrigger>
+      <PopoverContent ref={panel} initialFocus={panel} align="end" className="max-h-[min(var(--available-height),80dvh)] w-[min(22rem,calc(100vw-2rem))] gap-2 overflow-y-auto leading-relaxed">
+        <PopoverTitle>{t("howScoring")}</PopoverTitle>
+        <p>{t("methodIntro")}</p>
+        <p>{l("scoreMethod")}</p>
+        <p>{t("localFirst")}</p>
+        <a className="inline-flex min-h-11 items-center self-start underline underline-offset-4" href={localizedPath("/how-we-score", locale)}>{t("howScoreStores")}</a>
       </PopoverContent>
     </Popover>
   );

@@ -36,7 +36,11 @@ test('map SDK failure preserves list details and retries without a page reload',
  if(isMobile) await page.getByRole('tab',{name:'Map',exact:true}).click();
  const map = page.locator('[data-google-map]');
  await expect(map).toHaveAttribute('data-state','unavailable');
- await expect(map.getByRole('status')).toContainText('Store listings and directions are still available');
+ await expect(map.getByRole('status').filter({hasText:'No street map right now'})).toBeVisible();
+ // Without Google the stores are still on a map, and still open.
+ await map.getByRole('button',{name:/Goodwill.*Girard/}).press('Enter');
+ await expect(map.getByRole('dialog').getByRole('link',{name:'Directions',exact:true})).toBeVisible();
+ await map.getByRole('button',{name:'Close',exact:true}).click();
  const retry = map.getByRole('button',{name:'Try again',exact:true});
  await expect(retry).toBeVisible();
  await page.unroute(googleMapsBootstrap, blockSdk);
@@ -45,8 +49,8 @@ test('map SDK failure preserves list details and retries without a page reload',
  if(isMobile) await page.getByRole('tab',{name:'List',exact:true}).click();
  const card = page.locator('[data-store-card]').first();
  await expect(card.locator('[data-store-address]')).not.toBeEmpty();
- await expect(card.getByRole('link',{name:'Directions',exact:true})).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/dir\//);
- await expect(card.locator('[data-google-reviews]')).toBeVisible();
+ await expect(card.getByRole('link',{name:/^Directions/})).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/dir\//);
+ await expect(card.locator('a[data-store-page]')).toBeVisible();
 });
 
 test('problem reports enter pending review without changing the listing',async({page})=>{
@@ -55,6 +59,7 @@ test('problem reports enter pending review without changing the listing',async({
  await gotoClientSearch(page, '/search?lat=32.84&lon=-117.27');
  const card=page.locator('[data-store-card]').first();
  const address=await card.locator('[data-store-address]').textContent();
+ await card.locator('[data-store-toggle]').click();
  await card.getByRole('button',{name:/report a problem/i}).click();
  await card.getByRole('combobox').selectOption('donation-only');
  await card.getByRole('button',{name:'Send for review',exact:true}).click();
@@ -71,8 +76,10 @@ test('city pages separate all stores and Goodwill while retaining a visible sour
  await expect(brands.getByRole('link',{name:/All stores/})).toHaveAttribute('aria-current','page');
  await brands.getByRole('link',{name:/^Goodwill/}).click();
  await expect(page).toHaveURL(/\/goodwill\/san-diego-ca/);
- await page.getByRole('button',{name:'Listing source and verification',exact:true}).first().click();
- await expect(page.getByText(/Listing source/).first()).toBeVisible();
- await expect(page.getByText(/Source retrieved/).first()).toBeVisible();
+ const row=page.locator('li[data-store-id]').first();
+ await expect(row.getByText(/Listing source/)).toBeHidden();
+ await row.locator('summary').click();
+ await expect(row.getByText(/Listing source/).first()).toBeVisible();
+ await expect(row.getByText(/Source retrieved/).first()).toBeVisible();
  await expect(page.getByRole('heading',{level:3}).filter({hasText:'Buffalo Exchange'})).toHaveCount(0);
 });

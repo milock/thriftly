@@ -1,7 +1,9 @@
 import {getBrand, storeBrandId} from '@/lib/brands';
 import {parseHours} from '@/lib/hours';
 import {safeWebsiteUrl} from '@/lib/format';
+import {tidyPlace} from '@/lib/store-name';
 import {SITE_URL} from '@/lib/seo';
+import {allBundledStores} from '@/lib/locate';
 import {hasStorePage, storeSlug} from '@/lib/store-link';
 import {toStateAbbr} from '@/lib/us-states';
 import type {ListedStore} from '@/lib/enriched-store';
@@ -13,13 +15,24 @@ const clock = (minutes: number) => minutes === 1440 ? '23:59' : `${String(Math.f
 /** Google asks for the country code. */
 const phoneNumber = (phone: string) => { const digits = phone.replace(/\D/g, ''); return digits.length === 10 ? `+1${digits}` : digits.length === 11 && digits[0] === '1' ? `+${digits}` : phone; };
 
+let websiteUses: Map<string, number> | null = null;
+/** A chain's home page is on every one of its stores. Only a page about one store is the "same as" that store. */
+function ownWebsite(website: string): boolean {
+  if (!websiteUses) {
+    websiteUses = new Map();
+    for (const store of allBundledStores()) { const url = safeWebsiteUrl(store.website); if (url) websiteUses.set(url, (websiteUses.get(url) ?? 0) + 1); }
+  }
+  return (websiteUses.get(website) ?? 0) <= 1;
+}
+
 /**
  * schema.org Store for a listing. `url` is the store's page on this site when it has one,
- * so city lists and store pages describe the same thing. The store's own site is `sameAs`.
+ * so city lists and store pages describe the same thing. The store's own page elsewhere is `sameAs`.
  * Closed days are stated with equal times, Google's way to tell "closed" from "not known".
  * Only facts the page also shows, and never a rating. */
 export function storeSchema(store: ScoredStore, name = store.name) {
-  const week = parseHours(store.openingHours);
+  // A closed store keeps no hours, and one that is gone has no phone to call or site to visit.
+  const gone = store.closure === 'permanent', week = store.closure ? null : parseHours(store.openingHours);
   const groups = new Map<string, {opens: string; closes: string; dayOfWeek: string[]}>();
   week?.forEach((intervals, day) => (intervals.length ? intervals : [[0, 0] as const]).forEach(([start, end]) => {
     const key = `${start}-${end}`;
@@ -27,18 +40,18 @@ export function storeSchema(store: ScoredStore, name = store.name) {
     group.dayOfWeek.push(DAY_NAMES[day]);
     groups.set(key, group);
   }));
-  const website = safeWebsiteUrl(store.website), brandId = storeBrandId(store), brand = brandId ? getBrand(brandId) : undefined;
-  const url = hasStorePage(store) ? `${SITE_URL}/stores/${storeSlug(store)}` : null, postalCode = store.sourceTags?.['addr:postcode'];
+  const website = gone ? null : safeWebsiteUrl(store.website), brandId = storeBrandId(store), brand = brandId ? getBrand(brandId) : undefined;
+  const url = store.closure || hasStorePage(store) ? `${SITE_URL}/stores/${storeSlug(store)}` : null, postalCode = store.sourceTags?.['addr:postcode'];
   return {
     '@type': 'Store',
     ...(url ? {'@id': `${url}#store`, url} : {}),
     identifier: store.id,
     name,
-    address: {'@type': 'PostalAddress', streetAddress: store.street, addressLocality: store.locality, addressRegion: store.region, ...(postalCode ? {postalCode} : {}), addressCountry: 'US'},
+    address: {'@type': 'PostalAddress', streetAddress: tidyPlace(store.street) || undefined, addressLocality: tidyPlace(store.locality) || undefined, addressRegion: store.region, ...(postalCode ? {postalCode} : {}), addressCountry: 'US'},
     geo: {'@type': 'GeoCoordinates', latitude: store.location.lat, longitude: store.location.lon},
     ...(brand ? {brand: {'@type': 'Brand', name: brand.name}} : {}),
-    ...(store.phone ? {telephone: phoneNumber(store.phone)} : {}),
-    ...(website ? {sameAs: [website]} : {}),
+    ...(store.phone && !gone ? {telephone: phoneNumber(store.phone)} : {}),
+    ...(website && ownWebsite(website) ? {sameAs: [website]} : {}),
     ...(groups.size ? {openingHoursSpecification: [...groups.values()].map(group => ({'@type': 'OpeningHoursSpecification', ...group}))} : {}),
   };
 }

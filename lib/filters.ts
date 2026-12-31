@@ -2,6 +2,7 @@ import type { ScoredStore } from "@/lib/types";
 import { DEPARTMENTS, documentedDepartments, type Department } from "@/lib/store-evidence";
 import {storeOpenNow} from "@/lib/store-status";
 import { matchesBrands, type StoreFilterId } from "@/lib/brands";
+import { localFirst } from "@/lib/local-shops";
 
 export type SortKey = "score" | "distance" | "best-nearby";
 
@@ -37,20 +38,23 @@ function bestNearby(s: ScoredStore): number {
   return s.score.total - s.distanceMiles * 2;
 }
 
-export function applyFilters(stores: ScoredStore[], f: Filters): ScoredStore[] {
+/**
+ * The stores to show, in order. By distance, a local shop counts as a little closer
+ * (lib/local-shops.ts); its real distance is what the list shows.
+ */
+export function applyFilters(stores: ScoredStore[], f: Filters, { now, isLocal = () => false }: { now?: Date; isLocal?: (store: ScoredStore) => boolean } = {}): ScoredStore[] {
   const filtered = stores.filter((s) => {
     if (!matchesBrands(s, f.brandIds)) return false;
     if (f.departments?.length && !documentedDepartments(s).some(department => f.departments.includes(department))) return false;
     if (s.distanceMiles > f.radiusMiles) return false;
     if (f.minScore > 0 && (s.score.catchment.tractCount === 0 || s.score.total < f.minScore)) return false;
     // A live-only filter must exclude unknown store-local hours.
-    const open = storeOpenNow(s);
-    if (f.openNowOnly && open !== true) return false;
+    if (f.openNowOnly && storeOpenNow(s, now) !== true) return false;
     return true;
   });
   const sorted = [...filtered];
   if (f.sort === "score") sorted.sort((a, b) => b.score.total - a.score.total);
-  else if (f.sort === "distance") sorted.sort((a, b) => a.distanceMiles - b.distanceMiles);
+  else if (f.sort === "distance") return localFirst(sorted, s => s.distanceMiles, isLocal);
   else sorted.sort((a, b) => bestNearby(b) - bestNearby(a));
   return sorted;
 }

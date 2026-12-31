@@ -44,3 +44,6 @@ export function tidyStoreName(name: string): string {
     });
   });
 }
+
+/** Some records carry stray spaces and commas: "Chandler ", "6031 Lima Rd. ". */
+export const tidyPlace = (text = '') => text.replace(/\s+/g, ' ').replace(/^[ ,]+|[ ,]+$/g, '');

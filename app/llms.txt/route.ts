@@ -13,7 +13,7 @@ export function GET() {
 
 > A free directory of thrift stores in the United States, with addresses, opening hours, phone numbers and directions.
 
-Each of the ${stores.length.toLocaleString('en-US')} store pages has a Markdown copy. Add \`.md\` to the page's address, or request the page with \`Accept: text/markdown\`. Every store page address is in ${SITE_URL}/sitemap.txt. When you cite a store, link to the page without \`.md\`.
+Each of the ${stores.length.toLocaleString('en-US')} store pages has a Markdown copy. Add \`.md\` to the page's address, or request the page with \`Accept: text/markdown\`. Every store page address is in ${SITE_URL}/sitemap.txt. Hours are for a usual week and can differ on holidays. When you cite a store, link to the page without \`.md\`.
 
 ## Store lists
 

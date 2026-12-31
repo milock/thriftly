@@ -1,0 +1,121 @@
+{
+  "home": {
+    "title": [
+      "附近的二手店：營業時間、路線與地圖"
+    ],
+    "description": "在一張地圖上查找全美 {count, number} 家二手店：{brands}。查看營業時間、取得路線、提前致電。免費，無須註冊。"
+  },
+  "search": {
+    "title": [
+      "按城市、郵遞區號或地址搜尋二手店"
+    ],
+    "description": "輸入城市、郵遞區號或地址，即可在地圖上查看周邊的二手店，包括距離、路線、電話，以及已知的營業時間。"
+  },
+  "all": {
+    "title": [
+      "按城市查找二手店：全美 {count, number} 家"
+    ],
+    "description": "全美 {cities, number} 座城市周邊的 {count, number} 家二手店：{brands}。選擇城市，查看地址、路線、電話和已知的營業時間。"
+  },
+  "goodwill": {
+    "title": [
+      "Goodwill 門市：按州和城市查找 {count, number} 家"
+    ],
+    "description": "全美 {count, number} 家 Goodwill 門市{known, select, all {，全部列有營業時間} some {，其中 {hours, number} 家列有營業時間} other {}}。選擇州和城市，查看地址、電話和路線。不含僅接收捐贈的據點。"
+  },
+  "brand": {
+    "title": [
+      "{brand} 門市：按城市查找 {count, number} 家"
+    ],
+    "description": "全美 {count, number} 家 {brand} 門市{known, select, all {，全部列有營業時間} some {，其中 {hours, number} 家列有營業時間} other {}}。選擇城市，查看地址、電話和路線。不含僅接收捐贈的據點。"
+  },
+  "state": {
+    "title": [
+      "{state} 的 Goodwill 門市：按城市查找 {count, number} 家",
+      "{state} 的 Goodwill 門市：{count, number} 家",
+      "{state} 的 Goodwill 門市"
+    ],
+    "description": "{state} 共有 {count, number} 家 Goodwill 門市{known, select, all {，全部列有營業時間} some {，其中 {hours, number} 家列有營業時間} other {}}。可先從 {cities} 查起，查看地址、電話和路線。"
+  },
+  "cityBrand": {
+    "titleHours": [
+      "{place} 附近的 {brand}：{count, number} 家門市、營業時間與路線",
+      "{place} 附近的 {brand}：{count, number} 家門市與營業時間",
+      "{place} 附近的 {brand}：{count, number} 家門市",
+      "{place} 附近的 {brand}"
+    ],
+    "titlePhone": [
+      "{place} 附近的 {brand}：{count, number} 家門市、電話與路線",
+      "{place} 附近的 {brand}：{count, number} 家門市與電話",
+      "{place} 附近的 {brand}：{count, number} 家門市",
+      "{place} 附近的 {brand}"
+    ],
+    "description": "距 {place} {radius, number} 英里內有 {count, number} 家 {brand} 門市。{hours, plural, =0 {} other {其中 # 家列有營業時間。}}",
+    "descriptionAreas": "距 {place} {radius, number} 英里內有 {count, number} 家 {brand} 門市，位於 {areas}。{hours, plural, =0 {} other {其中 # 家列有營業時間。}}"
+  },
+  "cityAll": {
+    "titleHours": [
+      "{place} 附近的二手店：{count, number} 家、營業時間與路線",
+      "{place} 附近的二手店：{count, number} 家與營業時間",
+      "{place} 附近的二手店：{count, number} 家",
+      "{place} 附近的二手店"
+    ],
+    "titlePhone": [
+      "{place} 附近的二手店：{count, number} 家、電話與路線",
+      "{place} 附近的二手店：{count, number} 家",
+      "{place} 附近的二手店"
+    ],
+    "description": "距 {place} {radius, number} 英里內有 {count, number} 家二手店：{brands}。{hours, plural, =0 {} other {其中 # 家列有營業時間。}}"
+  },
+  "independent": {
+    "title": [
+      "{place} 的獨立二手店：{count, number} 家在地小店",
+      "{place} 的獨立二手店"
+    ],
+    "description": "{place} 附近不屬於連鎖品牌的二手店：{names}。",
+    "names": "獨立小店 ({count, number})",
+    "shops": "獨立小店"
+  },
+  "store": {
+    "titleHoursPhone": [
+      "{store}（{place}）：營業時間、電話與路線",
+      "{store}（{place}）：營業時間與電話",
+      "{store}（{place}）：營業時間",
+      "{store}（{place}）"
+    ],
+    "titleHours": [
+      "{store}（{place}）：營業時間與路線",
+      "{store}（{place}）：營業時間",
+      "{store}（{place}）"
+    ],
+    "titlePhone": [
+      "{store}（{place}）：電話與路線",
+      "{store}（{place}）：電話",
+      "{store}（{place}）"
+    ],
+    "titlePlain": [
+      "{store}（{place}）：路線",
+      "{store}（{place}）"
+    ],
+    "where": "{store}，{address}。",
+    "hours": "平時營業時間：{hours}。",
+    "hoursDaily": "列有每天的營業時間。",
+    "phone": "電話：{phone}。",
+    "nearby": "{radius, number} 英里內另有 {count, number} 家二手店。"
+  },
+  "tail": "查看地址、電話和路線。",
+  "share": {
+    "home": "查找附近的二手店",
+    "all": "按城市查找二手店",
+    "cityAll": "{place} 附近的二手店",
+    "cityBrand": "{place} 附近的 {brand}",
+    "state": "{place} 的 Goodwill 門市",
+    "independent": "{place} 附近的獨立二手店",
+    "stores": "{count, number} 家門市",
+    "country": "全美 {count, number} 家門市",
+    "within": "{radius, number} 英里內 {count, number} 家門市",
+    "usualHours": "平時營業時間",
+    "closedForGood": "已永久停業",
+    "closedForNow": "暫停營業"
+  }
+}

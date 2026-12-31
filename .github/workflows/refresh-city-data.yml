@@ -72,6 +72,8 @@ jobs:
       - name: Preserve coverage on unexpected matching regressions
         run: node --import tsx scripts/check-google-coverage.ts --baseline /tmp/thriftly-coverage.json
       - run: npm test
+      - name: Date the pages whose stores changed, for the sitemap
+        run: node --import tsx scripts/indexnow.ts dates
       - name: Save checkpoints even when upstream is unavailable
         if: always()
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -101,7 +103,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/goodwill-us.json data/stores-us.json data/store-access.json data/google-place-ids.json data/store-corroborations.json data/provenance
+          git add data/goodwill-us.json data/stores-us.json data/store-access.json data/google-place-ids.json data/store-corroborations.json data/provenance lib/page-dates.json
           if git diff --cached --quiet; then
             echo "No data changes."
           else

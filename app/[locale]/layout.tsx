@@ -6,12 +6,12 @@ import {notFound} from 'next/navigation';
 import {NextIntlClientProvider} from 'next-intl';
 import {getMessages, getTranslations, setRequestLocale} from 'next-intl/server';
 import {GeistSans} from 'geist/font/sans';
-import {GeistMono} from 'geist/font/mono';
 import {Analytics} from '@vercel/analytics/next';
 import {ThemeProvider} from '@/components/theme-provider';
 import {JsonLd} from '@/components/json-ld';
-import {isLocale, locales, localizedPath} from '@/i18n/routing';
+import {isLocale, locales} from '@/i18n/routing';
 import {pageMetadata, SITE_URL} from '@/lib/seo';
+import {siteSchema} from '@/lib/site-schema';
 import '../globals.css';
 
 export function generateStaticParams() { return locales.map(locale=>({locale})); }
@@ -23,11 +23,12 @@ export async function generateMetadata({params}:{params:Promise<{locale:string}>
   const {locale}=await params;
   if(!isLocale(locale)) notFound();
   const t=await getTranslations({locale,namespace:'pages'});
-  const title=t('meta.homeTitle'); const description=t('meta.homeDescription');
+  // The home page has no title of its own, so it shows this one.
+  const {title,...home}=pageMetadata(t('meta.homeTitle'),t('meta.homeDescription'),'/',true,locale) as Metadata & {title:{absolute:string}};
   return {
-    ...pageMetadata(title,description,'/',true,locale),
+    ...home,
     metadataBase:new URL(SITE_URL),
-    title:{default:title,template:'%s | Thriftly'},
+    title:{default:title.absolute,template:'%s | Thriftly'},
     applicationName:'Thriftly',creator:'Thriftly',category:'lifestyle',manifest:'/manifest.webmanifest',
   };
 }
@@ -36,17 +37,11 @@ export default async function LocaleLayout({children,params}:{children:React.Rea
   if(!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const messages=await getMessages();
-  const t=await getTranslations({locale,namespace:'pages'});
   const ui=await getTranslations({locale,namespace:"ui"});
-  const url=SITE_URL+localizedPath('/',locale);
-  return <html lang={locale} dir={locale==='ar'?'rtl':'ltr'} className={`${GeistSans.variable} ${GeistMono.variable} h-full`} suppressHydrationWarning>
+  return <html lang={locale} dir={locale==='ar'?'rtl':'ltr'} className={`${GeistSans.variable} h-full`} suppressHydrationWarning>
     <body className="bg-background text-foreground min-h-full antialiased">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[1000] focus:rounded-md focus:bg-background focus:p-4 focus:text-foreground">{ui("skipMain")}</a>
-      <JsonLd data={{'@context':'https://schema.org','@graph':[
-        {'@type':'WebSite','@id':`${url}#website`,url,name:'Thriftly',inLanguage:locale,description:t('meta.homeDescription'),publisher:{'@id':`${SITE_URL}/#org`}},
-        {'@type':'Organization','@id':`${SITE_URL}/#org`,name:'Thriftly',url:SITE_URL,logo:`${SITE_URL}/icon.svg`},
-        {'@type':'WebApplication',name:'Thriftly',url,inLanguage:locale,applicationCategory:'LifestyleApplication',operatingSystem:'Web',offers:{'@type':'Offer',price:'0',priceCurrency:'USD'}},
-      ]}}/>
+      <JsonLd data={{'@context':'https://schema.org','@graph':siteSchema()}}/>
       <NextIntlClientProvider messages={messages}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>{children}</ThemeProvider>
       </NextIntlClientProvider>

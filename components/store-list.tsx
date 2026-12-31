@@ -1,126 +1,91 @@
 "use client";
 
-import { hasNeighborhoodBaseline } from "@/lib/scoring";
-
-import { useTranslations } from "next-intl";
-
-import { SearchX, TriangleAlert, MapPin } from "lucide-react";
-import type { ScoredStore, NearestHint } from "@/lib/types";
+import type { ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { StoreCard } from "@/components/store-card";
 import { Button } from "@/components/ui/button";
+import { formatWholeMiles } from "@/lib/format";
+import { distinctPlaces } from "@/lib/store-names";
+import type { NearestHint, ScoredStore } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 interface Props {
   stores: ScoredStore[];
   loading: boolean;
   error: string | null;
+  /** The results answer a search made on this page, so they may arrive with a fade. */
+  arriving?: boolean;
+  /** Rows opened from here on fade in. The ones that Back opened again are simply there. */
+  fadeOpened?: boolean;
   selectedId: string | null;
-  onSelect: (id: string | null) => void;
+  openIds: readonly string[];
+  isLocal: (store: ScoredStore) => boolean;
+  onPick: (id: string) => void;
+  onToggle: (id: string) => void;
   /** The closest store when none are in range, so we can offer to jump to it. */
   nearest?: NearestHint | null;
-  /** Widen the search to include the nearest store (set radius to its distance). */
-  onExpand?: () => void;
-  onReset?: () => void;
-  onRetry?: () => void;
+  /** Widen the search to the nearest store, or move it there when that is too far. */
+  onExpand: () => void;
+  onReset: () => void;
+  onRetry: () => void;
+  /** There are stores here, but the filters hide them all. */
   filteredOut?: boolean;
+  /** Why a filter that is on cannot find anything today. */
+  filterNote?: string | null;
 }
 
-function CardSkeleton() {
+/** The shape of three facts and two controls, at the height of a closed row. */
+function RowSkeleton() {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <div className="flex gap-3.5">
-        <div className="size-14 shrink-0 animate-pulse rounded-full bg-muted" />
-        <div className="flex-1 space-y-2 py-1">
-          <div className="h-3 w-16 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
-          <div className="h-3 w-1/2 animate-pulse rounded bg-muted" />
-        </div>
-      </div>
+    <li className="space-y-2.5 px-4 py-4 sm:px-5">
+      <div className="h-4 w-3/5 rounded bg-track" />
+      <div className="h-3.5 w-2/5 rounded bg-muted" />
+      <div className="h-3.5 w-4/5 rounded bg-muted" />
+      <div className="flex justify-between pt-2"><div className="h-3.5 w-2/5 rounded bg-muted" /><div className="h-7 w-24 rounded-lg bg-muted" /></div>
+    </li>
+  );
+}
+
+function Message({ title, children, action, role }: { title?: string; children?: ReactNode; action?: ReactNode; role?: "alert" }) {
+  return (
+    <div role={role} className="px-4 py-10 sm:px-5">
+      {title && <p className="type-row">{title}</p>}
+      {children && <div className="mt-1.5 max-w-prose first:mt-0 space-y-1.5 text-[0.9375rem] leading-normal text-muted-foreground">{children}</div>}
+      {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
 
-function EmptyState({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
-  return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border px-6 py-14 text-center">
-      <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-        {icon}
-      </div>
-      <p className="text-sm font-medium">{title}</p>
-      <p className="max-w-xs text-[13px] text-muted-foreground">{body}</p>
-    </div>
-  );
-}
-
-export function StoreList({
-  stores,
-  loading,
-  error,
-  selectedId,
-  onSelect,
-  nearest,
-  onExpand, onReset, onRetry, filteredOut,
-}: Props) {
+export function StoreList({ stores, loading, error, arriving, fadeOpened, selectedId, openIds, isLocal, onPick, onToggle, nearest, onExpand, onReset, onRetry, filteredOut, filterNote }: Props) {
   const t = useTranslations("ui");
-  if (loading) {
-    return (
-      <div className="space-y-2.5">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <CardSkeleton key={i} />
-        ))}
-      </div>
-    );
-  }
-  if (error) {
-    return (
-      <div><EmptyState
-        icon={<TriangleAlert className="size-5" />}
-        title={t("loadError")}
-        body={t("loadRetry")}
-      /><Button onClick={onRetry} className="mt-3 min-h-11 w-full">{t("retry")}</Button></div>
-    );
-  }
-  if (stores.length === 0) {
-    if (filteredOut) return <div><EmptyState icon={<SearchX className="size-5" />} title={t("filteredEmpty")} body={t("filteredHelp")} /><Button onClick={onReset} className="mt-3 min-h-11 w-full">{t("resetFilters")}</Button></div>;
+  const locale = useLocale();
+  if (loading) return <ul aria-hidden className="divide-y motion-safe:animate-pulse">{[0, 1, 2, 3, 4, 5].map(i => <RowSkeleton key={i} />)}</ul>;
+  // The result line above says that the stores did not load.
+  if (error) return <Message role="alert" action={<Button onClick={onRetry}>{t("retry")}</Button>}><p>{t("loadRetry")}</p></Message>;
+  if (!stores.length) {
+    if (filteredOut) return <Message title={t("filteredEmpty")} action={<Button onClick={onReset}>{t("resetFilters")}</Button>}><p>{filterNote ?? t("filteredHelp")}</p></Message>;
     if (nearest) {
-      const miles = Math.round(nearest.distanceMiles);
-      const place = [nearest.locality, nearest.region].filter(Boolean).join(", ");
-      const reachable = nearest.distanceMiles <= 100; // max search radius
-      return (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border px-6 py-14 text-center">
-          <div className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
-            <MapPin className="size-5" />
-          </div>
-          <p className="text-sm font-medium">{t("noStores")}</p>
-          <p className="max-w-xs text-[13px] text-muted-foreground">
-            {t("nearest", { miles, place })}
-          </p>
-          {reachable && onExpand && (
-            <Button variant="outline" size="sm" className="mt-2" onClick={onExpand}>
-              {t("within", { miles })}
-            </Button>
-          )}
-        </div>
-      );
+      const miles = Math.ceil(nearest.distanceMiles);
+      const town = [nearest.locality, nearest.region].filter(Boolean).join(", ");
+      // Kept apart from the words around it, so that it reads in its own direction in Arabic.
+      const place = town && `\u2068${town}\u2069`;
+      // 100 miles is the widest search there is. Past that, the search moves to the store.
+      return <Message title={t("noStores")} action={(miles <= 100 || place) && <Button onClick={onExpand}>{miles <= 100 ? t("within", { distance: formatWholeMiles(miles, locale) }) : t("searchNearPlace", { place })}</Button>}><p>{t("nearest", { distance: formatWholeMiles(nearest.distanceMiles, locale), place })}</p></Message>;
     }
-    return (
-      <EmptyState
-        icon={<SearchX className="size-5" />}
-        title={t("noStores")}
-        body={t("widen")}
-      />
-    );
+    return <Message title={t("noStores")}><p>{t("widen")}</p></Message>;
   }
-
+  const places = distinctPlaces(stores);
+  const region = new Set(stores.map(store => store.region)).size > 1;
   return (
-    <ul className="space-y-2.5">
-      {stores.map((s, i) => (
-        <li
-          key={s.id}
-
-        >
-          <StoreCard store={s} rank={i + 1} highest={hasNeighborhoodBaseline(s.score) && s.score.total === Math.max(...stores.filter(x => hasNeighborhoodBaseline(x.score)).map(x => x.score.total))} selected={s.id === selectedId} onSelect={onSelect} />
+    <>
+    <h2 className="sr-only">{t("storesHeading")}</h2>
+    <ul className={cn("divide-y", arriving && "animate-in fade-in-0 duration-base ease-out")}>
+      {stores.map((store, i) => (
+        <li key={store.id}>
+          <StoreCard store={store} number={i + 1} fade={fadeOpened} place={places.get(store.id)} region={region} local={isLocal(store)} selected={store.id === selectedId} open={openIds.includes(store.id)} onPick={() => onPick(store.id)} onToggle={() => onToggle(store.id)} />
         </li>
       ))}
     </ul>
+    </>
   );
 }

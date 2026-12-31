@@ -21,13 +21,16 @@ export function storeSlug(store: Pick<Store, 'name' | 'brandId' | 'operatorType'
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-/** A published store gets a page once we know its hours. Without them the page adds little to its card. */
+/**
+ * A page worth finding in a search engine: we know the hours. Every other published store has a
+ * page too (lib/store-pages.ts), but it stays out of search results, the sitemap and our links.
+ */
 export function hasStorePage(store: Pick<Store, 'street' | 'openingHours'>): boolean {
   return !!store.street && parseHours(store.openingHours) !== null;
 }
 
 /**
- * The store's page, or null when it has none. Use it in a plain anchor: a document load is
+ * The store's page, or null while we do not know its hours. Use it in a plain anchor: a document load is
  * what applies the wider security policy that Google's panel needs (next.config.ts).
  */
 export function storeHref(store: Store, locale: string): string | null {

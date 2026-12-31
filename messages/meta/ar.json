@@ -1,0 +1,123 @@
+{
+  "home": {
+    "title": [
+      "متاجر المستعمل القريبة منك: ساعات العمل والخريطة"
+    ],
+    "description": "اعثر على متاجر المستعمل في الولايات المتحدة على خريطة واحدة، وعددها {count, number}: {brands}. ساعات العمل والاتجاهات وأرقام الهاتف. مجانًا ودون حساب."
+  },
+  "search": {
+    "title": [
+      "ابحث عن متاجر المستعمل حسب المدينة أو الرمز البريدي"
+    ],
+    "description": "أدخل مدينة أو رمزًا بريديًا أو عنوانًا لعرض متاجر المستعمل المحيطة به على الخريطة، مع المسافة والاتجاهات ورقم الهاتف، وساعات العمل إن توفرت."
+  },
+  "all": {
+    "title": [
+      "متاجر المستعمل حسب المدينة: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} في أمريكا",
+      "متاجر المستعمل حسب المدينة"
+    ],
+    "description": "متاجر المستعمل حول {cities, number} مدينة أمريكية، وعددها {count, number}: {brands}. اختر مدينة لعرض العناوين والاتجاهات وأرقام الهاتف وساعات العمل إن توفرت."
+  },
+  "goodwill": {
+    "title": [
+      "متاجر Goodwill حسب الولاية والمدينة: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}"
+    ],
+    "description": "متاجر Goodwill في الولايات المتحدة، وعددها {count, number}{known, select, all {، وجميعها بساعات عمل معروفة} some {، منها {hours, number} بساعات عمل معروفة} other {}}. اختر ولاية ومدينة لعرض العناوين وأرقام الهاتف والاتجاهات. لا تشمل مواقع التبرع فقط."
+  },
+  "brand": {
+    "title": [
+      "متاجر {brand} حسب المدينة: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}"
+    ],
+    "description": "متاجر {brand} في الولايات المتحدة، وعددها {count, number}{known, select, all {، وجميعها بساعات عمل معروفة} some {، منها {hours, number} بساعات عمل معروفة} other {}}. اختر مدينة لعرض العناوين وأرقام الهاتف والاتجاهات. لا تشمل مواقع التبرع فقط."
+  },
+  "state": {
+    "title": [
+      "متاجر Goodwill في {state}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} حسب المدينة",
+      "متاجر Goodwill في {state}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}",
+      "متاجر Goodwill في {state}"
+    ],
+    "description": "متاجر Goodwill في {state}، وعددها {count, number}{known, select, all {، وجميعها بساعات عمل معروفة} some {، منها {hours, number} بساعات عمل معروفة} other {}}. ابدأ بـ {cities} لعرض العناوين وأرقام الهاتف والاتجاهات."
+  },
+  "cityBrand": {
+    "titleHours": [
+      "{brand} بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}، ساعات العمل والاتجاهات",
+      "{brand} بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} وساعات العمل",
+      "{brand} بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}",
+      "{brand} بالقرب من {place}"
+    ],
+    "titlePhone": [
+      "{brand} بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}، الهاتف والاتجاهات",
+      "{brand} بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} وخريطة",
+      "{brand} بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}",
+      "{brand} بالقرب من {place}"
+    ],
+    "description": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} من {brand} ضمن {radius, number} ميل من {place}. {hours, plural, =0 {} other {منها # بساعات عمل معروفة.}}",
+    "descriptionAreas": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} من {brand} ضمن {radius, number} ميل من {place}، في {areas}. {hours, plural, =0 {} other {منها # بساعات عمل معروفة.}}"
+  },
+  "cityAll": {
+    "titleHours": [
+      "متاجر المستعمل بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}، ساعات العمل والاتجاهات",
+      "متاجر المستعمل بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} وساعات العمل",
+      "متاجر المستعمل بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}",
+      "متاجر المستعمل بالقرب من {place}"
+    ],
+    "titlePhone": [
+      "متاجر المستعمل بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}، الهاتف والاتجاهات",
+      "متاجر المستعمل بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} وخريطة",
+      "متاجر المستعمل بالقرب من {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}",
+      "متاجر المستعمل بالقرب من {place}"
+    ],
+    "description": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} للمستعمل ضمن {radius, number} ميل من {place}: {brands}. {hours, plural, =0 {} other {منها # بساعات عمل معروفة.}}"
+  },
+  "independent": {
+    "title": [
+      "متاجر المستعمل المستقلة في {place}: {count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}",
+      "متاجر المستعمل المستقلة في {place}"
+    ],
+    "description": "متاجر مستعمل بالقرب من {place} لا تتبع أي سلسلة: {names}.",
+    "names": "متاجر مستقلة ({count, number})",
+    "shops": "متاجر مستقلة"
+  },
+  "store": {
+    "titleHoursPhone": [
+      "{store} في {place}: ساعات العمل والهاتف والاتجاهات",
+      "{store} في {place}: ساعات العمل والهاتف",
+      "{store} في {place}: ساعات العمل",
+      "{store} في {place}"
+    ],
+    "titleHours": [
+      "{store} في {place}: ساعات العمل والاتجاهات",
+      "{store} في {place}: ساعات العمل",
+      "{store} في {place}"
+    ],
+    "titlePhone": [
+      "{store} في {place}: الهاتف والاتجاهات",
+      "{store} في {place}: الهاتف",
+      "{store} في {place}"
+    ],
+    "titlePlain": [
+      "{store} في {place}: الاتجاهات",
+      "{store} في {place}"
+    ],
+    "where": "{store}، {address}.",
+    "hours": "ساعات العمل المعتادة: {hours}.",
+    "hoursDaily": "تتوفر ساعات العمل لكل يوم.",
+    "phone": "الهاتف: {phone}.",
+    "nearby": "{count, plural, zero {# متجر آخر} one {متجر مستعمل آخر} two {متجران آخران للمستعمل} few {# متاجر أخرى للمستعمل} many {# متجرًا آخر للمستعمل} other {# متجر آخر للمستعمل}} ضمن {radius, number} أميال."
+  },
+  "tail": "العناوين وأرقام الهاتف والاتجاهات.",
+  "share": {
+    "home": "اعثر على متجر مستعمل بالقرب منك",
+    "all": "متاجر المستعمل حسب المدينة",
+    "cityAll": "متاجر المستعمل بالقرب من {place}",
+    "cityBrand": "{brand} بالقرب من {place}",
+    "state": "متاجر Goodwill في {place}",
+    "independent": "متاجر المستعمل المستقلة بالقرب من {place}",
+    "stores": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}",
+    "country": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} في الولايات المتحدة",
+    "within": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} ضمن {radius, number} ميل",
+    "usualHours": "ساعات العمل المعتادة",
+    "closedForGood": "مغلق نهائيًا",
+    "closedForNow": "مغلق مؤقتًا"
+  }
+}

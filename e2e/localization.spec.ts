@@ -24,7 +24,8 @@ for(const locale of locales) test(`${locale}: complete localized navigation and 
  }
  // Follow the real client-side link before checking a fresh server hydration.
  // A hard navigation away from the home page can abort its pending prefetches.
- await page.locator(`a[href="${prefix}/thrift-stores/los-angeles-ca"]`).click();
+ // The name on the map is a second link to the same page, for the pointer only.
+ await page.locator(`[data-home-cities] a[href="${prefix}/thrift-stores/los-angeles-ca"]`).click();
  await expect(page).toHaveURL(prefix+'/thrift-stores/los-angeles-ca');
  await expect(page.locator('h1')).toContainText('Los Angeles');
  await page.waitForLoadState('networkidle');

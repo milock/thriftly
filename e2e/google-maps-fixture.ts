@@ -17,7 +17,6 @@ const sdk = String.raw`
       this.div = div;
       this.center = options.center;
       this.zoom = options.zoom;
-      this.scale = 1000;
       this.events = new Map();
       this.overlays = new Set();
       this.panes = {
@@ -63,18 +62,17 @@ const sdk = String.raw`
     setOptions(options) {
       if (options.styles) this.div.dataset.fixtureMapTheme = options.styles.length ? "dark" : "light";
     }
-    setZoom(zoom) { this.zoom = zoom; this.redraw(); }
-    moveCamera({ center, zoom }) { this.center = center; this.zoom = zoom; this.redraw(); }
-    fitBounds(bounds, padding) {
-      this.center = bounds.center;
-      this.scale = Math.max(250, (Math.min(this.div.clientHeight, this.div.clientWidth) - padding * 2) / (bounds.radius / 55500));
-      this.redraw();
+    setZoom(zoom) { this.zoom = zoom; this.emit("zoom_changed"); this.redraw(); }
+    moveCamera({ center, zoom }) { this.center = center; this.zoom = zoom; this.emit("zoom_changed"); this.redraw(); }
+    panTo(center) { this.center = center; this.redraw(); }
+    // Web Mercator, as the real SDK draws it, so a store sits where it would on Google's tiles.
+    world({ lat, lng }) {
+      const size = 256 * 2 ** this.zoom, sin = Math.sin(lat * Math.PI / 180);
+      return { x: (lng + 180) / 360 * size, y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (4 * Math.PI)) * size };
     }
-    project({ lat, lng }) {
-      return {
-        x: this.div.clientWidth / 2 + (lng - this.center.lng) * this.scale,
-        y: this.div.clientHeight / 2 - (lat - this.center.lat) * this.scale,
-      };
+    project(point) {
+      const at = this.world(point), middle = this.world(this.center);
+      return { x: this.div.clientWidth / 2 + at.x - middle.x, y: this.div.clientHeight / 2 + at.y - middle.y };
     }
     redraw() {
       this.overlays.forEach(overlay => overlay.draw());
@@ -90,8 +88,13 @@ const sdk = String.raw`
   }
 
   class FixtureOverlay {
-    static preventMapHitsFrom() {}
-    static preventMapHitsAndGesturesFrom() {}
+    // As documented: these events go no further than the element, so listeners above it never hear them.
+    static stop(node, names) { names.forEach(name => node.addEventListener(name, event => event.stopPropagation())); }
+    static preventMapHitsFrom(node) { this.stop(node, ["click", "contextmenu", "dblclick"]); }
+    static preventMapHitsAndGesturesFrom(node) {
+      this.preventMapHitsFrom(node);
+      this.stop(node, ["mousedown", "pointerdown", "touchstart", "wheel"]);
+    }
     setMap(map) {
       if (this.map) {
         this.map.overlays.delete(this);

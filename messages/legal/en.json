@@ -19,5 +19,17 @@
   "googlePrivacy": "Google privacy policy",
   "vercelPrivacy": "Vercel privacy policy",
   "project": "Thriftly project and source code",
-  "home": "Home"
+  "home": "Home",
+  "contents": "On this page",
+  "privacyHeading0": "Searching for a place",
+  "privacyHeading1": "Google ratings and place details",
+  "privacyHeading2": "Problem reports",
+  "privacyHeading3": "Abuse limits, logs and retention",
+  "privacyHeading4": "Hosting, analytics and preferences",
+  "privacyHeading5": "Google Analytics",
+  "termsHeading0": "Listings",
+  "termsHeading1": "Scores",
+  "termsHeading2": "What you send us",
+  "termsHeading3": "Google Maps and other sources",
+  "links": "Linked policies and source code"
 }

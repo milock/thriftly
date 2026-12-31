@@ -66,7 +66,9 @@ export function AreaMap({ label, markers = [], stores = [], center, centerName, 
   // Cities are printed beside the stores, so the stores alone decide what the map covers.
   const places = [...markers.filter(marker => !marker.name || !stores.length).map(marker => marker.location), ...stores.map(store => store.location)];
   if (!places.length) return null;
-  const covered = center ? [...places, center] : places;
+  // Around a center with nothing else behind it, the frame reaches as far on every side, so the rings stay whole.
+  const covered = !center ? places : stores.length ? [...places, center]
+    : [...places, ...places.map(({ lat, lon }) => ({ lat: 2 * center.lat - lat, lon: 2 * center.lon - lon }))];
   const aspect = shape ?? naturalAspect(covered);
   const frame = fitFrame(covered, { aspect, padding: 0.09 });
   const middle = center && frame.place(center);
