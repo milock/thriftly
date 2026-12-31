@@ -11,6 +11,11 @@
    "checkedAt": "2025-01-19"
   },
   {
+   "storeId": "goodwill/23c27267-ca90-eb11-80f1-00505689ac90",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
    "storeId": "goodwill/431a94c9-458a-e111-8dde-005056934050",
    "closure": "permanent",
    "checkedAt": "2025-11-11"
@@ -26,6 +31,11 @@
    "checkedAt": "2026-04-05"
   },
   {
+   "storeId": "goodwill/6ac326d9-f932-e211-bd7d-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
    "storeId": "goodwill/7c6eada5-458a-e111-8dde-005056934050",
    "closure": "permanent",
    "checkedAt": "2025-11-02"
@@ -39,6 +49,11 @@
    "storeId": "goodwill/b24dfd57-458a-e111-8dde-005056934050",
    "closure": "permanent",
    "checkedAt": "2023-05-26"
+  },
+  {
+   "storeId": "goodwill/be0e43e6-e2e4-e411-912a-0050568924e6",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
   },
   {
    "storeId": "goodwill/c2dd83db-458a-e111-8dde-005056934050",
@@ -99,6 +114,11 @@
    "storeId": "salvation-army/6e53d226-a81f-4dc0-b7a7-c22524a68fa7",
    "closure": "permanent",
    "checkedAt": "2026-11-27"
+  },
+  {
+   "storeId": "salvation-army/75581518-6617-4692-84d1-6111cd02e0a8",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
   },
   {
    "storeId": "salvation-army/7a4fa697-cc1d-40b8-81d6-e9fbd6972ad5",

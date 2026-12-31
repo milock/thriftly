@@ -8,6 +8,7 @@ import { matchesBrands } from "@/lib/brands";
 import { confirmedPlaceIds, parseGooglePlaceRegistry } from "@/lib/google-place-registry";
 import { currentCorroborations, parseCorroborationRegistry, type StoreCorroboration } from "@/lib/osm-corroboration";
 import { parseStoreClosures } from "@/lib/store-closures";
+import { tidyStoreName } from "@/lib/store-name";
 import { parseStoreHoursText } from "@/lib/hours-source";
 
 // The bundled, pre-scored national store dataset (built by the weekly job from
@@ -62,7 +63,8 @@ function published(): {open: ScoredStore[]; closed: ScoredStore[]} {
   try { corroborations = parseCorroborationRegistry(JSON.parse(readFileSync(join(process.cwd(), 'data', 'store-corroborations.json'), 'utf8'))); } catch { /* Google-confirmed listings only. */ }
   const corroborated = currentCorroborations(dataset().stores, corroborations);
   const all = dataset().stores.flatMap((candidate): ScoredStore[] => {
-    const store = withHours(candidate, corroborated.get(candidate.id));
+    // Identity checks above read the operator's spelling. People see the tidy one.
+    const store = {...withHours(candidate, corroborated.get(candidate.id)), name: tidyStoreName(candidate.name)};
     const googlePlaceId = ids.get(store.id);
     if (googlePlaceId) return [{...store, googlePlaceId, identityBasis: 'google' as const}];
     return corroborated.has(store.id) ? [{...store, identityBasis: 'openstreetmap' as const}] : [];

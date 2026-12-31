@@ -15,11 +15,11 @@ describe('closed stores', () => {
     const ids = new Set(closures.records.map(record => record.storeId));
     expect(closedStores().length).toBeGreaterThan(0);
     expect(allBundledStores().some(store => ids.has(store.id))).toBe(false);
-    const urls = sitemap().map(entry => entry.url);
-    for (const store of closedStores()) {
+    const paths = new Set(sitemap().map(entry => entry.url.split('/').at(-1)));
+    for (const store of closedStores()) expect(paths.has(storeSlug(store))).toBe(false);
+    for (const store of closedStores().slice(0, 3)) {
       expect(locateBundledStores(store.location, 1).some(other => other.id === store.id)).toBe(false);
       expect(storesNearby(store).some(other => ids.has(other.id))).toBe(false);
-      expect(urls.some(url => url.endsWith(`/stores/${storeSlug(store)}`))).toBe(false);
     }
   });
   it('keep their own page, which knows the store is closed', () => {

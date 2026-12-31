@@ -1,6 +1,7 @@
 import {haversineMiles} from '@/lib/distance';
 import type {ListedStore} from '@/lib/enriched-store';
 import {localShopTest} from '@/lib/local-shops';
+import {tidyStoreName} from '@/lib/store-name';
 
 /**
  * Turns pulled listings into the store database: which are secondhand shops, which are open
@@ -49,9 +50,9 @@ export function streetKey(street?: string): string | null {
 
 const brand = (name: string) => name.toLowerCase().match(/goodwill|savers|value village|unique|buffalo exchange|salvation army|2nd ave/)?.[0] ?? name.toLowerCase().split(/\W+/).filter(word => word.length > 3 && !/thrift|store|shop/.test(word))[0];
 
-export type CurrentStore = {id: string; name: string; location: {lat: number; lon: number}; street?: string; placeId?: string};
+export type CurrentStore = {id: string; name: string; location: {lat: number; lon: number}; street?: string; locality?: string; placeId?: string};
 /** `closed` only when it is safe to say the shop itself is gone, not an office or an old listing at its door. */
-export type Match = {how: 'google-id' | 'address' | 'pin'; listing: ListedStore; closed: boolean};
+export type Match = {how: 'google-id' | 'address' | 'pin' | 'looked-up'; listing: ListedStore; closed: boolean};
 
 /** Listings by place, for finding the ones around a point. */
 function around(listings: readonly ListedStore[]) {
@@ -65,7 +66,19 @@ function around(listings: readonly ListedStore[]) {
   return ({lat, lon}: {lat: number; lon: number}) => [-1, 0, 1].flatMap(i => [-1, 0, 1].flatMap(j => cells.get(`${Math.round(lat * 50) + i},${Math.round(lon * 50) + j}`) ?? []));
 }
 
-export function matcher(listings: readonly ListedStore[]) {
+const digits = (street?: string) => street?.match(/\d+/)?.[0];
+/**
+ * A look-up asked for this very address, so the answer may spell the street another way or sit
+ * far from our pin. It still has to be the same brand, house number and city.
+ */
+function answers(store: CurrentStore, listing: ListedStore): boolean {
+  const wanted = brand(store.name), number = digits(store.street);
+  return Boolean(wanted && number) && listing.name.toLowerCase().includes(wanted) && digits(listing.street) === number
+    && (haversineMiles(store.location, listing.location) < 1 || Boolean(store.locality) && listing.city?.toLowerCase() === store.locality!.toLowerCase());
+}
+
+/** `lookedUp` holds what a search for one of our stores found, by our store's ID. */
+export function matcher(listings: readonly ListedStore[], lookedUp: ReadonlyMap<string, ListedStore> = new Map()) {
   const byPlace = new Map(listings.filter(listing => listing.placeId).map(listing => [listing.placeId, listing]));
   const near = around(listings);
   return (store: CurrentStore): Match | null => {
@@ -83,7 +96,10 @@ export function matcher(listings: readonly ListedStore[]) {
     if (sameDoor) return result('address', sameDoor.listing);
     // Nearly on the same spot with the same house number, written differently.
     const samePin = candidates.find(({listing, miles}) => miles < 0.06 && sameNumber(listing));
-    return samePin ? result('pin', samePin.listing) : null;
+    if (samePin) return result('pin', samePin.listing);
+    const answer = lookedUp.get(store.id);
+    return answer && answers(store, answer) ? {how: 'looked-up', listing: answer, closed: standing(answer) === 'closed' && shopVerdict(answer) === 'shop'
+      && !near(answer.location).some(other => other.cid !== answer.cid && other.name.toLowerCase().includes(wanted!) && digits(other.street) === digits(answer.street) && standing(other) !== 'closed')} : null;
   };
 }
 
@@ -100,9 +116,9 @@ export function mergeDuplicates(listings: readonly ListedStore[]): ListedStore[]
 }
 
 export type Outcome = 'keep' | 'remove-closed' | 'hold-temporarily-closed' | 'check-not-a-shop' | 'look-up';
-export function buildDatabase(listings: readonly ListedStore[], current: readonly CurrentStore[]) {
+export function buildDatabase(listings: readonly ListedStore[], current: readonly CurrentStore[], lookedUp?: ReadonlyMap<string, ListedStore>) {
   const isLocal = localShopTest(listings);
-  const match = matcher(listings);
+  const match = matcher(listings, lookedUp);
   const taken = new Set<string>();
   const decisions = current.map(store => {
     const found = match(store);
@@ -114,6 +130,6 @@ export function buildDatabase(listings: readonly ListedStore[], current: readonl
   });
   const working = listings.filter(listing => standing(listing) === 'open');
   const shops = mergeDuplicates(working.filter(listing => taken.has(listing.cid) || shopVerdict(listing) === 'shop'));
-  const stores = shops.map(listing => ({...listing, local: isLocal(listing), isNew: !taken.has(listing.cid)}));
+  const stores = shops.map(listing => ({...listing, name: tidyStoreName(listing.name), local: isLocal(listing), isNew: !taken.has(listing.cid)}));
   return {stores, decisions, unclear: working.filter(listing => !taken.has(listing.cid) && shopVerdict(listing) === 'unclear')};
 }

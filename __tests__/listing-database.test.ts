@@ -54,4 +54,14 @@ describe('store database', () => {
     expect(decisions.map(d => d.outcome)).toEqual(['keep', 'remove-closed', 'look-up']);
     expect(stores.map(s => [s.cid, s.local, s.isNew])).toEqual([['1', false, false], ['3', true, true]]);
   });
+  it('trusts a look-up that found the same brand, number and city', () => {
+    const ours = {id: 'a', name: 'Goodwill', street: '680 C West Washington St', locality: 'Sequim', location: {lat: 48, lon: -123}};
+    const found = shop({cid: '9', placeId: 'p9', name: 'SEQUIM GOODWILL STORE', street: '680 W Washington St', city: 'Sequim', location: {lat: 48.2, lon: -123.4}});
+    const decide = (listing: ListedStore) => buildDatabase([listing], [ours], new Map([['a', listing]]));
+    expect(decide(found).decisions[0]).toMatchObject({outcome: 'keep', how: 'looked-up'});
+    expect(decide(found).stores[0].name).toBe('Sequim Goodwill Store');
+    expect(decide({...found, status: 'closed_forever'}).decisions[0].outcome).toBe('remove-closed');
+    expect(decide({...found, city: 'Tacoma'}).decisions[0].outcome).toBe('look-up');
+    expect(decide({...found, street: '12 W Washington St'}).decisions[0].outcome).toBe('look-up');
+  });
 });

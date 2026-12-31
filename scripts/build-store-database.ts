@@ -6,7 +6,7 @@
  * --write-closures is given: that rewrites data/store-closures.json, which takes our closed
  * stores out of search. Use it only with complete pulls.
  */
-import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import type {ListedStore} from '../lib/enriched-store';
 import {buildDatabase, type CurrentStore} from '../lib/listing-database';
@@ -19,12 +19,14 @@ const listings = new Map<string, ListedStore>();
 for (const name of (arg('in') ?? 'us').split(',')) {
   const pull = read(join(root, `${name}.json`)) as {done: boolean; total: number; stores: ListedStore[]};
   if (!pull.done) console.warn(`${name} is not complete: ${pull.stores.length} of ${pull.total}. Absent stores mean nothing yet.`);
-  for (const store of pull.stores) listings.set(store.cid, store);
+  for (const store of pull.stores) if (store.name) listings.set(store.cid, store);
 }
 const ids = new Map((read('data/google-place-ids.json').records as {storeId: string; placeId: string}[]).map(record => [record.storeId, record.placeId]));
-const current: CurrentStore[] = (read('data/stores-us.json').stores as CurrentStore[]).map(({id, name, location, street}) => ({id, name, location, street, placeId: ids.get(id)}));
+const current: CurrentStore[] = (read('data/stores-us.json').stores as CurrentStore[]).map(({id, name, location, street, locality}) => ({id, name, location, street, locality, placeId: ids.get(id)}));
 
-const {stores, decisions, unclear} = buildDatabase([...listings.values()], current);
+const lookUps = join(root, 'look-ups.json');
+const answers = existsSync(lookUps) ? Object.values(read(lookUps).tasks as Record<string, {storeId: string; listing?: ListedStore}>).flatMap(({storeId, listing}) => listing ? [[storeId, listing] as const] : []) : [];
+const {stores, decisions, unclear} = buildDatabase([...listings.values()], current, new Map(answers));
 const out = join(root, 'database');
 mkdirSync(out, {recursive: true});
 for (const [name, value] of Object.entries({stores, unclear, decisions})) writeFileSync(join(out, `${name}.json`), JSON.stringify(value));
