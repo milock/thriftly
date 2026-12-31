@@ -40,11 +40,11 @@ export function LanguageSwitcher() {
         data-language-picker
         title={t("language")}
         aria-label={t("language")}
-        className="h-11 shrink-0 gap-1.5 border-transparent bg-transparent px-2.5 text-sm font-medium sm:max-w-44 sm:px-3 [&>svg:last-child]:hidden sm:[&>svg:last-child]:block"
+        className="h-11 shrink-0 gap-1.5 disabled:opacity-100 border-transparent bg-transparent px-2.5 text-sm font-medium sm:max-w-44 sm:px-3 [&>svg:last-child]:hidden sm:[&>svg:last-child]:block"
       >
         <Languages className="size-4 text-muted-foreground" aria-hidden />
         <span aria-hidden className="sm:hidden">{SHORT[locale as Locale]}</span>
-        <span className="hidden min-w-0 sm:block"><SelectValue /></span>
+        <span className="sr-only min-w-0 sm:not-sr-only sm:block"><SelectValue /></span>
       </SelectTrigger>
       <SelectContent
         align="end"

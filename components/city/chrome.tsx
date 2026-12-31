@@ -14,15 +14,16 @@ import { cn } from "@/lib/utils";
 
 /**
  * The header of every page except search, which has its own. A phone keeps the two
- * things people need at the top, their language and the way to a store, both in words.
+ * things people need at the top, their language and the way to a store, both in words. The
+ * search button is outlined, because the page below has the main action.
  * The rest is in the footer. Pass `search={false}` where the page itself opens with a search.
  */
 export function CityHeader({ search = true }: { search?: boolean }) {
   const t = useTranslations("ui");
   const d = useTranslations("directory");
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background">
-      <div className="page-width flex min-h-15 items-center gap-2 py-2">
+    <header className="sticky top-0 z-30 border-b border-border bg-background max-[20rem]:static">
+      <div className="page-width flex min-h-15 flex-wrap items-center gap-x-1 gap-y-2 py-2 min-[22rem]:gap-x-2">
         <Wordmark />
         <nav className="ms-4 hidden items-center text-sm font-medium whitespace-nowrap text-muted-foreground lg:flex">
           <HeaderLink href="/thrift-stores">{d("browseCities")}</HeaderLink>
@@ -32,9 +33,10 @@ export function CityHeader({ search = true }: { search?: boolean }) {
           <LanguageSwitcher />
           <ThemeToggle className="hidden sm:inline-flex" />
           {search && (
-            <Link href="/search" className={cn(buttonVariants(), "px-3.5 sm:px-4")}>
+            <Link href="/search" className={cn(buttonVariants({ variant: "outline" }), "max-[20rem]:w-11 max-[20rem]:px-0 px-3 min-[22rem]:px-3.5 sm:px-4")}>
               <Search aria-hidden />
-              <span className="sm:hidden">{t("search")}</span>
+              {/* Larger browser text narrows the screen in rem, so there the icon stands alone. */}
+              <span className="max-[20rem]:sr-only sm:hidden">{t("search")}</span>
               <span className="hidden sm:inline">{t("launch")}</span>
             </Link>
           )}
@@ -59,7 +61,7 @@ export function CityFooter() {
         <div className="grid gap-x-8 gap-y-8 min-[22rem]:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="min-[22rem]:col-span-2 lg:col-span-1">
             <Wordmark className="-mt-2" />
-            <p className="mt-2 max-w-xs leading-relaxed">{d("independent")}</p>
+            <p className="mt-2 max-w-[44ch] leading-relaxed">{t("footer")}</p>
             <ThemeToggle labelled className="mt-1 sm:hidden" />
           </div>
           <FooterGroup title={t("footerBrowse")}>
@@ -79,8 +81,7 @@ export function CityFooter() {
             <FooterLink external href="https://www.census.gov/programs-surveys/acs">{p("census")}</FooterLink>
           </FooterGroup>
         </div>
-        <p className="mt-8 max-w-[80ch] leading-relaxed">{t("footer")}</p>
-        <nav aria-label={t("language")} className="mt-6 flex flex-wrap gap-x-5 border-t border-border pt-3">
+        <nav aria-label={t("language")} className="mt-8 flex flex-wrap gap-x-5 border-t border-border pt-3">
           <LanguageLinks />
         </nav>
       </div>
@@ -98,7 +99,7 @@ function FooterGroup({ title, children }: { title: string; children: ReactNode }
 }
 
 function FooterLink({ href, external, children }: { href: string; external?: boolean; children: ReactNode }) {
-  const className = "inline-flex min-h-11 items-center py-1 underline-offset-4 hover:text-foreground hover:underline sm:min-h-9";
+  const className = "inline-flex min-h-11 items-center py-1 underline-offset-4 hover:text-foreground hover:underline sm:pointer-fine:min-h-9";
   return <li>{external
     ? <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>
     : <Link href={href} prefetch={false} className={className}>{children}</Link>}</li>;

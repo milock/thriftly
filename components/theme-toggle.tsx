@@ -20,7 +20,7 @@ export function ThemeToggle({ labelled, className }: { labelled?: boolean; class
       size={labelled ? "default" : "icon"}
       title={labelled ? undefined : t("theme")}
       aria-label={labelled ? undefined : t("theme")}
-      className={cn(labelled && "gap-2 px-0 font-normal hover:bg-transparent hover:text-foreground", className)}
+      className={cn(labelled && "h-auto min-h-11 max-w-full gap-2 px-0 text-start font-normal whitespace-normal hover:bg-transparent hover:text-foreground", className)}
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
       <Moon className="size-4 dark:hidden" aria-hidden />
