@@ -39,7 +39,7 @@ export function storeSchema(store: ScoredStore, name = store.name) {
 export function listedStoreSchema(store: ListedStore, page: {name: string; url: string; description: string; holidays: number[]; image?: string}) {
   const week = parseHours(store.openingHours) ?? [];
   const hours = (day: number) => (week[day].length ? week[day] : [[0, 0] as const]).map(([start, end]) => ({'@type': 'OpeningHoursSpecification', dayOfWeek: DAY_NAMES[day], opens: clock(start), closes: clock(end)}));
-  const listedHours = store.status === 'temporarily_closed' ? [] : week.flatMap((_, day) => page.holidays.includes(day) ? [] : hours(day));
+  const listedHours = store.status === 'temporarily_closed' || store.status === 'closed_forever' ? [] : week.flatMap((_, day) => page.holidays.includes(day) ? [] : hours(day));
   const website = safeWebsiteUrl(store.website);
   return {
     '@type': 'Store', '@id': `${page.url}#store`, url: page.url, name: page.name, description: page.description,

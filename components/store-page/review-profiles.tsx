@@ -1,22 +1,16 @@
-import { ArrowUpRight, Star } from "lucide-react";
 import type { ReviewProfile } from "@/lib/review-profiles";
 
-/** Every site that has this shop, each with its own number beside it and a way to its reviews. */
+/** Every site that has this shop, in one quiet line. Each keeps its own number beside its name. */
 export function ReviewProfiles({ profiles, name }: { profiles: ReviewProfile[]; name: string }) {
   if (!profiles.length) return null;
   return (
-    <ul data-review-profiles>
+    <ul data-review-profiles className="flex flex-wrap gap-x-5 text-[0.9375rem] text-muted-foreground">
       {profiles.map(({ site, url, rating, count }) => (
         <li key={site}>
-          <a href={url} target="_blank" rel="noopener noreferrer" className="group -mx-3 flex min-h-14 items-center gap-4 rounded-xl px-3 py-2 transition-colors duration-150 hover:bg-foreground/[0.05]">
-            <span className="flex-1 text-[1.0625rem] font-medium">{site}</span>
-            <span className="tabular flex items-center gap-1.5 text-[0.9375rem]">
-              {rating && count
-                ? <><Star className="size-[1em] fill-current" aria-hidden /><span className="sr-only">rated </span>{rating.toFixed(1)}<span className="text-muted-foreground"> ({count.toLocaleString("en-US")}<span className="sr-only"> reviews</span>)</span></>
-                : "Photos and posts"}
-            </span>
+          <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 hover:text-foreground">
+            <span className="underline decoration-foreground/25 underline-offset-4">{site}</span>
+            {!!rating && !!count && <span className="tabular"><span className="sr-only">rated </span>{rating.toFixed(1)} ({count.toLocaleString("en-US")}<span className="sr-only"> reviews</span>)</span>}
             <span className="sr-only">, {name}, opens in a new tab</span>
-            <ArrowUpRight className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground rtl:-scale-x-100" aria-hidden />
           </a>
         </li>
       ))}
