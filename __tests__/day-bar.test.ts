@@ -80,7 +80,7 @@ describe('day bar', () => {
     mock.mockRestore();
     return html;
   };
-  const words = (...args: Parameters<typeof render>) => render(...args).match(/<p[^>]*>(.*?)<\/p>/)![1].replace(/<[^>]+>/g, '');
+  const words = (...args: Parameters<typeof render>) => [...render(...args).match(/<p[^>]*>.*?<\/p>/)![0].matchAll(/>([^<]+)/g)].map(([, text]) => text).join('');
   it('gives the week in words and the usual day in grey', () => {
     const html = render('Mo-Sa 09:00-21:00; Su 10:00-18:00');
     expect(html).toContain('Mon–Sat 9 AM–9 PM, Sun 10 AM–6 PM');
