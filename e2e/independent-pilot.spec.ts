@@ -41,7 +41,7 @@ test('independent and chain choices combine and survive reload',async({page,isMo
  await page.reload();
  await expect.poll(()=>stores.count()).toBeGreaterThan(independentCount);
  await page.getByRole('button',{name:/^filters/i}).click();
- await page.getByRole('button',{name:'Goodwill only',exact:true}).click();
+ await page.getByRole('checkbox',{name:'Independent stores',exact:true}).uncheck();
  if(isMobile)await page.getByRole('button',{name:/show .* stores/i}).click();
  await expect(page.locator('[data-store-card]').filter({hasText:'Humble Heart'})).toHaveCount(0);
  await expect(page).toHaveURL(/brands=goodwill/);
@@ -60,7 +60,7 @@ test('independent search retains departments and directions when the map fails',
  const card=page.locator('[data-store-card]').first();
  await expect(card.locator('[data-store-address]')).not.toBeEmpty();
  await card.locator('[data-store-toggle]').click();
- await expect(card.getByRole('link',{name:'Directions',exact:true})).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/dir\//);
+ await expect(card.getByRole('link',{name:/^Directions/})).toHaveAttribute('href',/^https:\/\/www\.google\.com\/maps\/dir\//);
 });
 test('city navigation exposes the pilot and other cities do not create empty directories',async({page})=>{
  await page.goto('/thrift-stores/san-diego-ca');

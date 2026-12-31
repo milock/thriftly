@@ -20,7 +20,7 @@ import type { CityRow } from "./rows";
 
 type Filter = "all" | "open" | "sunday";
 /** Kept on the history entry, so Back returns to the same list with the same rows open. It never leaves the browser. */
-type Saved = { filter: Filter; me: LatLng | null; open: string[]; scroll?: number };
+type Saved = { filter: Filter; me: LatLng | null; open: string[]; map?: boolean; scroll?: number };
 
 const opensSunday = (row: CityRow) => !!parseHours(row.hours)?.[6].length;
 const textButton = "type-support press inline-flex min-h-11 items-center gap-1.5 font-medium underline decoration-border underline-offset-4 hover:decoration-current aria-disabled:opacity-60 sm:pointer-fine:min-h-8";
@@ -86,12 +86,13 @@ export function CityList({ rows, city, brand, map, search, heading, children }: 
     if (!saved) return;
     const { scroll, ...list } = saved;
     save(list);
-    if (list.filter === "all" && !list.me && !list.open.length) return;
+    if (list.filter === "all" && !list.me && !list.open.length && !list.map) return;
     settle();
     // The server cannot know the history entry, so the first render has to match it without.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (list.filter !== "all") setFilter(list.filter);
     if (list.me) setMe(list.me);
+    if (list.map) setMapShown(true);
     for (const id of list.open) area.current?.querySelector<HTMLDetailsElement>(`[data-store-id="${CSS.escape(id)}"] details`)?.setAttribute("open", "");
     // The browser restored the position in the full list. This one is another length.
     if (scroll !== undefined) requestAnimationFrame(() => window.scrollTo({ top: scroll, behavior: "instant" }));
@@ -191,7 +192,7 @@ export function CityList({ rows, city, brand, map, search, heading, children }: 
             <div className="contents sm:flex sm:shrink-0 sm:gap-5">
               <button type="button" aria-pressed={!!me} aria-disabled={locating === "asking"} onClick={locate} className={cn(buttonVariants({ variant: me ? "outline" : "brand" }), "aria-disabled:opacity-60 max-sm:h-auto max-sm:min-h-11 max-sm:max-w-full max-sm:grow max-sm:py-2 max-sm:whitespace-normal sm:hidden", me && "border-foreground")}>{locateLabel}</button>
               <button type="button" aria-pressed={!!me} aria-disabled={locating === "asking"} onClick={locate} className={cn(textButton, "max-sm:hidden [&_svg]:size-4")}>{locateLabel}</button>
-              <button type="button" aria-expanded={mapShown} aria-controls="city-map" onClick={() => setMapShown(on => !on)} className={cn(buttonVariants({ variant: "outline" }), "max-sm:grow sm:h-9 lg:hidden")}><MapIcon aria-hidden />{t(mapShown ? "hideDotMap" : "showDotMap")}</button>
+              <button type="button" aria-expanded={mapShown} aria-controls="city-map" onClick={() => { setMapShown(!mapShown); save({ map: !mapShown }); }} className={cn(buttonVariants({ variant: "outline" }), "max-sm:grow sm:h-9 lg:hidden")}><MapIcon aria-hidden />{t(mapShown ? "hideDotMap" : "showDotMap")}</button>
             </div>
           </div>
         </div>

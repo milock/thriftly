@@ -138,14 +138,6 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             },
           ]
         : []),
-      ...(faqs.length ? [{
-        "@type": "FAQPage",
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      }] : []),
     ],
   };
 

@@ -26,8 +26,6 @@ export const ROWS = cn(
   "[&_li:target>b]:border-foreground [&_li:target>b]:bg-foreground [&_li:target>b]:text-background [&_li[data-active]>b]:border-foreground [&_li[data-active]>b]:bg-foreground [&_li[data-active]>b]:text-background",
   "[&_[data-facts]]:overflow-hidden [&_[data-facts]>span]:-ms-3 [&_[data-facts]>span]:flex [&_[data-facts]>span]:flex-wrap [&_[data-facts]>span>span]:relative [&_[data-facts]>span>span]:ps-3 [&_[data-facts]>span>span]:before:absolute [&_[data-facts]>span>span]:before:start-1 [&_[data-facts]>span>span]:before:content-['·']",
   "[&_details_a]:underline [&_details_a]:decoration-border [&_details_a]:underline-offset-4 [&_details_a:hover]:decoration-current",
-  // The report control shows only a flag. Its own name, printed beside it, makes one button of the two.
-  "[&_[data-report-listing]>button]:w-auto [&_[data-report-listing]>button]:justify-start [&_[data-report-listing]>button]:gap-2 [&_[data-report-listing]>button]:text-start [&_[data-report-listing]>button]:text-[0.8125rem] [&_[data-report-listing]>button]:after:underline [&_[data-report-listing]>button]:after:decoration-border [&_[data-report-listing]>button]:after:underline-offset-4 [&_[data-report-listing]>button]:after:content-[attr(title)] [&_[data-report-listing]_svg]:shrink-0",
   "[&_dl]:text-muted-foreground [&_dd]:tabular-nums [&_[data-measures]>div]:flex [&_[data-measures]>div]:justify-between [&_[data-measures]>div]:gap-x-4 [&_[data-measures]>div]:flex-wrap [&_[data-measures]_dt]:min-w-0 [&_[data-measures]_dd]:whitespace-nowrap",
 );
 
@@ -158,7 +156,7 @@ function Details({ row, city, opened }: { row: CityRow; city: string; opened: bo
         </Facts>
         {source.hours && <p>{source.hours === "openstreetmap" ? <>{l("hoursFromOsm")} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></> : l("hoursFromOperator")}</p>}
         {source.verified && <p>{l("verifiedOnline", { date: source.verified })}. {l("verificationMethod")}</p>}
-        <div className="mt-1 min-h-11">{opened && <ReportListing storeId={row.id} storeName={`${row.name}${row.street ? `, ${row.street}` : ""}`} />}</div>
+        <div className="mt-1 min-h-11">{opened && <ReportListing storeId={row.id} storeName={`${row.name}${row.street ? `, ${row.street}` : ""}`} label={l("correction")} />}</div>
       </div>
     </div>
   );

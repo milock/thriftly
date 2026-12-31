@@ -83,7 +83,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <div className="page-width">
               <HomeLocal shops={shops.slice(0, LOCAL_SHOWN)} around={local.stores} center={local.center} centerName={local.city.city}
                 label={t("landing.localMap", { place: local.city.city, count: number(local.stores.length), local: number(shops.length) })}>
-                <Heading title={t("landing.local")} />
+                <Heading title={t("landing.local")}>{t("landing.localBody")}</Heading>
                 <p className="mt-3 max-w-[60ch]">{t("landing.localPilot", { n: shops.length, count: number(shops.length), place: local.city.city })}</p>
                 <p className="mt-1"><More href={`/independent-thrift-stores/${LOCAL_CITY}`}>{t("landing.localAll")}</More></p>
               </HomeLocal>

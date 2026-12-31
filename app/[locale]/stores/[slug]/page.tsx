@@ -242,7 +242,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
                 : page("sourceHoursOperator")}{gap}</>}
               {date && (brand ? page("sourceLocator", { brand: brand.name, date }) : page("sourceWebsite", { date }))}
             </p>
-            <div className="flex flex-wrap items-center gap-x-1"><span>{page("report")}</span><ReportListing storeId={store.id} storeName={store.name} /></div>
+            <ReportListing storeId={store.id} storeName={store.name} label={page("report")} />
           </footer>
         </article>
       </main>
