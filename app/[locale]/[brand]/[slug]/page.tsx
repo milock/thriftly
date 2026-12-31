@@ -62,11 +62,13 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
     ...(stores.length ? [{'@type': 'ItemList', name: title, numberOfItems: stores.length, itemListElement: cityOrder(stores).slice(0, 20).map((store, i) => ({'@type': 'ListItem', position: i + 1, item: storeSchema(store)}))}] : []),
   ]};
   const count = stores.length, brandIds = brand ? [brand.id] : [];
+  // "Try all brands" only helps where another brand has something.
+  const elsewhere = !count && !!brand && resolve('thrift-stores', slug).stores.length > 0;
   const onlyBrand = !brand && representedBrands.length === 1 && !stores.some(store => store.operatorType === 'independent') ? representedBrands[0].name : null;
   return <CityPage
     jsonLd={jsonLd} title={title} city={city} stores={stores} base={id} brandIds={brandIds} brand={brand?.name} listHeading={t('cityResults', {city: city.city})}
     crumbs={[{name: p('home'), href: '/'}, {name: hubTitle, href: `/${id}`}, {name: place}]}
-    intro={!count ? t('cityEmpty', {city: city.city}) : brand ? t('cityBrandIntro', {count, brand: brand.name, radius: city.radiusMiles, city: city.city}) : t('cityAllIntro', {count, radius: city.radiusMiles, city: city.city})}
+    intro={!count ? (elsewhere ? t('cityEmpty', {city: city.city}) : p('cityEmptyAll', {city: city.city})) : brand ? t('cityBrandIntro', {count, brand: brand.name, radius: city.radiusMiles, city: city.city}) : t('cityAllIntro', {count, radius: city.radiusMiles, city: city.city})}
   >
     {brand && <LocalShops city={city}/>}
     <NearbyCities city={city} cities={nearby} base={id} brandIds={brandIds}>

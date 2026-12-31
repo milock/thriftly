@@ -19,11 +19,16 @@ import type { CityRow } from "./rows";
  * which keeps a page of 40 stores about a fifth smaller.
  */
 export const ROWS = cn(
+  // Rows follow the width of the list measured in text, so large text gets the phone layout too.
+  // At 200% on a small phone, what follows the name also takes the room under the number.
+  "@container @max-3xs:[&>li>*:nth-child(n+3)]:col-span-full @max-[19rem]:[&>li>div>a]:px-2 @max-[19rem]:[&>li>div>a]:gap-1",
   "[&_li>b]:flex [&_li>b]:size-[1.625rem] [&_li>b]:items-center [&_li>b]:justify-center [&_li>b]:rounded-full [&_li>b]:border [&_li>b]:border-foreground/50 [&_li>b]:text-[0.8125rem] [&_li>b]:leading-none [&_li>b]:font-semibold [&_li>b]:tabular-nums [&_li>b]:transition-colors",
   "[&_li:target>b]:border-foreground [&_li:target>b]:bg-foreground [&_li:target>b]:text-background [&_li[data-active]>b]:border-foreground [&_li[data-active]>b]:bg-foreground [&_li[data-active]>b]:text-background",
   "[&_[data-facts]]:overflow-hidden [&_[data-facts]>span]:-ms-3 [&_[data-facts]>span]:flex [&_[data-facts]>span]:flex-wrap [&_[data-facts]>span>span]:relative [&_[data-facts]>span>span]:ps-3 [&_[data-facts]>span>span]:before:absolute [&_[data-facts]>span>span]:before:start-1 [&_[data-facts]>span>span]:before:content-['·']",
   "[&_details_a]:underline [&_details_a]:decoration-border [&_details_a]:underline-offset-4 [&_details_a:hover]:decoration-current",
-  "[&_dl]:text-muted-foreground [&_dd]:tabular-nums [&_[data-measures]>div]:flex [&_[data-measures]>div]:justify-between [&_[data-measures]>div]:gap-4 [&_[data-measures]_dd]:whitespace-nowrap",
+  // The report control shows only a flag. Its own name, printed beside it, makes one button of the two.
+  "[&_[data-report-listing]>button]:w-auto [&_[data-report-listing]>button]:justify-start [&_[data-report-listing]>button]:gap-2 [&_[data-report-listing]>button]:text-start [&_[data-report-listing]>button]:text-[0.8125rem] [&_[data-report-listing]>button]:after:underline [&_[data-report-listing]>button]:after:decoration-border [&_[data-report-listing]>button]:after:underline-offset-4 [&_[data-report-listing]>button]:after:content-[attr(title)] [&_[data-report-listing]_svg]:shrink-0",
+  "[&_dl]:text-muted-foreground [&_dd]:tabular-nums [&_[data-measures]>div]:flex [&_[data-measures]>div]:justify-between [&_[data-measures]>div]:gap-x-4 [&_[data-measures]>div]:flex-wrap [&_[data-measures]_dt]:min-w-0 [&_[data-measures]_dd]:whitespace-nowrap",
 );
 
 /**
@@ -41,19 +46,20 @@ export const CityStoreRow = memo(function CityStoreRow({ row, fromYou, city, hid
   const lead = streetLeads ? street! : name;
   const title = <>
     <bdi className={row.page ? "underline decoration-border underline-offset-4 group-hover/link:decoration-current" : undefined}>{lead}</bdi>
-    {streetLeads && (hideName ? <span className="sr-only">, {name}</span> : <> <bdi className="font-normal whitespace-nowrap text-muted-foreground">{name}</bdi></>)}
+    {streetLeads && (hideName ? <span className="sr-only">, {name}</span> : <> <bdi className="inline-block font-normal text-muted-foreground">{name}</bdi></>)}
   </>;
   // Only another town is news on a page about this one. The full address is in the details.
   const address = [streetLeads ? undefined : street, place === city ? undefined : place].filter(Boolean).join(", ");
   return (
     <li id={`store-${row.number}`} data-store-id={row.id} hidden={hidden} className={cn(
-      "group/row grid scroll-mt-20 grid-cols-[1.625rem_minmax(0,1fr)_auto] gap-x-3 border-b border-border pt-4 pb-1.5 sm:pb-3.5 [&[hidden]]:hidden",
+      "group/row grid scroll-mt-20 grid-cols-[1.625rem_minmax(0,1fr)] gap-x-3 border-b border-border pt-4 pb-1 [&[hidden]]:hidden @lg:grid-cols-[1.625rem_minmax(0,1fr)_auto] @lg:pb-3.5",
       "target:bg-secondary target:shadow-[-0.75rem_0_0_var(--secondary),0.75rem_0_0_var(--secondary)]")}>
-      <b aria-hidden>{formatCount(row.number, locale)}</b>
-      <div className={cn("min-w-0", photo && "max-sm:contents sm:flex sm:gap-4")}>
-        {photo && <StorePhoto src={photo} alt="" street={street} widths={[320, 640]} sizes="(min-width: 40rem) 9rem, 100vw" className="max-sm:col-span-2 max-sm:mb-3 max-sm:aspect-[5/2] sm:w-36 sm:shrink-0" />}
-        <div className={cn("min-w-0", photo && "max-sm:col-start-2 max-sm:row-start-2")}>
-          <h3 className="type-row break-words">{row.page ? <a data-store-page href={row.page} className="group/link">{title}</a> : title}</h3>
+      <b>{formatCount(row.number, locale)}<span className="sr-only">.</span></b>
+      <div className={cn("min-w-0", photo && "@max-lg:contents @lg:flex @lg:gap-4")}>
+        {photo && <StorePhoto src={photo} alt="" street={street} widths={[320, 640]} sizes="(min-width: 40rem) 9rem, 100vw" className="@max-lg:mb-3 @max-lg:aspect-[5/2] @lg:w-36 @lg:shrink-0" />}
+        <div className="col-start-2 min-w-0">
+          {/* To a finger the name is 44px high. What it covers below is plain text. */}
+          <h3 className="type-row break-words">{row.page ? <a data-store-page href={row.page} className="group/link pointer-coarse:relative pointer-coarse:inline-block pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.75">{title}</a> : title}</h3>
           <Facts className="type-support text-muted-foreground">
             {row.outlet && ui("outlet")}
             {address ? <bdi dir="ltr">{address}</bdi> : null}
@@ -67,20 +73,22 @@ export const CityStoreRow = memo(function CityStoreRow({ row, fromYou, city, hid
           )}
         </div>
       </div>
-      <a href={directionsUrl({ location: row.at, googlePlaceId: row.placeId })} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }), photo && "max-sm:col-start-3 max-sm:row-start-2")}><Navigation aria-hidden />{ui("directions")}</a>
-      <div data-store-hours={row.hours ? "listed" : "unknown"} className={cn("col-span-2 col-start-2 row-start-2 mt-2 sm:me-56", photo && "max-sm:row-start-3")}>
+      <div data-store-hours={row.hours ? "listed" : "unknown"} className="col-start-2 mt-2 @lg:col-[2/-1] @lg:row-start-2 @lg:me-56">
         {row.hours ? <DayBar hours={row.hours} timezone={row.zone} /> : <p className="type-support text-muted-foreground">{t("hoursUnlisted")}</p>}
       </div>
-      {/* From here on a wide row has room for hours and control on one line, so they share a cell. */}
-      <details open={alone || undefined} onToggle={() => { setOpened(true); onToggle(); }} className={cn("group/more col-span-2 col-start-2 row-start-3 sm:row-start-2 sm:mt-2", photo && "max-sm:row-start-4")}>
-        <summary className={cn("type-support flex relative min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-muted-foreground hover:text-foreground sm:ms-auto sm:pointer-fine:-mt-1.5 sm:pointer-fine:min-h-9 [&::-webkit-details-marker]:hidden", phone && "max-sm:me-28")}>
+      <div className="col-start-2 mt-3 flex flex-wrap gap-2 @lg:col-start-3 @lg:row-start-1 @lg:mt-0">
+        <a href={directionsUrl({ location: row.at, googlePlaceId: row.placeId })} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}><Navigation aria-hidden />{ui("directions")}</a>
+        {phone && <a data-store-phone href={telUrl(phone)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "@lg:hidden")}><Phone aria-hidden />{ui("call")}</a>}
+      </div>
+      {/* A wide row has room for hours and control on one line, so there they share a cell. */}
+      <details open={alone || undefined} onToggle={() => { setOpened(true); onToggle(); }} className="group/more col-start-2 @lg:col-[2/-1] @lg:row-start-2 @lg:mt-2">
+        <summary className="type-support relative flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-muted-foreground hover:text-foreground @lg:ms-auto @lg:pointer-fine:-mt-1.5 @lg:pointer-fine:min-h-9 [&::-webkit-details-marker]:hidden">
           {t(row.hours && phone ? "rowHoursPhone" : phone ? "rowPhone" : row.hours ? "rowHours" : "rowScore")}
           <span className="sr-only">{`: ${lead}`}</span>
           <ChevronDown aria-hidden className="size-4 shrink-0 transition-transform duration-base group-open/more:rotate-180" />
         </summary>
         <Details row={row} city={city} opened={opened} />
       </details>
-      {phone && <a data-store-phone href={telUrl(phone)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "col-start-3 row-start-3 mt-1.5 justify-self-end sm:hidden", photo && "row-start-4")}><Phone aria-hidden />{ui("call")}</a>}
     </li>
   );
 });
@@ -98,7 +106,6 @@ function Facts({ children, className }: { children: ReactNode; className?: strin
 function Details({ row, city, opened }: { row: CityRow; city: string; opened: boolean }) {
   const ui = useTranslations("ui");
   const l = useTranslations("listing");
-  const page = useTranslations("store");
   const locale = useLocale();
   const { score, source, website, phone, facts } = row;
   const week = parseHours(row.hours);
@@ -113,9 +120,9 @@ function Details({ row, city, opened }: { row: CityRow; city: string; opened: bo
     [l("walkability"), score.walkability === null ? "—" : `${formatCount(Math.round(score.walkability), locale)}/${formatCount(100, locale)}`],
   ] : [];
   return (
-    <div className="type-support pb-4 group-open/more:animate-in group-open/more:fade-in-0 group-open/more:duration-base">
-      <div className="grid gap-x-8 gap-y-5 pt-1 sm:grid-cols-2 sm:pt-7">
-        <div className="space-y-3">
+    <div className="type-support pb-4 group-open/more:group-data-fade/more:animate-in group-open/more:group-data-fade/more:fade-in-0 group-open/more:duration-base">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-5 pt-1 @lg:grid-cols-2 @lg:pt-7">
+        <div className="min-w-0 space-y-3 wrap-anywhere">
           <p><bdi dir="ltr">{[row.street, row.place ?? city, [row.region, row.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ")}</bdi></p>
           {week ? (
             <dl className="grid w-fit grid-cols-[auto_auto] gap-x-4">
@@ -151,7 +158,7 @@ function Details({ row, city, opened }: { row: CityRow; city: string; opened: bo
         </Facts>
         {source.hours && <p>{source.hours === "openstreetmap" ? <>{l("hoursFromOsm")} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></> : l("hoursFromOperator")}</p>}
         {source.verified && <p>{l("verifiedOnline", { date: source.verified })}. {l("verificationMethod")}</p>}
-        <div className="mt-1 flex min-h-11 flex-wrap items-center"><span>{page("report")}</span>{opened && <ReportListing storeId={row.id} storeName={`${row.name}${row.street ? `, ${row.street}` : ""}`} />}</div>
+        <div className="mt-1 min-h-11">{opened && <ReportListing storeId={row.id} storeName={`${row.name}${row.street ? `, ${row.street}` : ""}`} />}</div>
       </div>
     </div>
   );

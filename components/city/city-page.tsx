@@ -1,4 +1,4 @@
-import {ArrowRight} from 'lucide-react';
+import {ArrowRight, ChevronLeft} from 'lucide-react';
 import {useLocale, useTranslations} from 'next-intl';
 import type {ReactNode} from 'react';
 import {Link} from '@/i18n/navigation';
@@ -58,22 +58,22 @@ export function CityPage({jsonLd, crumbs, title, intro, city, stores, base, bran
       <CityHeader />
       <main id="main-content" tabIndex={-1} className="page-width page-body flex-1">
         <nav aria-label={t('breadcrumb')} className="type-support text-muted-foreground">
+          {/* A phone gets one line: the way up. The title right below already names this page. */}
           <ol className="flex flex-wrap gap-x-2">
             {crumbs.map(({name, href}, i) => (
-              <li key={name} className="flex gap-x-2">{i > 0 && <span aria-hidden>/</span>}{href ? <Link href={href} prefetch={false} className="hover:text-foreground hover:underline hover:underline-offset-4">{name}</Link> : <span aria-current="page">{name}</span>}</li>
+              <li key={name} className={cn('flex gap-x-2', i !== crumbs.length - 2 && 'max-sm:hidden')}>
+                {i > 0 && <span aria-hidden className="max-sm:hidden">/</span>}
+                {href ? <Link href={href} prefetch={false} className="inline-flex items-center gap-1 hover:text-foreground hover:underline hover:underline-offset-4 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-3"><ChevronLeft aria-hidden className="-ms-1 size-4 shrink-0 sm:hidden rtl:rotate-180" />{name}</Link> : <span aria-current="page">{name}</span>}
+              </li>
             ))}
           </ol>
         </nav>
-        <div className="mt-3 gap-x-12 gap-y-5 sm:flex sm:items-end sm:justify-between">
-          <div>
-            <h1 className="type-page">{title}</h1>
-            <p className="type-body mt-3 max-w-[62ch] text-balance! text-muted-foreground">
-              {intro}{stores.length > 0 && known < stores.length && `${gap}${known ? t('cityHoursSome', {count: known}) : t('cityHoursNone', {count: stores.length})}`}
-              {nearest && `${gap}${t('cityNearest', {distance: formatDistance(nearest.distanceMiles, locale), place: [nearest.locality, nearest.region].filter(Boolean).join(', ')})}`}
-            </p>
-          </div>
-          <Link href={search} className={cn(buttonVariants({variant: 'brand'}), rows.length > 3 ? 'max-sm:hidden' : 'max-sm:mt-4')}>{t('streetMap')}<ArrowRight aria-hidden className="rtl:rotate-180" /></Link>
-        </div>
+        <h1 className="type-page mt-2 sm:mt-3">{title}</h1>
+        <p className="type-body mt-3 max-w-3xl text-muted-foreground">
+          {intro}{stores.length > 0 && known < stores.length && `${gap}${known ? t('cityHoursSome', {count: known}) : t('cityHoursNone', {count: stores.length})}`}
+          {nearest && `${gap}${t('cityNearest', {distance: formatDistance(nearest.distanceMiles, locale), place: [nearest.locality, nearest.region].filter(Boolean).join(', ')})}`}
+        </p>
+        {!rows.length && <Link href={search} className={cn(buttonVariants({variant: 'outline'}), 'mt-5')}>{t('streetMap')}<ArrowRight aria-hidden className="rtl:rotate-180" /></Link>}
         {tabs && <BrandNavigation city={city} active={base} />}
         {rows.length > 0 && center && (
           <CityList rows={rows} city={city.city} brand={brand} search={search} heading={listHeading} map={<CityMap rows={rows} center={center} city={city.city} slug={city.slug} base={base} />}>
@@ -102,7 +102,7 @@ export function LocalShops({city}: {city: City}) {
           const page = storeHref(shop, locale);
           return (
             <li key={shop.id} className="border-b border-border py-3">
-              <h3 className="type-row">{page ? <a data-store-page href={page} className="underline decoration-border underline-offset-4 hover:decoration-current"><bdi>{shop.name}</bdi></a> : <bdi>{shop.name}</bdi>}</h3>
+              <h3 className="type-row">{page ? <a data-store-page href={page} className="underline decoration-border underline-offset-4 hover:decoration-current pointer-coarse:relative pointer-coarse:inline-block pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.75"><bdi>{shop.name}</bdi></a> : <bdi>{shop.name}</bdi>}</h3>
               <p className="type-support text-muted-foreground"><bdi dir="ltr">{shop.street}</bdi> · {t('fromCenter', {distance: formatDistance(shop.distanceMiles, locale)})}</p>
               <LocalMark className="type-support mt-0.5">{t('localShop')}</LocalMark>
             </li>

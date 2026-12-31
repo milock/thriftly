@@ -16,7 +16,6 @@ import { Coverage } from "@/components/city/coverage";
 import { NearbyCities } from "@/components/city/nearby-cities";
 import { Questions } from "@/components/city/questions";
 import { cityOrder } from "@/components/city/rows";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { storeSchema } from "@/lib/store-schema";
 import { nearestFirst } from "@/lib/distance";
 
@@ -50,6 +49,8 @@ function stateSlugFor(code: string): string | undefined {
 
 type Translator = Awaited<ReturnType<typeof getTranslations>>;
 function buildFaqs(c: City, stores: ScoredStore[], locale: string, t: Translator, ui: Translator) {
+  // Counts and rankings of nothing answer nobody. The page says what is missing at the top.
+  if (!stores.length) return [];
   const top = stores.find(store => store.score.catchment.tractCount > 0 && Object.values(store.score.factors).some(factor => factor.value != null));
   // The first question people have, answered with the closest store that lists its hours.
   const known = nearestFirst(stores).find(store => parseHours(store.openingHours));
@@ -137,14 +138,14 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             },
           ]
         : []),
-      {
+      ...(faqs.length ? [{
         "@type": "FAQPage",
         mainEntity: faqs.map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
         })),
-      },
+      }] : []),
     ],
   };
 
@@ -152,36 +153,33 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   const linkRow = "type-support inline-flex min-h-11 items-center gap-1.5 font-medium underline decoration-border underline-offset-4 hover:decoration-current";
 
   return (
-    <>
-      <ScrollToTop />
-      <CityLayout
-        jsonLd={jsonLd}
-        crumbs={[
-          { name: t("home"), href: "/" },
-          { name: t("states"), href: "/goodwill" },
-          ...(stateSlug ? [{ name: c.stateName, href: `/goodwill/state/${stateSlug}` }] : []),
-          { name: `${c.city}, ${c.state}` },
+    <CityLayout
+      jsonLd={jsonLd}
+      crumbs={[
+        { name: t("home"), href: "/" },
+        { name: t("states"), href: "/goodwill" },
+        ...(stateSlug ? [{ name: c.stateName, href: `/goodwill/state/${stateSlug}` }] : []),
+        { name: `${c.city}, ${c.state}` },
+      ]}
+      title={t("stateTitle", {place: `${c.city}, ${c.state}`})}
+      intro={count ? directory("cityBrandIntro", {count, brand: "Goodwill", radius: c.radiusMiles, city: c.city}) : t("cityEmpty", {city: c.city})}
+      city={c} stores={stores} base="goodwill" brandIds={["goodwill"]} brand="Goodwill"
+      listHeading={t("mapped", {city: c.city})}
+      afterList={c.slug === "los-angeles-ca" && (
+        <p className="type-support mt-4 text-muted-foreground">{t("outletQuestion")} <Link className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-current" href="/goodwill/los-angeles-ca/outlets">{t("outletLink")}</Link></p>
+      )}
+    >
+      <LocalShops city={c} />
+      <NearbyCities city={c} cities={related} base="goodwill" brandIds={["goodwill"]}>
+        {stateSlug && <Link href={`/goodwill/state/${stateSlug}`} className={linkRow}>{t("allCities", {place: c.stateName})}<ArrowRight className="size-4 rtl:rotate-180" aria-hidden /></Link>}
+      </NearbyCities>
+      <Questions
+        title={faqs.length ? t("faqTitle", {city: c.city}) : undefined}
+        items={[
+          ...faqs.map(({q, a}) => ({q, a: <p>{a}</p>})),
+          {q: directory("coverageLabel"), a: <Coverage city={c} generated={generated} independent={t("independent")} />},
         ]}
-        title={t("stateTitle", {place: `${c.city}, ${c.state}`})}
-        intro={count ? directory("cityBrandIntro", {count, brand: "Goodwill", radius: c.radiusMiles, city: c.city}) : t("cityEmpty", {city: c.city})}
-        city={c} stores={stores} base="goodwill" brandIds={["goodwill"]} brand="Goodwill"
-        listHeading={t("mapped", {city: c.city})}
-        afterList={c.slug === "los-angeles-ca" && (
-          <p className="type-support mt-4 text-muted-foreground">{t("outletQuestion")} <Link className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-current" href="/goodwill/los-angeles-ca/outlets">{t("outletLink")}</Link></p>
-        )}
-      >
-        <LocalShops city={c} />
-        <NearbyCities city={c} cities={related} base="goodwill" brandIds={["goodwill"]}>
-          {stateSlug && <Link href={`/goodwill/state/${stateSlug}`} className={linkRow}>{t("allCities", {place: c.stateName})}<ArrowRight className="size-4 rtl:rotate-180" aria-hidden /></Link>}
-        </NearbyCities>
-        <Questions
-          title={t("faqTitle", {city: c.city})}
-          items={[
-            ...faqs.map(({q, a}) => ({q, a: <p>{a}</p>})),
-            {q: directory("coverageLabel"), a: <Coverage city={c} generated={generated} independent={t("independent")} />},
-          ]}
-        />
-      </CityLayout>
-    </>
+      />
+    </CityLayout>
   );
 }

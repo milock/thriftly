@@ -32,7 +32,7 @@ test.describe("local SEO hierarchy", () => {
     await expect(page.getByText(/we list no goodwill stores/i)).toHaveCount(0);
   });
 
-  test("store rows lead with directions and hours, closest store first", async ({ page }) => {
+  test("store rows lead with directions and hours, closest store first", async ({ page, isMobile }) => {
     // Late in the evening before a holiday a row only says "Closed now", so the time is set.
     await page.clock.setFixedTime(new Date("2027-01-13T19:00:00Z"));
     await page.goto("/savers/phoenix-az");
@@ -40,9 +40,15 @@ test.describe("local SEO hierarchy", () => {
     const card = cards.first();
     await expect(card.locator('[data-store-hours="listed"]')).toContainText(/\d (AM|PM)/);
     const top = async (locator: import("@playwright/test").Locator) => (await locator.boundingBox())!.y;
-    // Directions sits beside the name. Hours follow, and everything else waits behind one control.
+    // Directions sits beside the name. On a phone it follows the hours, next to Call, so the name keeps the
+    // full width. Everything else waits behind one control below.
     const directions = await top(card.getByRole("link", { name: "Directions", exact: true }));
-    expect(directions).toBeLessThan(await top(card.locator("[data-store-hours]")));
+    const hours = await top(card.locator("[data-store-hours]"));
+    if (isMobile) {
+      expect(directions).toBeGreaterThan(hours);
+      expect(await top(card.locator("[data-store-phone]").first())).toBe(directions);
+    } else expect(directions).toBeLessThan(hours);
+    expect(directions).toBeLessThan(await top(card.locator("summary")));
     await expect(card.locator("summary")).toHaveCount(1);
     await expect(card.getByText("Visit score")).toBeHidden();
     await card.locator("summary").click();
@@ -50,6 +56,30 @@ test.describe("local SEO hierarchy", () => {
     const miles = (await cards.getByText(/from the center/).allTextContents()).map(text => Number(text.match(/[\d.]+/)![0]));
     expect(miles).toEqual([...miles].sort((a, b) => a - b));
     expect(miles.length).toBeGreaterThan(1);
+  });
+
+  test("Back from a store returns to the same filtered list, open row and place", async ({ page, isMobile }) => {
+    await page.clock.setFixedTime(new Date("2027-01-13T19:00:00Z"));
+    await page.goto("/goodwill/san-diego-ca");
+    const sundays = page.getByRole("button", { name: /^Open Sundays/ });
+    await sundays.click();
+    await expect(sundays).toHaveAttribute("aria-pressed", "true");
+    const rows = page.locator("li[data-store-id]:not([hidden])");
+    const shown = await rows.count();
+    // A marker's link adds a history entry, which has to carry the filter as well.
+    if (!isMobile) await page.locator(".map-pin:not([data-dim])").last().click();
+    const row = rows.nth(2);
+    await row.locator("summary").click();
+    await expect(row.locator("details")).toHaveAttribute("open", "");
+    await row.locator("a[data-store-page]").scrollIntoViewIfNeeded();
+    const place = await page.evaluate(() => window.scrollY);
+    await row.locator("a[data-store-page]").click();
+    await expect(page).toHaveURL(/\/stores\//);
+    await page.goBack();
+    await expect(sundays).toHaveAttribute("aria-pressed", "true");
+    await expect(rows).toHaveCount(shown);
+    await expect(row.locator("details")).toHaveAttribute("open", "");
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - place)).toBeLessThan(3);
   });
 
   test("the landing page links into the hierarchy", async ({ page }) => {

@@ -19,7 +19,7 @@ export async function BrandNavigation({city, active}: {city: City; active: strin
   // An empty city has nothing to switch between.
   if (!stores.length) return null;
   return (
-    <nav aria-label={t('cityBrands', {city: city.city})} className="mt-6 border-b border-border max-sm:-mx-4">
+    <nav aria-label={t('cityBrands', {city: city.city})} className="mt-4 border-b border-border sm:mt-6 max-sm:-mx-4">
       {/* On a phone the line scrolls sideways, and the page's own tab comes first so it is never out of sight. */}
       <ul className="flex gap-x-6 overflow-x-auto [scrollbar-width:none] max-sm:px-4 sm:-mb-px sm:flex-wrap sm:overflow-visible">
         {choices.map(choice => (
