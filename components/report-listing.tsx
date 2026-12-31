@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Flag } from 'lucide-react';
+import { track } from '@/lib/track';
 import type { ReportReason } from '@/lib/listing-reports';
 
 const REASONS: ReportReason[] = ['wrong-location', 'donation-only', 'closed', 'duplicate', 'incorrect-hours', 'other'];
@@ -39,6 +40,7 @@ export function ReportListing({ storeId, storeName }: { storeId: string; storeNa
         setStatus('error');
         return;
       }
+      track('Report sent');
       setStatus('success');
     } catch {
       setError(t('failed'));

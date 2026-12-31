@@ -52,3 +52,6 @@ screenshots/
 
 .cache/
 data/*.tmp
+
+# Pulled business listings: not for the public repository
+/.cache/dataforseo/

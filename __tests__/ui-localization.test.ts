@@ -12,7 +12,7 @@ import { formatCurrency, formatDistance } from "@/lib/format";
 const locales = ["en", "es", "zh-Hans", "zh-Hant", "tl", "vi", "ar"];
 const catalogs = Object.fromEntries(locales.map((locale) => [locale, JSON.parse(readFileSync(`messages/ui/${locale}.json`, "utf8"))]));
 const widgetMessages = (locale: string) => Object.fromEntries(
-  ["ui", "listing", "directory", "reports"].map(namespace => [namespace, JSON.parse(readFileSync(`messages/${namespace}/${locale}.json`, "utf8"))]),
+  ["ui", "listing", "directory", "reports", "store"].map(namespace => [namespace, JSON.parse(readFileSync(`messages/${namespace}/${locale}.json`, "utf8"))]),
 );
 describe("UI locale catalogs", () => {
   it.each(locales)("%s has complete catalogs and valid plural messages", (locale) => {

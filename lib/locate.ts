@@ -7,6 +7,8 @@ import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { matchesBrands } from "@/lib/brands";
 import { confirmedPlaceIds, parseGooglePlaceRegistry } from "@/lib/google-place-registry";
 import { currentCorroborations, parseCorroborationRegistry, type StoreCorroboration } from "@/lib/osm-corroboration";
+import { parseStoreClosures } from "@/lib/store-closures";
+import { tidyStoreName } from "@/lib/store-name";
 import { parseStoreHoursText } from "@/lib/hours-source";
 
 // The bundled, pre-scored national store dataset (built by the weekly job from
@@ -47,8 +49,10 @@ function withHours(store: ScoredStore, corroboration: StoreCorroboration | undef
   if (store.sourceTags?.storeHoursDescription || !corroboration?.openingHours) return store;
   return {...store, openingHours: corroboration.openingHours, hoursSource: 'openstreetmap'};
 }
-let publishedCache: ScoredStore[] | null = null;
-function nationalDataset(): ScoredStore[] {
+let publishedCache: {open: ScoredStore[]; closed: ScoredStore[]} | null = null;
+/** Every public list and search reads the open stores. Closed ones are reachable only at their own page. */
+function nationalDataset(): ScoredStore[] { return published().open; }
+function published(): {open: ScoredStore[]; closed: ScoredStore[]} {
   if (publishedCache) return publishedCache;
   let registry = parseGooglePlaceRegistry(null);
   try { registry = parseGooglePlaceRegistry(JSON.parse(readFileSync(join(process.cwd(), 'data', 'google-place-ids.json'), 'utf8'))); } catch { /* No confirmed identities means no public stores. */ }
@@ -58,17 +62,27 @@ function nationalDataset(): ScoredStore[] {
   let corroborations = parseCorroborationRegistry(null);
   try { corroborations = parseCorroborationRegistry(JSON.parse(readFileSync(join(process.cwd(), 'data', 'store-corroborations.json'), 'utf8'))); } catch { /* Google-confirmed listings only. */ }
   const corroborated = currentCorroborations(dataset().stores, corroborations);
-  publishedCache = dataset().stores.flatMap((candidate): ScoredStore[] => {
-    const store = withHours(candidate, corroborated.get(candidate.id));
+  const all = dataset().stores.flatMap((candidate): ScoredStore[] => {
+    // Identity checks above read the operator's spelling. People see the tidy one.
+    const store = {...withHours(candidate, corroborated.get(candidate.id)), name: tidyStoreName(candidate.name)};
     const googlePlaceId = ids.get(store.id);
     if (googlePlaceId) return [{...store, googlePlaceId, identityBasis: 'google' as const}];
     return corroborated.has(store.id) ? [{...store, identityBasis: 'openstreetmap' as const}] : [];
   });
+  let closures = parseStoreClosures(null);
+  try { closures = parseStoreClosures(JSON.parse(readFileSync(join(process.cwd(), 'data', 'store-closures.json'), 'utf8'))); } catch { /* No known closures. */ }
+  publishedCache = {
+    open: all.filter(store => !closures.has(store.id)),
+    closed: all.flatMap(store => closures.has(store.id) ? [{...store, closure: closures.get(store.id)}] : []),
+  };
   return publishedCache;
 }
 
 /** Matching jobs only. Never use this unconfirmed catalog in a public route or page. */
 export function allCandidateStores(): readonly ScoredStore[] { return dataset().stores; }
+
+/** Stores known to be closed. For their own pages only, never a list. */
+export function closedStores(): readonly ScoredStore[] { return published().closed; }
 
 export function allBundledStores(): readonly ScoredStore[] { return nationalDataset(); }
 

@@ -4,7 +4,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/track";
 import { SlidersHorizontal, List as ListIcon, Map as MapIcon, ChevronDown, ArrowRight } from "lucide-react";
 import type { LatLng, ScoredStore, NearestHint } from "@/lib/types";
 import { parseStoreFilterIds } from "@/lib/brands";
@@ -161,6 +161,18 @@ export default function SearchPage({initialStores = [], initialQuery = null, ini
     };
   }, [initialized, center]);
 
+  // Searches that let the visitor down. The place itself is never sent.
+  const outcome = !initialized || loading ? null : error ? "Search failed" : stores.length === 0 && nearest ? "No results" : null;
+  const sentOutcome = useRef<string | null>(null);
+  useEffect(() => {
+    if (outcome && outcome !== sentOutcome.current) track(outcome);
+    sentOutcome.current = outcome;
+  }, [outcome]);
+
+  const select = (id: string | null, from: "list" | "map") => {
+    if (id && id !== canonicalSelectedId) track("Select store", { method: from });
+    setSelectedId(id);
+  };
   const relocate = (c: LatLng) => {
     setLocationUnavailable(false);
     setCenter(c);
@@ -193,7 +205,7 @@ export default function SearchPage({initialStores = [], initialQuery = null, ini
         loading={loading}
         error={error}
         selectedId={canonicalSelectedId}
-        onSelect={setSelectedId}
+        onSelect={id => select(id, "list")}
         nearest={stores.length === 0 ? nearest : null}
         onExpand={expandToNearest}
         filteredOut={stores.length > 0}
@@ -213,8 +225,8 @@ export default function SearchPage({initialStores = [], initialQuery = null, ini
       radiusMiles={filters.radiusMiles}
       stores={visible}
       selectedId={canonicalSelectedId}
-      onSelect={setSelectedId}
-      onSearchArea={relocate}
+      onSelect={id => select(id, "map")}
+      onSearchArea={c => { track("Search", { method: "map area" }); relocate(c); }}
     /></MapBoundary>
   );
 

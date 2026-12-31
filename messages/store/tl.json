@@ -22,5 +22,16 @@
   "googleLabel": "Mga larawan at review mula sa Google",
   "googleLoading": "Mula sa Google ang mga larawan, review at oras na matao sa tindahang ito.",
   "googleElsewhere": "May mga larawan at review ng tindahang ito sa Google.",
-  "googleLink": "Tingnan sa Google Maps"
+  "googleLink": "Tingnan sa Google Maps",
+  "closedForGood": "Permanenteng sarado",
+  "closedForGoodNote": "Wala na rito ang tindahang ito.",
+  "closedForGoodNearby": "Wala na rito ang tindahang ito. Tumatakbo pa ang mga nasa ibaba.",
+  "closedForNow": "Pansamantalang sarado",
+  "closedForNowNote": "Walang nakalistang petsa ng muling pagbubukas.",
+  "closedForNowCall": "Walang nakalistang petsa ng muling pagbubukas. Tumawag bago pumunta.",
+  "seeOpenNearby": "Tingnan ang ibang tindahan sa malapit",
+  "closedTitle": "{store} sa {place}: permanenteng sarado",
+  "closedDescription": "Permanente nang nagsara ang tindahang {store} sa {place}. Tingnan ang ibang thrift store sa malapit.",
+  "pausedTitle": "{store} sa {place}: pansamantalang sarado",
+  "pausedDescription": "Pansamantalang sarado ang tindahang {store} sa {place}. Tingnan ang ibang thrift store sa malapit."
 }

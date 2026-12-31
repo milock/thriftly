@@ -1,5 +1,5 @@
 /** Which engagement event a link stands for. Pure, so it can be tested without a browser. */
-export type LinkEvent = 'Directions' | 'Call' | 'Reviews' | 'Open map' | 'Store website';
+export type LinkEvent = 'Directions' | 'Call' | 'Reviews' | 'Open map' | 'Store website' | 'Open store';
 
 export function linkEvent(href: string, origin: string): LinkEvent | null {
   let url: URL;
@@ -8,6 +8,7 @@ export function linkEvent(href: string, origin: string): LinkEvent | null {
   if (url.hostname === 'www.google.com' && url.pathname.startsWith('/maps/dir')) return 'Directions';
   if (url.hostname === 'www.google.com' && url.pathname.startsWith('/maps/search')) return 'Reviews';
   if (url.origin === origin && /^\/(?:[a-z]{2}(?:-[A-Za-z]+)?\/)?search$/.test(url.pathname)) return 'Open map';
+  if (url.origin === origin && /^\/(?:[a-z]{2}(?:-[A-Za-z]+)?\/)?stores\/./.test(url.pathname)) return 'Open store';
   return null;
 }
 

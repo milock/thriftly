@@ -2,20 +2,26 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const isDev = process.env.NODE_ENV !== "production";
+// Google's own list for Analytics without ad features. Allowed only when it is switched on.
+const analytics = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ? {
+  script: " https://www.googletagmanager.com",
+  img: " https://www.googletagmanager.com https://*.google-analytics.com",
+  connect: " https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com",
+} : { script: "", img: "", connect: "" };
 
 const ContentSecurityPolicy = [
   "default-src 'self'",
   // 'unsafe-eval' is needed only by the dev HMR runtime; production stays strict.
-  `script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com${analytics.script}${isDev ? " 'unsafe-eval'" : ""}`,
   "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://maps.gstatic.com https://maps.googleapis.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com https://streetviewpixels-pa.googleapis.com",
+  `img-src 'self' data: blob: https://maps.gstatic.com https://maps.googleapis.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com https://streetviewpixels-pa.googleapis.com${analytics.img}`,
   "font-src 'self' data: https://fonts.gstatic.com",
   // Geocoding runs in the browser (the user's own IP) against the OSM geocoders —
   // the server's datacenter IP gets rate-limited/blocked, so client-side is the
   // only path that works everywhere. These two origins must be reachable.
   // Ratings are server-fetched; only the Google Maps renderer connects directly.
-  "connect-src 'self' https://photon.komoot.io https://nominatim.openstreetmap.org https://maps.googleapis.com https://maps.gstatic.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com",
+  `connect-src 'self' https://photon.komoot.io https://nominatim.openstreetmap.org https://maps.googleapis.com https://maps.gstatic.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com${analytics.connect}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -62,6 +68,13 @@ const nextConfig: NextConfig = {
       "./data/city-centroids.json",
       "./data/google-place-ids.json",
     ],
+  },
+  async rewrites() {
+    // Every store page has a Markdown copy at the same address plus ".md".
+    return [
+      {source: "/stores/examples/:slug([a-z0-9-]+)\\.md", destination: "/md/stores/examples/:slug"},
+      {source: "/stores/:slug([a-z0-9-]+)\\.md", destination: "/md/stores/:slug"},
+    ];
   },
   async headers() {
     return [

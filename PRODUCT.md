@@ -14,4 +14,13 @@ Google is the live source for matched names, addresses, positions, hours, status
 
 ## Interface
 
-Extend the established Geist typography, neutral light and dark surfaces, green primary actions, and simple list rows. Lead every store card with its hours and directions, next to the name, address, and phone number, and keep the Visit score below them; keep chain and independent filters distinguishable. Put source dates, verification scope, and detailed evidence in hover, focus, and tap disclosures. Google attribution stays visible. Every live score opens a breakdown. The pilot inherits the existing interface rather than creating a new visual identity.
+People bring two questions: is it open, and where is it. Every page answers them first, with two pictures drawn from our own list: the day bar (today's hours, with a line at the time now) and the dot map (every dot is a real store). Both always come with words. DESIGN.md describes the system and how to use it.
+
+- **Order.** Store name, open status and hours, distance and address, then Directions. When neighbors share a name, the street or neighborhood stands out. The name links to the store's own page.
+- **One step at a time.** A closed card or row holds only that. Phone, the full week, website, score breakdown, departments, sources and reporting are one tap away, behind a label that says what is inside. A warning or an unknown, such as "Hours not listed", is never hidden.
+- **The Visit score is secondary.** It may appear as one small figure. Every live score opens its breakdown, and chain and independent filters stay distinguishable.
+- **Open now** is worked out in the visitor's browser, never prerendered, and never claimed on a holiday.
+- **Google.** Star ratings and counts, review topics, hours and photos sit in the page like any other fact about a store. There are no written reviews and no prominent links out to Google Maps. Google's own maps and panels keep their attribution. Directions is a main action.
+- **Local shops.** A shop that is not part of a chain gets more visibility, free: it is listed as if it were a little closer, the distance shown is always the real one, and it carries its photo and the words "Local shop". Never green, never a pill.
+- **Missing data.** Anything can be missing, and a photo can fail in the browser. A page never shows a broken picture, an empty box or a blank heading.
+- **Look.** Geist, neutral light and dark surfaces, simple list rows, and one green for the main action and for "open".

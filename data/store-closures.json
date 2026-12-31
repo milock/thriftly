@@ -1,0 +1,184 @@
+{
+ "records": [
+  {
+   "storeId": "goodwill/07bb0a34-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2025-08-24"
+  },
+  {
+   "storeId": "goodwill/0dbe77f3-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2025-01-19"
+  },
+  {
+   "storeId": "goodwill/23c27267-ca90-eb11-80f1-00505689ac90",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
+   "storeId": "goodwill/431a94c9-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2025-11-11"
+  },
+  {
+   "storeId": "goodwill/444ee869-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2026-07-01"
+  },
+  {
+   "storeId": "goodwill/4f687d78-fdc9-e311-baa3-0050568924e6",
+   "closure": "permanent",
+   "checkedAt": "2026-04-05"
+  },
+  {
+   "storeId": "goodwill/6ac326d9-f932-e211-bd7d-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
+   "storeId": "goodwill/7c6eada5-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2025-11-02"
+  },
+  {
+   "storeId": "goodwill/86ac4e6c-6ca2-ec11-80fb-00505689ac90",
+   "closure": "permanent",
+   "checkedAt": "2026-07-03"
+  },
+  {
+   "storeId": "goodwill/b24dfd57-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2023-05-26"
+  },
+  {
+   "storeId": "goodwill/be0e43e6-e2e4-e411-912a-0050568924e6",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
+   "storeId": "goodwill/c2dd83db-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2025-06-01"
+  },
+  {
+   "storeId": "goodwill/cadd83db-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2026-12-24"
+  },
+  {
+   "storeId": "goodwill/d14dfd57-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2025-08-24"
+  },
+  {
+   "storeId": "goodwill/e0f4a1b7-458a-e111-8dde-005056934050",
+   "closure": "permanent",
+   "checkedAt": "2026-09-12"
+  },
+  {
+   "storeId": "node/10914501166",
+   "closure": "permanent",
+   "checkedAt": "2026-07-08"
+  },
+  {
+   "storeId": "node/11189700905",
+   "closure": "permanent",
+   "checkedAt": "2026-09-23"
+  },
+  {
+   "storeId": "node/12971236031",
+   "closure": "permanent",
+   "checkedAt": "2026-12-06"
+  },
+  {
+   "storeId": "node/2620552027",
+   "closure": "permanent",
+   "checkedAt": "2026-11-27"
+  },
+  {
+   "storeId": "salvation-army/052f4fb2-3975-49c7-9f38-2132391cffbd",
+   "closure": "temporary",
+   "checkedAt": "2026-12-21"
+  },
+  {
+   "storeId": "salvation-army/1fbe4489-ab34-4592-b029-6aa96c79f275",
+   "closure": "permanent",
+   "checkedAt": "2024-05-07"
+  },
+  {
+   "storeId": "salvation-army/2ee1b69b-ce8f-43e6-8830-b6b528e7e337",
+   "closure": "permanent",
+   "checkedAt": "2023-09-19"
+  },
+  {
+   "storeId": "salvation-army/6e53d226-a81f-4dc0-b7a7-c22524a68fa7",
+   "closure": "permanent",
+   "checkedAt": "2026-11-27"
+  },
+  {
+   "storeId": "salvation-army/75581518-6617-4692-84d1-6111cd02e0a8",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
+   "storeId": "salvation-army/7a4fa697-cc1d-40b8-81d6-e9fbd6972ad5",
+   "closure": "permanent",
+   "checkedAt": "2025-06-11"
+  },
+  {
+   "storeId": "salvation-army/82fcecf7-bf47-4eb1-8d03-f0f5e4a471a1",
+   "closure": "permanent",
+   "checkedAt": "2023-09-29"
+  },
+  {
+   "storeId": "salvation-army/8ea7b3c6-b291-4cf0-b4a6-3ef64ac10693",
+   "closure": "permanent",
+   "checkedAt": "2025-03-10"
+  },
+  {
+   "storeId": "salvation-army/93524495-1c9d-46bd-b149-f38db9e691e8",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
+   "storeId": "salvation-army/956fcc32-943e-45bd-bdac-9c74b649761b",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
+   "storeId": "salvation-army/d97c793a-3489-4e6b-965e-614dc0d0639e",
+   "closure": "permanent",
+   "checkedAt": "2026-12-31"
+  },
+  {
+   "storeId": "salvation-army/e05fe679-3054-4f44-9979-ea3b8f799a85",
+   "closure": "temporary",
+   "checkedAt": "2026-12-10"
+  },
+  {
+   "storeId": "way/151684645",
+   "closure": "temporary",
+   "checkedAt": "2026-12-18"
+  },
+  {
+   "storeId": "way/222601289",
+   "closure": "permanent",
+   "checkedAt": "2025-11-02"
+  },
+  {
+   "storeId": "way/336426323",
+   "closure": "permanent",
+   "checkedAt": "2026-11-27"
+  },
+  {
+   "storeId": "way/425860405",
+   "closure": "permanent",
+   "checkedAt": "2026-09-13"
+  },
+  {
+   "storeId": "way/487983651",
+   "closure": "permanent",
+   "checkedAt": "2026-02-09"
+  }
+ ]
+}

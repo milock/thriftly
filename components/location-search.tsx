@@ -1,6 +1,6 @@
 "use client";
 
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/track";
 import { useTranslations } from "next-intl";
 
 import { useEffect, useRef, useState, useId } from "react";

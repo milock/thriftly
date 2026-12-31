@@ -1,0 +1,1042 @@
+{
+ "red-white-and-blue-san-diego": {
+  "store": {
+   "placeId": "ChIJ9Wc7aABT2YARU9Ui_xp1XaM",
+   "cid": "11771693759826416979",
+   "name": "Red White & Blue Thrift Store - San Diego",
+   "category": "Thrift store",
+   "street": "1655 Euclid Ave",
+   "city": "San Diego",
+   "region": "California",
+   "zip": "92105",
+   "address": "1655 Euclid Ave, San Diego, CA 92105",
+   "location": {
+    "lat": 32.722483,
+    "lon": -117.0833615
+   },
+   "phone": "+1619-488-2613",
+   "website": "https://rwbthrift.com/locations/",
+   "openingHours": "Mo-We 09:00-21:00; Th 09:00-18:00; Fr off; Sa-Su 09:00-21:00",
+   "status": "close",
+   "rating": 4.8,
+   "reviewCount": 2227,
+   "ratingDistribution": {
+    "1": 37,
+    "2": 18,
+    "3": 36,
+    "4": 69,
+    "5": 2067
+   },
+   "reviewTopics": {
+    "cash only": 47,
+    "helpful staff": 263,
+    "discounts": 22,
+    "daily deals": 12,
+    "jewelry section": 2,
+    "no dressing rooms": 2,
+    "organized store": 15,
+    "book selection": 5,
+    "variety of items": 37,
+    "informative staff": 5
+   },
+   "description": "Red White & Blue Thrift Stores offer the ultimate treasure hunt with over 10,000 fresh high-quality items stocked daily including vintage clothing, shoes, home goods, décor, and more. Each day offers something new for you to discover. Our San Diego location provides affordable, sustainable shopping that supports a cycle of reuse benefiting both the community and local landfills. This location is cash only and have an ATM available inside (small fee applies). Visit us daily from 9 a.m. to 9 p.m. to discover fresh finds, daily deals up to 75% off, and a friendly team ready to help you discover your next thrift treasure. We kindly ask that you take a minute to submit a Google review and share what you found!",
+   "additionalCategories": [
+    "Discount store",
+    "Electronics store",
+    "Home goods store",
+    "Jewelry store",
+    "Second hand store",
+    "Used book store",
+    "Used clothing store",
+    "Used furniture store",
+    "Vintage clothing store"
+   ],
+   "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WjHmFuENeaCO7AMHFcqkXLzpA-J8xKxbF6xY57657CJa6tGhVkivLGJeJuSk6cabq73PnwTLDWxC7H20u7JYxJDZmXAdWQPIDM3RiuoIdOWwXL6SO6p3EtBTkvFpj4qIgrhj1Zvs-9ZYHuj=w428-h240-k-no",
+   "photoCount": 163,
+   "attributes": {
+    "accessibility": [
+     "has_wheelchair_accessible_entrance",
+     "has_wheelchair_accessible_parking"
+    ]
+   },
+   "sourceUpdatedAt": "2026-12-26 04:31:43 +00:00"
+  },
+  "local": false,
+  "timezone": "America/Los_Angeles",
+  "text": {
+   "summary": "Red White & Blue in San Diego sells used clothing, shoes, home goods, furniture, jewelry, electronics and books, and its owner says it stocks over 10,000 items a day. Discounts and daily deals are part of the visit, and reviewers often mention the helpful staff. Bring cash, since the shop takes no cards.",
+   "bestFor": [
+    {
+     "label": "Vintage clothing and shoes",
+     "facts": [
+      "owner",
+      "categories"
+     ]
+    },
+    {
+     "label": "Home goods and furniture",
+     "facts": [
+      "categories",
+      "owner"
+     ]
+    },
+    {
+     "label": "Discount hunters",
+     "facts": [
+      "owner",
+      "topic4",
+      "topic6"
+     ]
+    }
+   ],
+   "goodToKnow": [
+    {
+     "tip": "Bring cash, since the shop takes no cards. An ATM inside charges a small fee.",
+     "facts": [
+      "owner",
+      "topic2"
+     ]
+    },
+    {
+     "tip": "Some reviewers mention there are no dressing rooms, so check sizes against what you already own.",
+     "facts": [
+      "topic10"
+     ]
+    }
+   ],
+   "searchDescription": "Red White & Blue thrift store in San Diego: used clothing, shoes, home goods and books at discount prices. Bring cash, since the shop takes no cards."
+  },
+  "reviewProfiles": [
+   {
+    "site": "Google",
+    "url": "https://www.google.com/maps/place//data=!4m4!3m3!1s0x80d95300683b67f5:0xa35d751aff22d553!9m1!1b1",
+    "rating": 4.8,
+    "count": 2227,
+    "checkedAt": "2026-12-26"
+   },
+   {
+    "site": "Yelp",
+    "url": "https://www.yelp.com/biz/red-white-and-blue-thrift-store-san-diego",
+    "rating": 4,
+    "count": 102,
+    "checkedAt": "2026-12-31"
+   },
+   {
+    "site": "Instagram",
+    "url": "https://www.instagram.com/explore/locations/756738303431913/red-white-blue-thrift-store-san-diego/",
+    "checkedAt": "2026-12-31"
+   }
+  ],
+  "nearby": [
+   {
+    "cid": "10788263083966415300",
+    "sourceUpdatedAt": "2026-12-15 00:13:37 +00:00",
+    "name": "Father Joe's Villages Thrift Store & Auctions - San Diego",
+    "street": "815 33rd St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.71414,
+     "lon": -117.12262489999999
+    },
+    "phone": "+1619-446-2705",
+    "rating": 4,
+    "reviewCount": 45,
+    "openingHours": "Mo-Fr 09:00-17:00; Sa 09:00-16:00; Su off",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLdDEkd73_hEBAhc2blurDRQnUAKy3FDJn91H0BB3qg9jV5Iw4DWFE6ZxD_3XjSY7sC-YA1B_w-XaV4deHKUJq-Dq-h9_bQ0WZPX78doWgDAadvJZbne_D_gPXyMxAT_e70sranvoMcCtTCo=w408-h306-k-no",
+    "placeId": "ChIJa8HeJYNT2YARxEFHvx2ct5U",
+    "local": true,
+    "miles": 2.35
+   },
+   {
+    "cid": "17681988435341083624",
+    "sourceUpdatedAt": "2026-12-31 03:00:00 +00:00",
+    "name": "Hope the Mission Thrift Store San Diego",
+    "street": "3222 University Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7487907,
+     "lon": -117.1248667
+    },
+    "phone": "+1619-317-0045",
+    "rating": 3.5,
+    "reviewCount": 55,
+    "openingHours": "Mo-Fr 10:00-19:00; Sa-Su 10:00-18:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WhUPM2NfKBsJ7U_VE6TIcPRL-LuV7tEQz8gjKbcNZu2XnHI2vBjVAjkEupPKFfd1noz87FywC2V7s2C0R_NGnugNhS1aaycv0R0mIqq7AGFrCHzjGyklrPALuLHzrXCea9X1dJZ_XapmyQ=w408-h306-k-no",
+    "placeId": "ChIJD_mzamxV2YAR6AMSe8wKY_U",
+    "local": true,
+    "miles": 3.02
+   },
+   {
+    "cid": "3622534950348533759",
+    "sourceUpdatedAt": "2026-12-26 04:43:50 +00:00",
+    "name": "Apada Threads of Treasures",
+    "street": "7733 Palm St Unit 101",
+    "city": "Lemon Grove",
+    "location": {
+     "lat": 32.7338429,
+     "lon": -117.0314999
+    },
+    "phone": "+1619-439-7786",
+    "rating": 4.8,
+    "reviewCount": 11,
+    "openingHours": "Mo-Su 09:00-20:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WjXPQ6PBGhMW0Qvuu02TOjun4Of28oQhtgO54-Qmq_RZ-vpW18to6E6CPZXYnm9Mp-Qkc7Yb5Qy6oKCZZ-oiQeAQW6LceNzWCWe-y003pDtx76csZ1ldU8b75TFxrGB9OjQohj9sFJY0cb3=w408-h544-k-no",
+    "placeId": "ChIJcS_oG9BR2YAR_y_2JVjURTI",
+    "local": true,
+    "miles": 3.11
+   },
+   {
+    "cid": "12635127115592546231",
+    "sourceUpdatedAt": "2026-11-26 00:35:21 +00:00",
+    "name": "Goodwill Retail Store and Donation Center",
+    "street": "4359 Home Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.727846,
+     "lon": -117.10031409999999
+    },
+    "phone": "+1619-262-6596",
+    "rating": 4,
+    "reviewCount": 444,
+    "openingHours": "Mo-Sa 09:00-20:00; Su 09:00-19:00",
+    "placeId": "ChIJhULMb_VT2YARt7fM-Cr9WK8",
+    "local": false,
+    "miles": 1.05
+   },
+   {
+    "cid": "6077768994225044447",
+    "sourceUpdatedAt": "2026-12-18 17:14:20 +00:00",
+    "name": "Yessave",
+    "street": "4737 Solola Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.693420599999996,
+     "lon": -117.09266889999999
+    },
+    "phone": "+1619-509-8180",
+    "openingHours": "Mo-Su 00:00-24:00",
+    "image": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=fvEra2JkTgfpKtS9W1xfKQ&cb_client=search.gws-prod.grass&w=408&h=240&yaw=183.41176&pitch=0&thumbfov=100",
+    "placeId": "ChIJX4lg0spT2YAR37uq57KSWFQ",
+    "local": true,
+    "miles": 2.08
+   },
+   {
+    "cid": "13902946361696039585",
+    "sourceUpdatedAt": "2026-12-26 04:59:40 +00:00",
+    "name": "Payless Thrift Store",
+    "street": "4274 El Cajon Blvd",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.755439599999995,
+     "lon": -117.10234319999999
+    },
+    "phone": "+1858-220-1968",
+    "rating": 4,
+    "reviewCount": 4,
+    "openingHours": "Mo-We 10:00-18:00; Th 10:00-18:30; Fr-Sa 10:00-18:00; Su off",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WgkxKXeihaRZM4sCpy2OP94Hex5BYB9l-nfdEDgKxjO6vTJoKQNTwRwY72sauNk2P4iOex5rvDUBlcj4-O-0vIFaiaAiB5uNX12b1eo-AbsHhR5f3NW3H11sTzJoBFzY_IO1O-41Ph77cg=w408-h403-k-no",
+    "placeId": "ChIJo2QuD1BV2YARobIzFA4w8cA",
+    "local": true,
+    "miles": 2.53
+   },
+   {
+    "cid": "8397834989983303882",
+    "sourceUpdatedAt": "2026-11-26 04:02:48 +00:00",
+    "name": "The Girl Can't Help It",
+    "street": "3806 Grim Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.747568199999996,
+     "lon": -117.12834959999999
+    },
+    "phone": "+1619-795-7169",
+    "rating": 4.1,
+    "reviewCount": 28,
+    "openingHours": "Mo-We off; Th 12:00-17:00; Fr-Sa 12:00-18:00; Su 12:00-17:00",
+    "placeId": "ChIJuQDjw_VU2YARyghNBG4ai3Q",
+    "local": true,
+    "miles": 3.14
+   },
+   {
+    "cid": "9723989187781115212",
+    "sourceUpdatedAt": "2026-11-25 13:35:01 +00:00",
+    "name": "Day to Day Vintage",
+    "street": "3063 University Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.748232,
+     "lon": -117.127877
+    },
+    "phone": "+1858-218-6795",
+    "rating": 4.9,
+    "reviewCount": 904,
+    "openingHours": "Mo-Su 11:00-19:00",
+    "placeId": "ChIJ123mHipV2YARTL1ueaWM8oY",
+    "local": true,
+    "miles": 3.14
+   },
+   {
+    "cid": "3148477008859550957",
+    "sourceUpdatedAt": "2026-11-25 13:54:04 +00:00",
+    "name": "Hunt & Gather",
+    "street": "3817 Ray St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.747826599999996,
+     "lon": -117.129003
+    },
+    "phone": "+1619-297-3040",
+    "rating": 4.7,
+    "reviewCount": 50,
+    "openingHours": "Mo-Sa 11:00-19:00; Su 11:00-18:00",
+    "placeId": "ChIJ84bvr_ZU2YAR7dSOgCijsSs",
+    "local": true,
+    "miles": 3.18
+   }
+  ]
+ },
+ "ob-thrift-ocean-beach": {
+  "store": {
+   "placeId": "ChIJUXqeTUqr3oARVzjAsmMpvXI",
+   "cid": "8267809999099541591",
+   "name": "OB Thrift Store & Vintage Clothing",
+   "category": "Thrift store",
+   "street": "4927 Newport Ave",
+   "city": "San Diego",
+   "region": "California",
+   "zip": "92107",
+   "address": "4927 Newport Ave, San Diego, CA 92107",
+   "location": {
+    "lat": 32.74599,
+    "lon": -117.2500467
+   },
+   "phone": "+1619-317-8461",
+   "website": "https://www.ebay.com/str/obthrift",
+   "openingHours": "Mo-Tu 10:00-19:00; We off; Th-Su 10:00-19:00",
+   "status": "close",
+   "rating": 4.6,
+   "reviewCount": 180,
+   "ratingDistribution": {
+    "1": 15,
+    "2": 3,
+    "3": 1,
+    "4": 2,
+    "5": 159
+   },
+   "reviewTopics": {
+    "friendly owners": 18,
+    "records": 5,
+    "vintage clothes": 2,
+    "cool finds": 5,
+    "gems": 5,
+    "stickers": 2,
+    "clothing collection": 3,
+    "trinkets": 4,
+    "unique items": 5,
+    "sweet owners": 3
+   },
+   "description": "OB Thrift Store & Vintage Clothing is a local thrift store in Ocean Beach, San Diego offering secondhand and vintage clothing, shoes, accessories, and unique pre-owned finds. Our inventory changes frequently, with new items arriving regularly for men and women. Visit us on Newport Avenue in the heart of Ocean Beach",
+   "additionalCategories": [
+    "Clothing store",
+    "Second hand store",
+    "Used clothing store",
+    "Vintage clothing store"
+   ],
+   "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WjgQ3hu9ZyZVRJ7te-wGrx62b0Hr4NCXM4QhK3rABuQ_N5I7kpwJw_TMHiZivMneHSEwcMQmObRM0MvO7uVr2dzCy-iY4Xh2atHNNwFgUV5NCCA8I4caz85uKdAz7JY9k2qcDFjHZO4VvoN=w408-h408-k-no",
+   "photoCount": 230,
+   "attributes": {
+    "accessibility": [
+     "has_wheelchair_accessible_entrance",
+     "has_wheelchair_accessible_parking"
+    ]
+   },
+   "sourceUpdatedAt": "2026-11-25 22:46:44 +00:00"
+  },
+  "local": true,
+  "timezone": "America/Los_Angeles",
+  "text": {
+   "summary": "OB Thrift Store & Vintage Clothing is a secondhand and vintage shop on Newport Avenue in Ocean Beach, San Diego. It sells clothing, shoes and accessories for men and women. Some reviewers mention finding gems, cool finds, records and trinkets on the shelves.",
+   "bestFor": [
+    {
+     "label": "Secondhand and vintage clothing",
+     "facts": [
+      "categories",
+      "owner"
+     ]
+    },
+    {
+     "label": "Clothing for men and women",
+     "facts": [
+      "owner"
+     ]
+    },
+    {
+     "label": "Records and trinkets",
+     "facts": [
+      "topic2",
+      "topic6"
+     ]
+    },
+    {
+     "label": "Unusual finds and gems",
+     "facts": [
+      "topic3",
+      "topic4",
+      "topic5"
+     ]
+    }
+   ],
+   "goodToKnow": [],
+   "searchDescription": "OB Thrift Store & Vintage Clothing in Ocean Beach, San Diego: secondhand and vintage clothing, shoes and accessories for men and women."
+  },
+  "reviewProfiles": [
+   {
+    "site": "Google",
+    "url": "https://www.google.com/maps/place//data=!4m4!3m3!1s0x80deab4a4d9e7a51:0x72bd2963b2c03857!9m1!1b1",
+    "rating": 4.6,
+    "count": 180,
+    "checkedAt": "2026-11-25"
+   },
+   {
+    "site": "Yelp",
+    "url": "https://www.yelp.com/biz/ob-thrift-store-san-diego-2",
+    "rating": 4.1,
+    "count": 55,
+    "checkedAt": "2026-12-31"
+   },
+   {
+    "site": "Instagram",
+    "url": "https://www.instagram.com/obthrift/",
+    "checkedAt": "2026-12-31"
+   }
+  ],
+  "nearby": [
+   {
+    "cid": "18394665567030996839",
+    "sourceUpdatedAt": "2026-12-08 23:04:40 +00:00",
+    "name": "Humble Heart",
+    "street": "4873 Newport Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.745367,
+     "lon": -117.2490448
+    },
+    "phone": "+1858-388-9204",
+    "rating": 4.4,
+    "reviewCount": 33,
+    "openingHours": "Mo 10:30-18:30; Tu-We 10:30-18:00; Th 10:30-18:30; Fr 10:30-18:00; Sa 11:30-18:00; Su 12:00-18:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcnH2qfrfvbEDFibrFrv3F51X_dVUQsOPwwzTax-idqQqy-dzz2Nvm_PCr4MHgiIzeKK31X_gMUijVc1sKQ6ZoN6MFxWK-Y6NASqhcxWtwP588C1EA3aqee3BEqpQAs60coDSM6=w408-h306-k-no",
+    "placeId": "ChIJ-XEOEUn624ARZ-_9xN_6Rv8",
+    "local": true,
+    "miles": 0.07
+   },
+   {
+    "cid": "13746345419819996595",
+    "sourceUpdatedAt": "2026-12-20 15:11:42 +00:00",
+    "name": "Wear I Used to Hang",
+    "street": "4034 Wabaska Dr Ste A",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7421073,
+     "lon": -117.2333013
+    },
+    "phone": "+1619-985-2452",
+    "rating": 5,
+    "reviewCount": 8,
+    "openingHours": "Mo off; Tu-Sa 10:30-17:30; Su 12:30-16:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WhSR63KdqNTxJc1cpttTvTtU6XQ2ynTxfRifV-GdPEGbm7TEClMtFtMuFKJphN0jhwc3Ir8BwKSCnWfFaT2n1khC4UMEIIj9PrD2kDrx-9jx5p7v7k5SAM4VHbt5nnt65yM85gE1j1Mwrk=w408-h544-k-no",
+    "placeId": "ChIJR-ZBD8ar3oARs1Uw_FPUxL4",
+    "local": true,
+    "miles": 1.01
+   },
+   {
+    "cid": "6965213786130815476",
+    "sourceUpdatedAt": "2026-12-26 18:50:54 +00:00",
+    "name": "Karen's Consignment Gallery",
+    "street": "4051 Voltaire St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.74248,
+     "lon": -117.23322089999999
+    },
+    "phone": "+1619-225-8585",
+    "rating": 4.3,
+    "reviewCount": 101,
+    "openingHours": "Mo off; Tu-We 10:00-18:00; Th 10:00-15:00; Fr off; Sa 10:00-18:00; Su 11:00-17:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WgUVMPyBzate_RY2sFhPK9FV2GFopb64fZpF6PfdzsSbndvDTYgNJlIAOHp395M_62C6r130TgK4-0qaPsylFTWu2S0JUjuxK8W0qJpT7UW7oWh0Sf6SB24rSx0H0EdM9Vj4z1gUlKMP25z=w408-h408-k-no",
+    "placeId": "ChIJjcjCm02q3oAR9Bn7AglpqWA",
+    "local": true,
+    "miles": 1.01
+   },
+   {
+    "cid": "2107468904809880829",
+    "sourceUpdatedAt": "2026-11-25 19:51:01 +00:00",
+    "name": "Kurtz Street Antique Mall - Consignment Classics",
+    "street": "3602 Kurtz St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7572824,
+     "lon": -117.2108725
+    },
+    "phone": "+1619-291-3000",
+    "rating": 4.5,
+    "reviewCount": 372,
+    "openingHours": "Mo-Sa 09:00-19:00; Su 10:00-18:00",
+    "placeId": "ChIJB5rWRPCq3oAR_dxfls07Px0",
+    "local": true,
+    "miles": 2.41
+   },
+   {
+    "cid": "9595931874559912606",
+    "sourceUpdatedAt": "2026-11-25 22:29:22 +00:00",
+    "name": "The Salvation Army Thrift Store & Donation Center",
+    "street": "3240 Sports Arena Blvd",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7534311,
+     "lon": -117.2077601
+    },
+    "phone": "+1619-758-1716",
+    "rating": 4.1,
+    "reviewCount": 535,
+    "openingHours": "Mo-Sa 09:00-19:00; Su 10:00-18:00",
+    "placeId": "ChIJZx2x2OSq3oARnur9zzKZK4U",
+    "local": false,
+    "miles": 2.51
+   },
+   {
+    "cid": "17487802396972482982",
+    "sourceUpdatedAt": "2026-11-30 20:56:39 +00:00",
+    "name": "Honest Thrift and Plants",
+    "street": "2609 Congress St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.752642099999996,
+     "lon": -117.1969233
+    },
+    "rating": 4.6,
+    "reviewCount": 84,
+    "openingHours": "Mo-Tu off; We-Sa 10:00-15:00; Su off",
+    "placeId": "ChIJEcI-7QKr3oARpgHFLaAnsfI",
+    "local": true,
+    "miles": 3.12
+   },
+   {
+    "cid": "11352521880760814249",
+    "sourceUpdatedAt": "2026-12-26 01:07:11 +00:00",
+    "name": "Handpicked Cherries",
+    "street": "1033 Garnet Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7973875,
+     "lon": -117.2509161
+    },
+    "phone": "+1619-354-8338",
+    "rating": 5,
+    "reviewCount": 5,
+    "openingHours": "Mo-Su 10:33-19:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WgLCJmOhfdW3mLy48BqWGru4SuRUMH6F9ols72zU5c_pP-cyOAgKE4v0GyWJ4Qq-8e1zTpoTBdF_JLKAFAv9GLNa2qedu67F-RdZgjaQWA2ok1vnnpdvbpMjG8KvxoJMjrdvLTQ8d3HNCE6=w408-h475-k-no",
+    "placeId": "ChIJkwhW6TQB3IARqQqZl4BCjJ0",
+    "local": true,
+    "miles": 3.55
+   },
+   {
+    "cid": "18138133673905552995",
+    "sourceUpdatedAt": "2026-12-08 17:24:20 +00:00",
+    "name": "Buffalo Exchange",
+    "street": "1079 Garnet Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.797369599999996,
+     "lon": -117.25019359999999
+    },
+    "phone": "+1858-273-6227",
+    "rating": 3.6,
+    "reviewCount": 231,
+    "openingHours": "Mo-Sa 11:00-20:00; Su 11:00-19:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLe_eFi82w3mJwjznmyd_mwlKEHlrWdhQQAQ-rQxUn9JW-hSYUfbnwmH02qkQZZSVrBaUVTQ5gD5yebLnkONms7_mcDWhV_iFr0s-nEx3p9g0KhGkTgmXl6gyslpvG5TuIl5Lwrfbw=w408-h307-k-no",
+    "placeId": "ChIJx0L5x-wB3IARY_6w-XmYt_s",
+    "local": false,
+    "miles": 3.55
+   },
+   {
+    "cid": "8437509870677879892",
+    "sourceUpdatedAt": "2026-11-27 12:34:02 +00:00",
+    "name": "Consignment Classics Home Furnishings",
+    "street": "1895 Hancock St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7432334,
+     "lon": -117.18642
+    },
+    "phone": "+1619-491-0700",
+    "rating": 4.4,
+    "reviewCount": 482,
+    "openingHours": "Mo-Sa 09:00-19:00; Su 10:00-18:00",
+    "placeId": "ChIJr4menSWr3oARVGybBoYOGHU",
+    "local": true,
+    "miles": 3.7
+   }
+  ]
+ },
+ "closed-for-good": {
+  "store": {
+   "placeId": "ChIJC1TT5EAA3IARACWiiKc7fU8",
+   "cid": "5727799891823043840",
+   "name": "Goodwill Retail Store and Donation Center",
+   "category": "Thrift store",
+   "street": "4220 Balboa Ave",
+   "city": "San Diego",
+   "region": "California",
+   "zip": "92117",
+   "address": "4220 Balboa Ave, San Diego, CA 92117",
+   "location": {
+    "lat": 32.8125407,
+    "lon": -117.20029129999999
+   },
+   "phone": "+1858-836-7949",
+   "website": "http://sdgoodwill.org/",
+   "status": "closed_forever",
+   "rating": 3.7,
+   "reviewCount": 250,
+   "ratingDistribution": {
+    "1": 44,
+    "2": 18,
+    "3": 31,
+    "4": 41,
+    "5": 116
+   },
+   "reviewTopics": {
+    "dressing room": 8,
+    "clothes sorted by size": 2,
+    "brands": 9,
+    "donated clothes": 2,
+    "senior discount": 2,
+    "goodwills": 3,
+    "big store": 2,
+    "drop off": 2,
+    "product selection": 3,
+    "books": 2
+   },
+   "description": "Long-standing nonprofit chain with a range of pre-owned clothing, housewares & more.",
+   "additionalCategories": [
+    "Clothing store",
+    "Employment center",
+    "Kitchen supply store",
+    "Non-profit organization",
+    "Used book store",
+    "Used furniture store"
+   ],
+   "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLeeSD4-AlX9dVs0P0seztv__ZyuQ_qSoijRTLDdaHsgSKl-rQry4noA3NxXO09kcausz8OmeIbHqFQAnEPhsVjlqzyJJQ0RKlHQa6jw8NaTdObdJjeaQZwE8TiWLsFGGwuHVig5KNek3Q9X=w426-h240-k-no",
+   "photoCount": 70,
+   "attributes": {
+    "accessibility": [
+     "has_wheelchair_accessible_entrance",
+     "has_wheelchair_accessible_parking"
+    ]
+   },
+   "sourceUpdatedAt": "2026-11-27 23:22:04 +00:00"
+  },
+  "local": false,
+  "timezone": "America/Los_Angeles",
+  "reviewProfiles": [
+   {
+    "site": "Google",
+    "url": "https://www.google.com/maps/place//data=!4m4!3m3!1s0x80dc0040e4d3540b:0x4f7d3ba788a22500!9m1!1b1",
+    "rating": 3.7,
+    "count": 250,
+    "checkedAt": "2026-11-27"
+   }
+  ],
+  "nearby": [
+   {
+    "cid": "4917043360336001077",
+    "sourceUpdatedAt": "2026-12-15 20:51:40 +00:00",
+    "name": "Bridge Thrift",
+    "street": "1772 Garnet Ave Ste D",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.8017791,
+     "lon": -117.2379211
+    },
+    "phone": "+1858-352-6087",
+    "rating": 3.5,
+    "reviewCount": 24,
+    "openingHours": "Mo-Su 10:00-20:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WhmRs9FiiISJuTDtzIw1weHzwiiKAXNBqzOYi9V1QglzHsv4sjURIA7fWiRKtxboGksTEMsrM0z4WJIBgr9zP0wRDWz1-YKI3Dyzi1j1TH8VmEYNetHa7e8zK46hdSzOate7zNMU1L9haH5=w408-h307-k-no",
+    "placeId": "ChIJRVUeqjcB3IARNTgFduLYPEQ",
+    "local": true,
+    "miles": 2.31
+   },
+   {
+    "cid": "8895434864071260998",
+    "sourceUpdatedAt": "2026-12-05 23:29:54 +00:00",
+    "name": "Second Wave Thrift",
+    "street": "1484 Garnet Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.799765,
+     "lon": -117.2430163
+    },
+    "rating": 4.9,
+    "reviewCount": 24,
+    "openingHours": "Mo-Th 10:00-19:00; Fr-Sa 10:00-20:00; Su 00:00-24:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcrsDElRDWuTa9Sa9JmFWsD2iD43wg5BEKh2hlHi3eT7QkDJg2m26cgAKGTrMAv8bfkG5fC-jq9PUIaaoPatazyOIRvNqmmoFmCFhkAUufAz_iTRwuMkaDVig0CQU8hC9lASoLPx_XjfBZp=w519-h240-k-no",
+    "placeId": "ChIJpYQ9BAAB3IARRruX--Ducns",
+    "local": true,
+    "miles": 2.63
+   },
+   {
+    "cid": "11352521880760814249",
+    "sourceUpdatedAt": "2026-12-26 01:07:11 +00:00",
+    "name": "Handpicked Cherries",
+    "street": "1033 Garnet Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7973875,
+     "lon": -117.2509161
+    },
+    "phone": "+1619-354-8338",
+    "rating": 5,
+    "reviewCount": 5,
+    "openingHours": "Mo-Su 10:33-19:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WgLCJmOhfdW3mLy48BqWGru4SuRUMH6F9ols72zU5c_pP-cyOAgKE4v0GyWJ4Qq-8e1zTpoTBdF_JLKAFAv9GLNa2qedu67F-RdZgjaQWA2ok1vnnpdvbpMjG8KvxoJMjrdvLTQ8d3HNCE6=w408-h475-k-no",
+    "placeId": "ChIJkwhW6TQB3IARqQqZl4BCjJ0",
+    "local": true,
+    "miles": 3.12
+   },
+   {
+    "cid": "811492057397183757",
+    "sourceUpdatedAt": "2026-11-27 17:48:11 +00:00",
+    "name": "Plato's Closet San Diego",
+    "street": "5943 Balboa Ave Ste 100",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.8194246,
+     "lon": -117.1775294
+    },
+    "phone": "+1858-203-1223",
+    "rating": 4.8,
+    "reviewCount": 2108,
+    "openingHours": "Mo-Th 10:00-21:00; Fr 09:00-21:00; Sa 10:00-21:00; Su 11:00-19:00",
+    "placeId": "ChIJmTDqlgwB3IARDcU1C7r_Qgs",
+    "local": false,
+    "miles": 1.4
+   },
+   {
+    "cid": "6639350384602042357",
+    "sourceUpdatedAt": "2026-12-17 22:26:23 +00:00",
+    "name": "Goodwill Retail Store and Donation Center",
+    "street": "1430 Garnet Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7993896,
+     "lon": -117.2439034
+    },
+    "phone": "+1858-274-4960",
+    "rating": 4,
+    "reviewCount": 200,
+    "openingHours": "Mo-Sa 09:00-20:00; Su 09:00-19:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8Wi2PZSpnqeCoLu10PmcmUjTwLdBnoyjURYJ_e_QMUKy9XgkfyjzM1_Qr2WeXAxIIvR9AX78dXkhCgJvhuy_fvhK4GeHNuMDNA9paMqQFYPfmQiA4WYpELLp4-lFypL09TGc35Sz=w408-h306-k-no",
+    "placeId": "ChIJJQRKAsAB3IAR9c-Off-1I1w",
+    "local": false,
+    "miles": 2.69
+   },
+   {
+    "cid": "18138133673905552995",
+    "sourceUpdatedAt": "2026-12-08 17:24:20 +00:00",
+    "name": "Buffalo Exchange",
+    "street": "1079 Garnet Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.797369599999996,
+     "lon": -117.25019359999999
+    },
+    "phone": "+1858-273-6227",
+    "rating": 3.6,
+    "reviewCount": 231,
+    "openingHours": "Mo-Sa 11:00-20:00; Su 11:00-19:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLe_eFi82w3mJwjznmyd_mwlKEHlrWdhQQAQ-rQxUn9JW-hSYUfbnwmH02qkQZZSVrBaUVTQ5gD5yebLnkONms7_mcDWhV_iFr0s-nEx3p9g0KhGkTgmXl6gyslpvG5TuIl5Lwrfbw=w408-h307-k-no",
+    "placeId": "ChIJx0L5x-wB3IARY_6w-XmYt_s",
+    "local": false,
+    "miles": 3.08
+   },
+   {
+    "cid": "11805493329371424891",
+    "sourceUpdatedAt": "2026-12-25 01:59:01 +00:00",
+    "name": "Sell It For Me SD.",
+    "street": "3295 Sterett Pl",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.8038093,
+     "lon": -117.14170929999999
+    },
+    "openingHours": "Mo-Fr 08:30-16:00; Sa 08:30-15:00; Su off",
+    "image": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=hl-RVUKPtZs_ujJGawd_nA&cb_client=search.gws-prod.grass&w=408&h=240&yaw=87.54842&pitch=0&thumbfov=100",
+    "placeId": "ChIJ4dQv_d7_24ARe2hth6KJ1aM",
+    "local": true,
+    "miles": 3.46
+   },
+   {
+    "cid": "2107468904809880829",
+    "sourceUpdatedAt": "2026-11-25 19:51:01 +00:00",
+    "name": "Kurtz Street Antique Mall - Consignment Classics",
+    "street": "3602 Kurtz St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7572824,
+     "lon": -117.2108725
+    },
+    "phone": "+1619-291-3000",
+    "rating": 4.5,
+    "reviewCount": 372,
+    "openingHours": "Mo-Sa 09:00-19:00; Su 10:00-18:00",
+    "placeId": "ChIJB5rWRPCq3oAR_dxfls07Px0",
+    "local": true,
+    "miles": 3.87
+   },
+   {
+    "cid": "9595931874559912606",
+    "sourceUpdatedAt": "2026-11-25 22:29:22 +00:00",
+    "name": "The Salvation Army Thrift Store & Donation Center",
+    "street": "3240 Sports Arena Blvd",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7534311,
+     "lon": -117.2077601
+    },
+    "phone": "+1619-758-1716",
+    "rating": 4.1,
+    "reviewCount": 535,
+    "openingHours": "Mo-Sa 09:00-19:00; Su 10:00-18:00",
+    "placeId": "ChIJZx2x2OSq3oARnur9zzKZK4U",
+    "local": false,
+    "miles": 4.11
+   }
+  ]
+ },
+ "closed-for-now": {
+  "store": {
+   "placeId": "ChIJ3-QceVWr3oAR9El6Ovhs5XI",
+   "cid": "8279143303379306996",
+   "name": "Midway Thrift Store",
+   "category": "Thrift store",
+   "street": "3555 Rosecrans St #103",
+   "city": "San Diego",
+   "region": "California",
+   "zip": "92110",
+   "address": "3555 Rosecrans St #103, San Diego, CA 92110",
+   "location": {
+    "lat": 32.7500012,
+    "lon": -117.20502069999999
+   },
+   "phone": "+1619-618-9636",
+   "status": "temporarily_closed",
+   "rating": 4.7,
+   "reviewCount": 13,
+   "ratingDistribution": {
+    "1": 1,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 12
+   },
+   "reviewTopics": {
+    "dresses": 2,
+    "friendly owner": 3,
+    "neighborhood vibes": 3,
+    "local business": 2,
+    "staff": 3
+   },
+   "description": "New San Diego thrift store carrying vintage clothing, affordable fashion, and unique finds. Offering retro styles, designer brands and eco-friendly fashion. Men's, Women's, and kid's clothing, shoes, accessories, home decor.",
+   "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcpEiFun9KJxzk0VlNcv9DsuNLz_cqiPXIE6MvYEEzeq28mvlxJ-RKz3aOhiIElvEVWgZvz9FP6UtO_Q1fSIrKol2kpmJBsdp2rZQ1k7owYTucLovgHn8lDSdIKLNmPaUjMTtOajvu5chQ=w408-h541-k-no",
+   "photoCount": 11,
+   "attributes": {
+    "accessibility": [
+     "has_wheelchair_accessible_entrance",
+     "has_wheelchair_accessible_parking"
+    ]
+   },
+   "sourceUpdatedAt": "2026-12-04 22:39:41 +00:00"
+  },
+  "local": true,
+  "timezone": "America/Los_Angeles",
+  "reviewProfiles": [
+   {
+    "site": "Google",
+    "url": "https://www.google.com/maps/place//data=!4m4!3m3!1s0x80deab55791ce4df:0x72e56cf83a7a49f4!9m1!1b1",
+    "rating": 4.7,
+    "count": 13,
+    "checkedAt": "2026-12-04"
+   }
+  ],
+  "nearby": [
+   {
+    "cid": "17487802396972482982",
+    "sourceUpdatedAt": "2026-11-30 20:56:39 +00:00",
+    "name": "Honest Thrift and Plants",
+    "street": "2609 Congress St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.752642099999996,
+     "lon": -117.1969233
+    },
+    "rating": 4.6,
+    "reviewCount": 84,
+    "openingHours": "Mo-Tu off; We-Sa 10:00-15:00; Su off",
+    "placeId": "ChIJEcI-7QKr3oARpgHFLaAnsfI",
+    "local": true,
+    "miles": 0.5
+   },
+   {
+    "cid": "2107468904809880829",
+    "sourceUpdatedAt": "2026-11-25 19:51:01 +00:00",
+    "name": "Kurtz Street Antique Mall - Consignment Classics",
+    "street": "3602 Kurtz St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7572824,
+     "lon": -117.2108725
+    },
+    "phone": "+1619-291-3000",
+    "rating": 4.5,
+    "reviewCount": 372,
+    "openingHours": "Mo-Sa 09:00-19:00; Su 10:00-18:00",
+    "placeId": "ChIJB5rWRPCq3oAR_dxfls07Px0",
+    "local": true,
+    "miles": 0.61
+   },
+   {
+    "cid": "8437509870677879892",
+    "sourceUpdatedAt": "2026-11-27 12:34:02 +00:00",
+    "name": "Consignment Classics Home Furnishings",
+    "street": "1895 Hancock St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7432334,
+     "lon": -117.18642
+    },
+    "phone": "+1619-491-0700",
+    "rating": 4.4,
+    "reviewCount": 482,
+    "openingHours": "Mo-Sa 09:00-19:00; Su 10:00-18:00",
+    "placeId": "ChIJr4menSWr3oARVGybBoYOGHU",
+    "local": true,
+    "miles": 1.18
+   },
+   {
+    "cid": "9595931874559912606",
+    "sourceUpdatedAt": "2026-11-25 22:29:22 +00:00",
+    "name": "The Salvation Army Thrift Store & Donation Center",
+    "street": "3240 Sports Arena Blvd",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7534311,
+     "lon": -117.2077601
+    },
+    "phone": "+1619-758-1716",
+    "rating": 4.1,
+    "reviewCount": 535,
+    "openingHours": "Mo-Sa 09:00-19:00; Su 10:00-18:00",
+    "placeId": "ChIJZx2x2OSq3oARnur9zzKZK4U",
+    "local": false,
+    "miles": 0.29
+   },
+   {
+    "cid": "6965213786130815476",
+    "sourceUpdatedAt": "2026-12-26 18:50:54 +00:00",
+    "name": "Karen's Consignment Gallery",
+    "street": "4051 Voltaire St",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.74248,
+     "lon": -117.23322089999999
+    },
+    "phone": "+1619-225-8585",
+    "rating": 4.3,
+    "reviewCount": 101,
+    "openingHours": "Mo off; Tu-We 10:00-18:00; Th 10:00-15:00; Fr off; Sa 10:00-18:00; Su 11:00-17:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WgUVMPyBzate_RY2sFhPK9FV2GFopb64fZpF6PfdzsSbndvDTYgNJlIAOHp395M_62C6r130TgK4-0qaPsylFTWu2S0JUjuxK8W0qJpT7UW7oWh0Sf6SB24rSx0H0EdM9Vj4z1gUlKMP25z=w408-h408-k-no",
+    "placeId": "ChIJjcjCm02q3oAR9Bn7AglpqWA",
+    "local": true,
+    "miles": 1.72
+   },
+   {
+    "cid": "13746345419819996595",
+    "sourceUpdatedAt": "2026-12-20 15:11:42 +00:00",
+    "name": "Wear I Used to Hang",
+    "street": "4034 Wabaska Dr Ste A",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7421073,
+     "lon": -117.2333013
+    },
+    "phone": "+1619-985-2452",
+    "rating": 5,
+    "reviewCount": 8,
+    "openingHours": "Mo off; Tu-Sa 10:30-17:30; Su 12:30-16:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WhSR63KdqNTxJc1cpttTvTtU6XQ2ynTxfRifV-GdPEGbm7TEClMtFtMuFKJphN0jhwc3Ir8BwKSCnWfFaT2n1khC4UMEIIj9PrD2kDrx-9jx5p7v7k5SAM4VHbt5nnt65yM85gE1j1Mwrk=w408-h544-k-no",
+    "placeId": "ChIJR-ZBD8ar3oARs1Uw_FPUxL4",
+    "local": true,
+    "miles": 1.73
+   },
+   {
+    "cid": "2771553256415252897",
+    "sourceUpdatedAt": "2026-12-26 18:39:53 +00:00",
+    "name": "Assistance League of Greater San Diego",
+    "street": "108 University Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7484739,
+     "lon": -117.1636872
+    },
+    "phone": "+1619-291-9464",
+    "rating": 3.8,
+    "reviewCount": 58,
+    "openingHours": "Mo-Tu off; We-Sa 11:00-15:00; Su off",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8Wj9xbooN5-mVW8bTnk1Z6gg3Y5cdNrg6QLAr-lGaoI8nqUbL6miPd2C5OK1lyEYPO3Ki2YzdyxwsaHtNUebvdR9oLaX-JBPienChtzyXYdnqU3WA5D5891KPvn5J-hDdmDcvfVyMbpr69px=w530-h240-k-no",
+    "placeId": "ChIJ8fWU9tBU2YARoVG1nACJdiY",
+    "local": true,
+    "miles": 2.4
+   },
+   {
+    "cid": "18394665567030996839",
+    "sourceUpdatedAt": "2026-12-08 23:04:40 +00:00",
+    "name": "Humble Heart",
+    "street": "4873 Newport Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.745367,
+     "lon": -117.2490448
+    },
+    "phone": "+1858-388-9204",
+    "rating": 4.4,
+    "reviewCount": 33,
+    "openingHours": "Mo 10:30-18:30; Tu-We 10:30-18:00; Th 10:30-18:30; Fr 10:30-18:00; Sa 11:30-18:00; Su 12:00-18:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AABkmLcnH2qfrfvbEDFibrFrv3F51X_dVUQsOPwwzTax-idqQqy-dzz2Nvm_PCr4MHgiIzeKK31X_gMUijVc1sKQ6ZoN6MFxWK-Y6NASqhcxWtwP588C1EA3aqee3BEqpQAs60coDSM6=w408-h306-k-no",
+    "placeId": "ChIJ-XEOEUn624ARZ-_9xN_6Rv8",
+    "local": true,
+    "miles": 2.58
+   },
+   {
+    "cid": "16841743925606486701",
+    "sourceUpdatedAt": "2026-12-19 23:14:53 +00:00",
+    "name": "Buffalo Exchange",
+    "street": "3862 Fifth Ave",
+    "city": "San Diego",
+    "location": {
+     "lat": 32.7479213,
+     "lon": -117.1607016
+    },
+    "phone": "+1619-298-4411",
+    "rating": 3.5,
+    "reviewCount": 411,
+    "openingHours": "Mo-We 11:00-20:00; Th 11:00-17:00; Fr off; Sa 11:00-20:00; Su 11:00-19:00",
+    "image": "https://lh3.googleusercontent.com/grass-cs/AL4_8WgHTY_OKCZOWklkmpYumZo0yRG6r8iDLsP2i34vOoTRiEDx_1iK0KRQNXSRBFXDRxF6GIt1xCpDm_J6mwHiGIEpm1N7hQFGmEDtKigeRHcrJjifG2P7KFAtu0BH9rGpnYz1LGZ8C39p0r8C=w408-h544-k-no",
+    "placeId": "ChIJ65sBk9pU2YARrRLec97kuek",
+    "local": false,
+    "miles": 2.58
+   }
+  ]
+ }
+}

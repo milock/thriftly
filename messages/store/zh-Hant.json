@@ -22,5 +22,16 @@
   "googleLabel": "來自 Google 的照片和評論",
   "googleLoading": "這家店的照片、評論和繁忙時段由 Google 載入。",
   "googleElsewhere": "Google 上有這家店的照片和評論。",
-  "googleLink": "在 Google 地圖上查看"
+  "googleLink": "在 Google 地圖上查看",
+  "closedForGood": "已永久停業",
+  "closedForGoodNote": "這家店已不在此處營業。",
+  "closedForGoodNearby": "這家店已不在此處營業。下方的店鋪仍在營業。",
+  "closedForNow": "暫停營業",
+  "closedForNowNote": "未列出重新開業日期。",
+  "closedForNowCall": "未列出重新開業日期。前往前請先致電。",
+  "seeOpenNearby": "查看附近其他店鋪",
+  "closedTitle": "{place} 的 {store}：已永久停業",
+  "closedDescription": "{place} 的 {store} 店已永久停業。查看附近其他二手店。",
+  "pausedTitle": "{place} 的 {store}：暫停營業",
+  "pausedDescription": "{place} 的 {store} 店暫停營業。查看附近其他二手店。"
 }

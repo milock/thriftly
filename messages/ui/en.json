@@ -24,6 +24,9 @@
   "closedDay": "closed",
   "hoursNotListed": "Hours not listed. Check with the store before you go.",
   "holidayHours": "Holiday hours may differ today",
+  "holidayUsual": "Usually {hours}. <note>Holiday hours may differ</note>",
+  "holidayUsuallyClosed": "Usually closed today. <note>Holiday hours may differ</note>",
+  "holidayUsuallyAllDay": "Usually open 24 hours. <note>Holiday hours may differ</note>",
   "usualHours": "Usual hours",
   "today": "Today",
   "closedNow": "Closed now",
@@ -106,5 +109,10 @@
   "refreshFailed": "Refresh failed. The previous results are still shown.",
   "showResults": "Show {count, plural, one {# store} other {# stores}}",
   "sourceUpdated": "Oldest source update: {time}",
-  "sourceInfo": "Source freshness"
+  "sourceInfo": "Source freshness",
+  "mapStores": "{n, plural, one {{count} store} other {{count} stores}}",
+  "mapOpen": "{n, plural, =0 {None open right now} other {{count} open now}}",
+  "mapRest": "{n, plural, other {{count} closed, or hours not listed}}",
+  "footerBrowse": "Browse",
+  "footerAbout": "About"
 }
