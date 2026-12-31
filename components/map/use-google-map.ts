@@ -84,7 +84,8 @@ export function useGoogleMap({ canvas, locale, dark, start, search, on }: {
       if (started || !element?.clientWidth || !element.clientHeight) return;
       started = true;
       observer.disconnect();
-      watchdog = setTimeout(unavailable, LOAD_TIMEOUT_MS);
+      // Slow is not broken: say so after a while, and still take the streets when they come.
+      watchdog = setTimeout(() => { if (active && !failed) setStatus("unavailable"); }, LOAD_TIMEOUT_MS);
       void initialize(element);
     }
     function keyboardPan(event: KeyboardEvent) {
