@@ -6,7 +6,7 @@ import { VISIT_SCORE_MODEL } from "@/lib/visit-score";
 
 const FACTORS: FactorKey[] = ["medianHomeValue", "medianHouseholdIncome", "pctBachelorsPlus", "medianGrossRent"];
 /** Ink, from strong to faint. Not the score's own colors, which stand for a store's result. */
-const TONES = ["bg-foreground/85", "bg-foreground/65", "bg-foreground/45", "bg-foreground/30", "bg-foreground/15"];
+const TONES = ["bg-foreground/90", "bg-foreground/70", "bg-foreground/53", "bg-foreground/39", "bg-foreground/28"];
 
 const WALKABILITY = VISIT_SCORE_MODEL.maxWalkabilityWeight;
 
@@ -20,11 +20,11 @@ export function HomeScore() {
       <div aria-hidden className="flex h-10 gap-0.5">
         {parts.map(({ key, share }, i) => <span key={key} className={`${TONES[i]} first:rounded-s-md last:rounded-e-md`} style={{ width: `${share}%` }} />)}
       </div>
-      <ul className="mt-4 grid gap-y-2">
+      <ul className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-y-2">
         {parts.map(({ key, share }, i) => (
           <li key={key} className="flex items-center gap-3">
             <span aria-hidden className={`size-3 shrink-0 rounded-[3px] ${TONES[i]}`} />
-            <span>{t(`landing.part_${key}`)}</span>
+            <span className="min-w-0 wrap-anywhere">{t(`landing.part_${key}`)}</span>
             <span className="tabular ms-auto font-medium">{formatPercent(Math.round(share), locale)}</span>
           </li>
         ))}

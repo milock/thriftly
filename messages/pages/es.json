@@ -2,9 +2,11 @@
   "landing": {
     "title": "Encuentra tiendas de segunda mano cerca de ti",
     "lead": "{n, plural, one {{count} tienda de segunda mano y reventa} other {{count} tiendas de segunda mano y reventa}} en {states} estados, con indicaciones para llegar a todas y el horario de {hours}. Gratis y sin registro.",
+    "noScript": "La búsqueda necesita JavaScript. Aun así, puedes <cities>ver todas las ciudades</cities>.",
     "mapLabel": "Mapa de Estados Unidos hecho con {n, plural, one {{count} punto} other {{count} puntos}}, uno por cada tienda de segunda mano y reventa que incluimos.",
     "cities": "Tiendas de segunda mano por ciudad",
     "citiesIntro": "Cada punto es una tienda a menos de {radius} millas del centro de la ciudad.",
+    "cityOpen": "{n, plural, one {{count} abierta ahora} other {{count} abiertas ahora}}",
     "allCities": "{n, plural, one {{count} ciudad} other {Las {count} ciudades}}",
     "local": "Las tiendas locales salen con ventaja",
     "localBody": "Una tienda que no pertenece a una cadena aparece en la lista como si estuviera un poco más cerca. La distancia que ves es siempre la real, y ninguna tienda paga por esto.",

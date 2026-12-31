@@ -2,9 +2,11 @@
   "landing": {
     "title": "Tìm cửa hàng đồ cũ gần bạn",
     "lead": "{n, plural, other {{count} cửa hàng đồ cũ và đồ bán lại}} tại {states} bang, có chỉ đường đến từng nơi và giờ mở cửa của {hours} cửa hàng. Miễn phí, không cần đăng ký.",
+    "noScript": "Tính năng tìm kiếm cần JavaScript. Bạn vẫn có thể <cities>xem tất cả thành phố</cities>.",
     "mapLabel": "Bản đồ Hoa Kỳ gồm {n, plural, other {{count} chấm}}, mỗi chấm là một cửa hàng đồ cũ và đồ bán lại trong danh sách của chúng tôi.",
     "cities": "Cửa hàng đồ cũ theo thành phố",
     "citiesIntro": "Mỗi chấm là một cửa hàng trong vòng {radius} dặm quanh trung tâm thành phố.",
+    "cityOpen": "{n, plural, other {{count} đang mở cửa}}",
     "allCities": "{n, plural, other {Tất cả {count} thành phố}}",
     "local": "Cửa hàng địa phương được ưu tiên",
     "localBody": "Cửa hàng không thuộc chuỗi nào được xếp trong danh sách như thể gần hơn một chút. Khoảng cách bạn thấy luôn là khoảng cách thật, và không cửa hàng nào trả tiền cho việc này.",

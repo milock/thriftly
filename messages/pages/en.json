@@ -2,9 +2,11 @@
   "landing": {
     "title": "Find thrift stores near you",
     "lead": "{n, plural, one {{count} thrift and resale store} other {{count} thrift and resale stores}} in {states} states, with directions to every one and opening hours for {hours}. Free, no sign-up.",
+    "noScript": "Search needs JavaScript. You can still <cities>browse every city</cities>.",
     "mapLabel": "Map of the United States made of {n, plural, one {{count} dot} other {{count} dots}}, one for each thrift and resale store we list.",
     "cities": "Thrift stores by city",
     "citiesIntro": "Each dot is a store within {radius} miles of the city center.",
+    "cityOpen": "{n, plural, other {{count} open now}}",
     "allCities": "{n, plural, one {{count} city} other {All {count} cities}}",
     "local": "Local shops get a head start",
     "localBody": "A shop that isn’t part of a chain is listed as if it were a little closer than it is. The distance you see is always the real one, and no shop pays for this.",

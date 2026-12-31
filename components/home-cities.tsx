@@ -1,32 +1,35 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { groupByHours } from "@/lib/dot-map";
 import { formatCount } from "@/lib/format";
-import type { LatLng } from "@/lib/types";
+import type { LatLng, Store } from "@/lib/types";
+import { HomeCityDots } from "./home-city-dots";
 import type { Side } from "./home-country";
 
-export type HomeCity = { slug: string; name: string; state: string; count: number; location: LatLng; side: Side };
+export type HomeCity = { slug: string; name: string; state: string; stores: readonly Store[]; location: LatLng; side: Side };
 
-/** Drawing units from one dot to the next. */
-const STEP = 8;
+/** How many cities a phone lists. The rest are one tap away with all the others. */
+const ON_A_PHONE = 8;
 
-/** Cities by how many stores are near them, each store a dot, so the list can be read at a glance. */
+/** Cities by how many stores are near them. Each store is a dot, in blocks of ten, green while it is open. */
 export function HomeCities({ cities }: { cities: readonly HomeCity[] }) {
   const t = useTranslations("ui");
   const locale = useLocale();
-  const most = Math.max(...cities.map(city => city.count));
   return (
-    <ul data-home-cities className="grid gap-x-10 lg:gap-x-16 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(var(--rows),auto)]" style={{ "--rows": Math.ceil(cities.length / 2) } as React.CSSProperties}>
-      {cities.map(({ slug, name, state, count }) => (
-        <li key={slug}>
-          <Link href={`/thrift-stores/${slug}`} prefetch={false} className="group grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 py-2.5 lg:grid-cols-[9.5rem_1.75rem_minmax(0,1fr)] lg:py-1.5">
-            <span className="type-row underline-offset-4 group-hover:underline"><bdi>{name}, {state}</bdi></span>
-            <span className="tabular text-end font-medium"><span aria-hidden>{formatCount(count, locale)}</span><span className="sr-only">{t("mapStores", { n: count, count: formatCount(count, locale) })}</span></span>
-            <svg aria-hidden viewBox={`0 0 ${most * STEP} ${STEP}`} className="col-span-full h-auto w-full fill-none stroke-dot group-hover:stroke-foreground lg:col-span-1 rtl:-scale-x-100">
-              <path d={`M${STEP / 2} ${STEP / 2}H${(count - 1) * STEP + STEP / 2 + 0.01}`} strokeWidth={5.6} strokeLinecap="round" strokeDasharray={`0 ${STEP}`} />
-            </svg>
-          </Link>
-        </li>
-      ))}
+    <ul data-home-cities className="-mx-3 grid gap-x-6 sm:auto-cols-fr sm:grid-flow-col sm:grid-rows-[repeat(var(--two),auto)] min-[68rem]:grid-rows-[repeat(var(--three),auto)]" style={{ "--two": Math.ceil(cities.length / 2), "--three": Math.ceil(cities.length / 3) } as React.CSSProperties}>
+      {cities.map(({ slug, name, state, stores }, i) => {
+        const count = formatCount(stores.length, locale);
+        const { zones, groups } = groupByHours(stores.map(store => ({ at: [0, 0], hours: store.openingHours, timezone: store.timezone })));
+        return (
+          <li key={slug} className={i < ON_A_PHONE ? undefined : "max-sm:hidden"}>
+            <Link href={`/thrift-stores/${slug}`} prefetch={false} className="group flex flex-wrap items-baseline gap-x-2.5 rounded-lg px-3 py-3 transition-colors active:bg-accent">
+              <span className="type-row underline-offset-4 group-hover:underline"><bdi>{name}, {state}</bdi></span>
+              <span className="tabular text-[1.0625rem] leading-[1.35] text-muted-foreground"><span aria-hidden>{count}</span><span className="sr-only">{t("mapStores", { n: stores.length, count })}</span></span>
+              <HomeCityDots total={stores.length} zones={zones} groups={groups.map(({ zone, week, count }) => ({ zone, week, count }))} />
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

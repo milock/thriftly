@@ -5,6 +5,7 @@ import { COUNTRY, projectCountry } from "@/lib/dot-map";
 import type { Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { HomeCity } from "./home-cities";
+import { HomeSweep } from "./home-sweep";
 
 /** Which way a name leaves its city: out to sea or over the emptiest ground nearby. */
 const SIDE = {
@@ -15,6 +16,8 @@ const SIDE = {
   /** To the right, past the stores of the Central Valley. */
   inland: "-translate-y-1/2 ps-10",
 } as const;
+/** The insets lose their rules, which look like empty fields next to the search, and where there is room the letters move down to their dots. */
+const INSETS = "[&_svg~span]:border-transparent lg:[&_svg~span>span]:top-[10%] lg:[&_svg~span>span]:bottom-auto";
 export type Side = keyof typeof SIDE;
 
 /**
@@ -24,18 +27,18 @@ export type Side = keyof typeof SIDE;
 export function HomeCountry({ stores, cities, label, className }: { stores: readonly Store[]; cities: readonly HomeCity[]; label: string; className?: string }) {
   const t = useTranslations("ui");
   return (
-    <div className={cn("@container relative", className)}>
+    <HomeSweep className={cn("@container relative", INSETS, className)}>
       <CountryMap stores={stores} label={label} sweep />
       <div aria-hidden dir="ltr" className="pointer-events-none absolute inset-x-0 top-0 hidden @2xl:block" style={{ aspectRatio: `${COUNTRY.width} / ${COUNTRY.height}` }}>
-        {cities.map(({ slug, name, count, location, side }) => {
+        {cities.map(({ slug, name, stores, location, side }) => {
           const at = projectCountry(location);
           return at && (
-            <Link key={slug} href={`/thrift-stores/${slug}`} prefetch={false} tabIndex={-1} title={t("mapStores", { n: count, count })}
+            <Link key={slug} href={`/thrift-stores/${slug}`} prefetch={false} tabIndex={-1} title={t("mapStores", { n: stores.length, count: stores.length })}
               className={cn("map-halo pointer-events-auto absolute flex min-h-6 items-center text-sm leading-none font-medium whitespace-nowrap underline-offset-4 [--surface:var(--background)] hover:underline", SIDE[side])}
               style={{ left: `${at[0] / COUNTRY.width * 100}%`, top: `${at[1] / COUNTRY.height * 100}%` }}>{name}</Link>
           );
         })}
       </div>
-    </div>
+    </HomeSweep>
   );
 }

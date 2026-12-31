@@ -2,9 +2,11 @@
   "landing": {
     "title": "查找附近的二手商店",
     "lead": "收录 {states} 个州的 {n, plural, other {{count} 家二手商店}}，每家都有路线，其中 {hours} 家列有营业时间。免费，无需注册。",
+    "noScript": "搜索功能需要 JavaScript。您仍可<cities>浏览所有城市</cities>。",
     "mapLabel": "由 {n, plural, other {{count} 个圆点}}组成的美国地图，每个圆点代表一家我们收录的二手商店。",
     "cities": "按城市查找二手商店",
     "citiesIntro": "每个圆点代表市中心 {radius} 英里内的一家商店。",
+    "cityOpen": "{n, plural, other {{count} 家营业中}}",
     "allCities": "{n, plural, other {全部 {count} 个城市}}",
     "local": "本地小店，优先看到",
     "localBody": "不属于连锁品牌的商店，在列表中会按比实际略近的距离排序。您看到的距离始终是真实距离，商店也无需为此付费。",

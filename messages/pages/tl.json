@@ -2,9 +2,11 @@
   "landing": {
     "title": "Maghanap ng thrift store na malapit sa iyo",
     "lead": "{n, plural, other {{count} thrift at resale store}} sa {states} estado, may direksiyon papunta sa bawat isa at oras ng pagbubukas para sa {hours}. Libre, walang pagpaparehistro.",
+    "noScript": "Kailangan ng JavaScript ang paghahanap. Maaari mo pa ring <cities>tingnan ang lahat ng lungsod</cities>.",
     "mapLabel": "Mapa ng Estados Unidos na binubuo ng {n, plural, other {{count} tuldok}}, isa para sa bawat thrift at resale store na nakalista sa amin.",
     "cities": "Mga thrift store ayon sa lungsod",
     "citiesIntro": "Bawat tuldok ay isang tindahan sa loob ng {radius} milya mula sa sentro ng lungsod.",
+    "cityOpen": "{n, plural, other {{count} bukas ngayon}}",
     "allCities": "{n, plural, one {{count} lungsod} other {Lahat ng {count} lungsod}}",
     "local": "May lamang ang mga lokal na tindahan",
     "localBody": "Ang tindahang hindi bahagi ng chain ay inililista na parang mas malapit nang kaunti kaysa sa totoo. Laging tunay ang distansiyang nakikita mo, at walang tindahang nagbabayad para dito.",

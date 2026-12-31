@@ -32,11 +32,9 @@ export function HomeLocal({ shops, around, center, centerName, label, children }
             return (
               <li key={shop.id} className="grid grid-cols-[1.625rem_minmax(0,1fr)_auto] gap-x-3 py-4">
                 <span aria-hidden className="tabular mt-px flex size-[1.625rem] items-center justify-center rounded-full border border-foreground/50 text-[0.8125rem] font-semibold">{formatCount(i + 1, locale)}</span>
-                <div>
-                  <h3 className="type-row">{href ? <a href={href} className="underline decoration-foreground/25 underline-offset-4 hover:decoration-current">{name}</a> : name}</h3>
-                  <p className="type-support text-muted-foreground"><bdi>{shop.street}</bdi></p>
-                </div>
-                <a href={directionsUrl(shop)} target="_blank" rel="noopener noreferrer" aria-label={`${t("directions")}: ${shop.name}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "@max-md:order-last @max-md:col-start-2 @max-md:mt-3 @max-md:justify-self-start")}><Navigation aria-hidden />{t("directions")}</a>
+                <h3 className="type-row @max-md:col-span-2">{href ? <a href={href} className="-my-2.75 inline-block py-2.75 underline decoration-foreground/25 underline-offset-4 hover:decoration-current">{name}</a> : name}</h3>
+                <p className="type-support col-start-2 text-muted-foreground"><bdi>{shop.street}</bdi></p>
+                <a href={directionsUrl(shop)} target="_blank" rel="noopener noreferrer" aria-label={`${t("directions")}: ${shop.name}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "col-start-3 row-start-2 @md:row-span-2 @md:row-start-1 @max-[17rem]:col-span-full @max-[17rem]:col-start-1 @max-[17rem]:row-start-4 @max-[17rem]:mt-3 @max-[17rem]:justify-self-start")}><Navigation aria-hidden />{t("directions")}</a>
                 <DayBar hours={shop.openingHours} timezone={shop.timezone} className="col-span-2 col-start-2 mt-2" />
               </li>
             );

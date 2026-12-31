@@ -43,8 +43,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const total = { n: stores.length, count: number(stores.length) };
   const cities = KNOWN_CITIES.flatMap(([slug, side]): HomeCity[] => {
     const near = nearCity(slug);
-    return near?.stores.length ? [{ slug, side, name: near.city.city, state: near.city.state, count: near.stores.length, location: near.center }] : [];
-  }).sort((a, b) => b.count - a.count);
+    return near?.stores.length ? [{ slug, side, name: near.city.city, state: near.city.state, stores: near.stores, location: near.center }] : [];
+  }).sort((a, b) => b.stores.length - a.stores.length);
   const cityPages = CITIES.filter(({ slug }) => nearCity(slug)?.stores.length).length;
   const local = nearCity(LOCAL_CITY)!;
   // The ones that can say when they open go first.
@@ -55,16 +55,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <div className="flex min-h-dvh flex-col overflow-x-clip">
       <CityHeader search={false} />
       <main id="main-content" tabIndex={-1} className="flex-1">
-        <section className="page-width grid gap-y-8 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-center lg:pt-8">
+        <section className="page-width grid gap-x-18 gap-y-8 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:items-center lg:pt-8">
           <div className="lg:relative lg:z-10">
-            <h1 className="type-page lg:text-[3.375rem]">{t("landing.title")}</h1>
-            <p className="mt-4 max-w-[46ch] lg:max-w-[23rem] text-[1.0625rem] leading-relaxed text-muted-foreground">
+            <h1 className="type-page">{t("landing.title")}</h1>
+            <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
               {t("landing.lead", { ...total, states: number(new Set(stores.map(store => store.region)).size), hours: number(stores.filter(hasStorePage).length) })}
             </p>
             <HomeSearch className="mt-6 lg:mt-8" />
+            <noscript><p className="mt-2">{t.rich("landing.noScript", { cities: chunks => <Link href="/thrift-stores" className="font-medium underline underline-offset-4">{chunks}</Link> })}</p></noscript>
           </div>
-          {/* The country runs to the edge of the screen. The words keep the page's margin. Where the
-              Pacific is the edge, it keeps room for "Los Angeles". */}
+          {/* The country runs to the edge of the screen. The words keep the page's margin. Names over
+              the Pacific stay inside the gap, or inside the screen where the Pacific is the edge. */}
           <HomeCountry stores={stores} cities={cities} label={t("landing.mapLabel", total)} className="sm:max-lg:ml-8 lg:me-[calc((min(100vw,var(--page-width))-100vw)/2)] lg:rtl:me-[calc((min(100vw,var(--page-width))-100vw)/2+1.5rem)]" />
         </section>
 
@@ -83,7 +84,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
               <HomeLocal shops={shops.slice(0, LOCAL_SHOWN)} around={local.stores} center={local.center} centerName={local.city.city}
                 label={t("landing.localMap", { place: local.city.city, count: number(local.stores.length), local: number(shops.length) })}>
                 <Heading title={t("landing.local")}>{t("landing.localBody")}</Heading>
-                <p className="mt-3 max-w-[60ch]">{t("landing.localPilot", { n: shops.length, count: number(shops.length), place: local.city.city })} <Link href={`/independent-thrift-stores/${LOCAL_CITY}`} className="font-medium whitespace-nowrap underline underline-offset-4">{t("landing.localAll")}</Link></p>
+                <p className="mt-3 max-w-[60ch]">{t("landing.localPilot", { n: shops.length, count: number(shops.length), place: local.city.city })}</p>
+                <p className="mt-1"><More href={`/independent-thrift-stores/${LOCAL_CITY}`}>{t("landing.localAll")}</More></p>
               </HomeLocal>
             </div>
           </section>
@@ -94,7 +96,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="mt-8"><HomeKinds brands={BRANDS} stores={stores} /></div>
         </section>
 
-        <section id="how-it-works" className="page-width section-gap mb-16 grid scroll-mt-20 gap-x-16 gap-y-8 sm:mb-20 lg:grid-cols-[1fr_1.05fr]">
+        <section id="how-it-works" className="page-width section-gap mb-16 grid scroll-mt-20 gap-x-16 gap-y-8 sm:mb-20 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[1fr_1.05fr]">
           <div>
             <Heading title={t("scoreHow")}>{t("landing.scoreBody")}</Heading>
             <p className="mt-3"><More href="/how-we-score">{t("methodLink")}</More></p>

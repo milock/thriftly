@@ -8,6 +8,9 @@ import type { Store } from "@/lib/types";
 /** At this size a dot covers about this many drawing units. */
 const DOT = 17;
 
+/** The fewer stores a chain has, the larger its dots, or a chain of thirty would be specks beside one of two thousand. */
+const dotSize = (count: number) => Math.round(Math.max(20, 79 - 5.4 * Math.log2(Math.max(1, count))));
+
 /** The dots of a small country, without the ones that would be hidden under another. */
 function smallCountry(stores: readonly Pick<Store, "location">[]): string {
   const kept: Point[] = [];
@@ -35,10 +38,10 @@ export function HomeKinds({ brands, stores }: { brands: readonly StoreBrand[]; s
         const states = new Set(own.map(store => store.region)).size;
         return (
           <li key={brand.id}>
-            <Link href={`/${brand.id}`} prefetch={false} className="group grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-4 sm:block">
+            <Link href={`/${brand.id}`} prefetch={false} className="group grid -m-3 grid-cols-[38%_minmax(0,1fr)] items-center gap-x-[min(1rem,4%)] rounded-lg p-3 transition-colors active:bg-accent sm:block">
               <svg aria-hidden viewBox={`20 30 ${COUNTRY.width - 40} ${COUNTRY.height - 30}`} className="h-auto w-full fill-none" strokeLinecap="round">
-                <g className="stroke-foreground/20" strokeWidth={DOT}>{brands.map(other => other !== brand && <use key={other.id} href={`#${footprint(other)}`} />)}</g>
-                <g className="stroke-foreground" strokeWidth={DOT * 1.4}><path id={footprint(brand)} d={smallCountry(own)} /></g>
+                <g className="stroke-foreground/25 dark:stroke-foreground/35" strokeWidth={DOT}>{brands.map(other => other !== brand && <use key={other.id} href={`#${footprint(other)}`} />)}</g>
+                <g className="stroke-foreground/85" strokeWidth={dotSize(own.length)}><path id={footprint(brand)} d={smallCountry(own)} /></g>
               </svg>
               <div className="sm:mt-3">
                 <h3 className="type-row underline-offset-4 group-hover:underline"><bdi>{brand.name}</bdi></h3>
