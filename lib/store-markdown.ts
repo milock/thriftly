@@ -89,7 +89,7 @@ export function listedStoreMarkdown({store, local, timezone, text, reviewProfile
   ]);
 }
 
-/** The page at `path` stays the one to show in search results, so this copy points at it. */
-export function markdownResponse(body: string, path: string): Response {
-  return new Response(body, {headers: {'Content-Type': 'text/markdown; charset=utf-8', Link: `<${SITE_URL}${path}>; rel="canonical"`, Vary: 'Accept'}});
+/** The page at `path` stays the one to show in search results, so this copy points at it. A page kept out of them keeps its copy out too. */
+export function markdownResponse(body: string, path: string, index = true): Response {
+  return new Response(body, {headers: {...(index ? {} : {'X-Robots-Tag': 'noindex'}), 'Content-Type': 'text/markdown; charset=utf-8', Link: `<${SITE_URL}${path}>; rel="canonical"`, Vary: 'Accept'}});
 }

@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ExternalLink, Navigation, Phone, Star, Store } from "lucide-react";
+import { ExternalLink, Navigation, Star } from "lucide-react";
 import { CityFooter, CityHeader } from "@/components/city/chrome";
 import { JsonLd } from "@/components/json-ld";
+import { Section, StoreActions, StoreHeading, StoreHero } from "@/components/store-page/hero";
 import { HoursChart } from "@/components/store-page/hours-chart";
 import { LocalMark } from "@/components/store-page/local-mark";
 import { ClosedNotice } from "@/components/store-page/closed-notice";
 import { ListingStatus, NearbyStatus } from "@/components/store-page/listing-status";
 import { sizedPhoto, usablePhoto } from "@/components/store-page/photo-link";
+import { NearbyRows } from "@/components/store-page/nearby-rows";
 import { ReviewProfiles } from "@/components/store-page/review-profiles";
 import { StoreMap } from "@/components/store-page/store-map";
 import { StorePhoto } from "@/components/store-page/store-photo";
 import { EXAMPLES, type Example } from "@/lib/example-stores";
-import { closure, fullAddress, shortName } from "@/lib/listed-store";
+import { closure, fullAddress, shortName, streetName } from "@/lib/listed-store";
 import { holidayDays, photoStillWorks, type ListedStore } from "@/lib/enriched-store";
-import { directionsUrl, formatDistance, formatPhone, safeWebsiteUrl, telUrl } from "@/lib/format";
+import { directionsUrl, formatDistance, safeWebsiteUrl } from "@/lib/format";
 import { parseHours } from "@/lib/hours";
 import { localFirst } from "@/lib/local-shops";
 import { combinedRating, googleReviewsUrl, type ReviewProfile } from "@/lib/review-profiles";
@@ -31,7 +33,6 @@ type Params = { slug: string; locale: string };
 export const dynamicParams = false;
 export function generateStaticParams() { return Object.keys(EXAMPLES).map(slug => ({ slug })); }
 
-const withoutNumber = (street?: string) => street?.replace(/^\d+\s/, "").replace(/,?\s+(?:(?:ste|suite|unit|apt|bldg)\b\.?|#).*$/i, "") ?? "";
 const count = (value: number) => value.toLocaleString("en-US");
 const plural = (value: number, word: string) => `${count(value)} ${word}${value === 1 ? "" : "s"}`;
 const list = (items: string[]) => new Intl.ListFormat("en").format(items);
@@ -46,7 +47,7 @@ function plainDescription({ store, nearby }: Example) {
 function pageTitle({ store, local }: Example) {
   const closed = closure(store);
   const facts = closed ? `${closed === "for good" ? "permanently" : "temporarily"} closed` : [parseHours(store.openingHours) && "hours", store.phone && "phone"].filter(Boolean).join(" and ") || "address and directions";
-  return `${[shortName(store), !local && withoutNumber(store.street), store.city].filter(Boolean).join(", ")}: ${facts}`;
+  return `${[shortName(store), !local && streetName(store.street), store.city].filter(Boolean).join(", ")}: ${facts}`;
 }
 /** The one city whose list of independent shops has its own page today. */
 const cityList = (store: ListedStore) => store.city === "San Diego" && toStateAbbr(store.region) === "CA" ? { href: "/independent-thrift-stores/san-diego-ca", name: "Independent thrift stores in San Diego" } : null;
@@ -56,12 +57,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const example = EXAMPLES[slug];
   if (!example) notFound();
   return pageMetadata(pageTitle(example), example.text?.searchDescription ?? plainDescription(example), `/stores/examples/${slug}`, false, locale, `/stores/examples/${slug}.md`);
-}
-
-const BUTTON = "inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[scale,background-color] duration-100 ease-out motion-safe:active:scale-[0.97]";
-
-function Section({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
-  return <section className={className}><h2 className="text-2xl font-semibold tracking-tight">{title}</h2>{children}</section>;
 }
 
 /** A quiet bar chart: the words carry the facts, the bar shows how they compare. */
@@ -92,7 +87,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
   const t = await getTranslations({ locale, namespace: "ui" });
   const page = await getTranslations({ locale, namespace: "store" });
   const name = shortName(store);
-  const street = withoutNumber(store.street);
+  const street = streetName(store.street);
   const website = safeWebsiteUrl(store.website);
   const place = { location: store.location, address: store.address, googlePlaceId: store.placeId };
   const holidays = holidayDays(store.sourceUpdatedAt, timezone, store.openingHours).sort();
@@ -129,7 +124,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
               <ul className="group/list mt-5 grid gap-x-6 gap-y-5 sm:mt-6 sm:grid-cols-3">
                 {locals.map(other => (
                   <li key={other.cid} className="group relative flex items-center gap-4 sm:block">
-                    <StorePhoto src={other.image} alt="" street={withoutNumber(other.street)} widths={[320, 640]} sizes="(min-width: 640px) 20rem, 7rem" className="max-sm:w-28 max-sm:shrink-0 max-sm:rounded-xl group-[&:not(:has([data-photo=shown]))]/list:hidden" />
+                    <StorePhoto src={other.image} alt="" street={streetName(other.street)} widths={[320, 640]} sizes="(min-width: 640px) 20rem, 7rem" className="max-sm:w-28 max-sm:shrink-0 max-sm:rounded-xl group-[&:not(:has([data-photo=shown]))]/list:hidden" />
                     <div className="min-w-0 text-[0.9375rem]">
                       <h3 className="text-lg font-semibold leading-snug sm:mt-3 sm:group-[&:not(:has([data-photo=shown]))]/list:mt-0">
                         <a href={directionsUrl({ location: other.location, googlePlaceId: other.placeId })} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent underline-offset-4 after:absolute after:inset-0 after:rounded-2xl group-hover:decoration-current focus-visible:outline-none! focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-brand active:after:bg-foreground/[0.06]">{shortName(other)}<span className="sr-only">, {t("directions")}</span></a>
@@ -145,16 +140,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
           )}
           {others.length > 0 && (
             <Section title={locals.length > 0 ? "More thrift stores nearby" : "Thrift stores nearby"} className="mt-14">
-              <ul className="mt-3 grid gap-x-14 sm:grid-cols-2">
-                {others.map(other => (
-                  <li key={other.cid}>
-                    <a href={directionsUrl({ location: other.location, googlePlaceId: other.placeId })} target="_blank" rel="noopener noreferrer" className="-mx-3 flex h-full min-h-14 items-start justify-between gap-4 rounded-xl px-3 py-2.5 text-[0.9375rem] transition-colors duration-100 hover:bg-foreground/[0.06] active:bg-foreground/[0.1]">
-                      <span className="min-w-0"><span className="block text-base font-medium leading-snug">{shortName(other)}</span><span className="flex flex-wrap gap-x-2.5 text-muted-foreground">{other.street}{other.local && <span className="inline-flex items-center gap-1 text-foreground"><Store className="size-[1em]" aria-hidden />Local shop</span>}</span></span>
-                      <span className="tabular shrink-0 text-end"><span className="flex items-center justify-end gap-2">{t("away", { distance: formatDistance(other.miles, locale) })}<Navigation className="size-4" aria-hidden /></span><NearbyStatus hours={other.openingHours} timezone={timezone} holidays={holidayDays(other.sourceUpdatedAt, timezone, other.openingHours)} /><span className="sr-only">{t("directions")}</span></span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <NearbyRows className="sm:grid-cols-2" rows={others.map(other => ({ id: other.cid, name: shortName(other), place: other.street, miles: other.miles, local: other.local, directions: directionsUrl({ location: other.location, googlePlaceId: other.placeId }), hours: other.openingHours, timezone, holidays: holidayDays(other.sourceUpdatedAt, timezone, other.openingHours) }))} />
             </Section>
           )}
   </div>;
@@ -170,26 +156,17 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
       <main id="main-content" tabIndex={-1} className="flex-1">
         {closed && <ClosedNotice closure={gone ? "permanent" : "temporary"} title={page(gone ? "closedForGood" : "closedForNow")} note={page(gone ? nearby.length > 0 ? "closedForGoodNearby" : "closedForGoodNote" : store.phone ? "closedForNowCall" : "closedForNowNote")} />}
         <article className={cn("site-gutter mx-auto max-w-5xl pb-16 sm:pt-8", photo && !closed ? "pt-4" : "pt-8")}>
-          <div className={cn("grid items-center gap-x-12 gap-y-7", (photo || map) && "lg:grid-cols-2")}>
-            {/* On a phone a photo opens the page. A map we already know we need waits below the buttons. */}
-            {(photo || map) && <StorePhoto src={photo} fallback={map} alt={`${name}${street ? ` on ${street}` : ""}`} street={street} widths={[480, 768, 1080, 1440]} sizes="(min-width: 1024px) 30rem, calc(100vw - 2rem)" priority className={cn("max-lg:aspect-[16/10] lg:order-2", gone && "data-[photo=shown]:opacity-60 data-[photo=shown]:grayscale", !photo && "max-lg:order-2")} />}
-            <div className="min-w-0">
-              <h1 className={cn(gone && "text-muted-foreground", "text-balance font-semibold tracking-[-0.03em] [overflow-wrap:anywhere]", name.length > 40 ? "text-[1.75rem] leading-[1.1] sm:text-4xl sm:leading-[1.1]" : "text-[2.25rem] leading-[1.05] sm:text-5xl sm:leading-[1.02]", name.length <= 34 && "lg:text-[3.5rem] lg:leading-none lg:tracking-[-0.04em]")}>{name}</h1>
-              {!closed && <ListingStatus hours={store.openingHours} timezone={timezone} holidays={holidays} canAsk={!!(store.phone || website)} className="mt-4" />}
-              {address && <p className="mt-3 text-lg">{address}</p>}
-              {local && !gone && <LocalMark className="mt-1 text-lg">Local shop, not part of a chain</LocalMark>}
-              {overall && !gone && (showRatings
-                ? <p><a href="#ratings" className="inline-flex min-h-11 items-center gap-1.5 text-lg underline decoration-foreground/30 underline-offset-4 hover:decoration-current"><Star className="size-[1em] fill-current" aria-hidden />{overall.rating.toFixed(1)} ({plural(overall.count, "review")})</a></p>
-                : <p className="mt-1 flex items-center gap-1.5 text-lg"><Star className="size-[1em] fill-current" aria-hidden />{overall.rating.toFixed(1)} ({plural(overall.count, "review")})</p>)}
-              {closed ? <div className={cn("flex flex-wrap gap-2", showRatings && !gone ? "mt-4" : "mt-6")}>
-                {nearby.length > 0 && <a href="#nearby" className={`${BUTTON} bg-foreground px-6 text-background hover:bg-foreground/90 active:bg-foreground/80 max-sm:flex-1`}>{page("seeOpenNearby")}</a>}
-                {!gone && store.phone && <a href={telUrl(store.phone)} className={`${BUTTON} bg-foreground/[0.07] px-4 hover:bg-foreground/[0.11] active:bg-foreground/[0.15] sm:px-5 max-sm:flex-1`}><Phone className="size-4" aria-hidden /><span className="sr-only">{t("call")} </span>{formatPhone(store.phone)}</a>}
-              </div> : <div className={cn("flex flex-wrap gap-2", showRatings ? "mt-4" : "mt-6")}>
-                <a href={directionsUrl(place)} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-foreground px-6 text-background hover:bg-foreground/90 active:bg-foreground/80 max-sm:flex-1`}><Navigation className="size-4" aria-hidden />{t("directions")}</a>
-                {store.phone && <a href={telUrl(store.phone)} className={`${BUTTON} bg-foreground/[0.07] px-4 hover:bg-foreground/[0.11] active:bg-foreground/[0.15] sm:px-5 max-sm:flex-1`}><Phone className="size-4" aria-hidden /><span className="sr-only">{t("call")} </span>{formatPhone(store.phone)}</a>}
-              </div>}
-            </div>
-          </div>
+          {/* On a phone a photo opens the page. A map we already know we need waits below the buttons. */}
+          <StoreHero media={(photo || map) && <StorePhoto src={photo} fallback={map} alt={`${name}${street ? ` on ${street}` : ""}`} street={street} widths={[480, 768, 1080, 1440]} sizes="(min-width: 1024px) 30rem, calc(100vw - 2rem)" priority className={cn("max-lg:aspect-[16/10] lg:order-2", gone && "data-[photo=shown]:opacity-60 data-[photo=shown]:grayscale", !photo && "max-lg:order-2")} />}>
+            <StoreHeading name={name} gone={gone} />
+            {!closed && <ListingStatus hours={store.openingHours} timezone={timezone} holidays={holidays} canAsk={!!(store.phone || website)} className="mt-4" />}
+            {address && <p className="mt-3 text-lg">{address}</p>}
+            {local && !gone && <LocalMark className="mt-1 text-lg">{page("localShopLong")}</LocalMark>}
+            {overall && !gone && (showRatings
+              ? <p><a href="#ratings" className="inline-flex min-h-11 items-center gap-1.5 text-lg underline decoration-foreground/30 underline-offset-4 hover:decoration-current"><Star className="size-[1em] fill-current" aria-hidden />{overall.rating.toFixed(1)} ({plural(overall.count, "review")})</a></p>
+              : <p className="mt-1 flex items-center gap-1.5 text-lg"><Star className="size-[1em] fill-current" aria-hidden />{overall.rating.toFixed(1)} ({plural(overall.count, "review")})</p>)}
+            <StoreActions closed={!!closed} directions={directionsUrl(place)} phone={gone ? undefined : store.phone} hasNearby={nearby.length > 0} className={showRatings && !gone ? "mt-4" : "mt-6"} />
+          </StoreHero>
 
           {closed && nearbyShops}
           {(hasHours || about) && <div className={cn("mt-12 grid gap-x-16 gap-y-12 lg:mt-20", hasHours && about && (text ? "lg:grid-cols-[minmax(0,1fr)_24rem]" : "lg:grid-cols-2"), !(hasHours && about) && "max-w-prose")}>

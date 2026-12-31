@@ -1,7 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {allBundledStores} from '@/lib/locate';
+import {streetName} from '@/lib/listed-store';
 import {hasStorePage, storeHref, storeLabel, storeSlug} from '@/lib/store-link';
-import {cityPageFor, storeBySlug, storeServices, storesNearby, storesWithPages} from '@/lib/store-pages';
+import {cityPageFor, closedStoresWithPages, independentCityFor, isIndexed, isLocalShop, storeBySlug, storeServices, storesNearby, storesWithPages} from '@/lib/store-pages';
 import sitemap from '@/app/sitemap';
 import {SITE_URL} from '@/lib/seo';
 
@@ -18,11 +19,42 @@ describe('store pages', () => {
       expect(storeBySlug(storeSlug(page))?.id).toBe(page.id);
     }
   });
-  it('gives no page to a store without hours or a street', () => {
+  it('links to no store without hours or a street', () => {
     expect(storeHref({...store, openingHours: undefined}, 'en')).toBeNull();
     expect(storeHref({...store, street: undefined}, 'en')).toBeNull();
     expect(storeHref(store, 'en')).toBe(`/stores/${LIVINGSTON}`);
     expect(storeHref(store, 'es')).toBe(`/es/stores/${LIVINGSTON}`);
+  });
+  it('keeps a page without hours out of search results and the sitemap', () => {
+    const thin = allBundledStores().filter(other => other.street && !hasStorePage(other));
+    expect(thin.length).toBeGreaterThan(0);
+    const listed = new Set(sitemap().map(entry => entry.url));
+    for (const other of thin) {
+      const page = storeBySlug(storeSlug(other));
+      expect(page?.id).toBe(other.id);
+      expect(isIndexed(page!)).toBe(false);
+      expect(listed.has(`${SITE_URL}/stores/${storeSlug(other)}`)).toBe(false);
+    }
+    expect(pages.every(isIndexed)).toBe(true);
+    for (const closed of closedStoresWithPages()) expect(isIndexed(closed)).toBe(closed.closure === 'temporary');
+    expect(storeBySlug('no-such-store')).toBeUndefined();
+  });
+  it('marks independent shops as local, never a chain', () => {
+    const local = allBundledStores().filter(isLocalShop);
+    expect(local.length).toBeGreaterThan(0);
+    expect(local.every(shop => shop.operatorType === 'independent')).toBe(true);
+    expect(local.every(shop => independentCityFor(shop)?.slug === 'san-diego-ca')).toBe(true);
+    expect(isLocalShop(store)).toBe(false);
+    expect(independentCityFor(store)).toBeUndefined();
+  });
+  it('names a branch by its street, without the number', () => {
+    expect(streetName('258 Livingston Street')).toBe('Livingston Street');
+    expect(streetName('15750 - 32nd Ave. N.')).toBe('32nd Ave. N.');
+    expect(streetName('3739 - A High Point Road')).toBe('High Point Road');
+    expect(streetName('45-934 Kamehameha Hwy')).toBe('Kamehameha Hwy');
+    expect(streetName('12B N. Main St')).toBe('N. Main St');
+    expect(streetName('5th Ave')).toBe('5th Ave');
+    expect(streetName(undefined)).toBe('');
   });
   it('uses the brand where the operator publishes internal labels', () => {
     expect(storeLabel({name: 'Danville Store Pickup', brandId: 'salvation-army'})).toBe('Salvation Army');
