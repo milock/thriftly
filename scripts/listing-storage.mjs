@@ -4,6 +4,7 @@
  *   node scripts/listing-storage.mjs pull            listings and earlier summaries
  *   node scripts/listing-storage.mjs push            summaries
  *   node scripts/listing-storage.mjs push-listings   listings, after a new pull
+ *   node scripts/listing-storage.mjs pull-index | push-index   the log of the daily Google index check
  * In GitHub Actions the job signs in by itself (permissions: id-token: write).
  * Elsewhere set STORE_DATA_KEY_FILE to a file with a temporary upload key.
  */
@@ -13,6 +14,7 @@ import {gunzipSync, gzipSync} from 'node:zlib';
 
 const SERVICE = process.env.STORE_DATA_URL ?? 'https://thriftly-store-data-mikejlock-7959s-projects.vercel.app/api/link';
 const ROOT = '.cache/dataforseo', SUMMARIES = `${ROOT}/summaries.json`;
+const INDEX = '.cache/search-index/state.json';
 const PULLED = ['us.json', 'us-goodwill.json', 'looked-up.json', 'look-ups.json'];
 
 async function signIn() {
@@ -54,4 +56,11 @@ if (command === 'pull') {
   await upload('summaries.json.gz', gzipSync(readFileSync(SUMMARIES)));
 } else if (command === 'push-listings') {
   await upload('listings.tar.gz', execFileSync('tar', ['-C', ROOT, '-czf', '-', ...PULLED], {maxBuffer: 1e9}));
-} else throw new Error('Use pull, push or push-listings.');
+} else if (command === 'pull-index') {
+  const state = await download('search-index.json.gz');
+  mkdirSync('.cache/search-index', {recursive: true});
+  if (state) writeFileSync(INDEX, gunzipSync(state));
+  console.log(state ? 'Earlier log found.' : 'No earlier log.');
+} else if (command === 'push-index') {
+  await upload('search-index.json.gz', gzipSync(readFileSync(INDEX)));
+} else throw new Error('Use pull, push, push-listings, pull-index or push-index.');

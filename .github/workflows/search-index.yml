@@ -1,0 +1,45 @@
+name: Google index check
+
+# Every day: sends Google the sitemap again, checks up to 2,000 pages, and shows the running log
+# and today's ten pages to request by hand on the run's summary page.
+# It does nothing until the secret GOOGLE_SEARCH_CONSOLE_KEY exists.
+
+on:
+  schedule:
+    - cron: "41 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # signs in to the private storage helper
+
+concurrency:
+  group: search-index
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GOOGLE_SEARCH_CONSOLE_KEY: ${{ secrets.GOOGLE_SEARCH_CONSOLE_KEY }}
+    steps:
+      - name: Look for the Google key
+        id: key
+        run: |
+          if [ -n "$GOOGLE_SEARCH_CONSOLE_KEY" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "Waiting for the secret GOOGLE_SEARCH_CONSOLE_KEY." >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.key.outputs.ready
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.key.outputs.ready
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+        if: steps.key.outputs.ready
+      - run: node scripts/listing-storage.mjs pull-index
+        if: steps.key.outputs.ready
+      - run: node --import tsx scripts/check-search-index.ts
+        if: steps.key.outputs.ready
+      - run: node scripts/listing-storage.mjs push-index
+        if: steps.key.outputs.ready
