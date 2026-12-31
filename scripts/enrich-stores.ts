@@ -4,6 +4,7 @@
  * left out. Finished stores are kept, so a later run only pays for new or changed ones.
  *
  *   npx tsx scripts/enrich-stores.ts --in .cache/dataforseo/san-diego.json --limit 5          now, one by one
+ *   add --count to see how many are waiting without calling Claude, --show to print the results
  *   npx tsx scripts/enrich-stores.ts --in .cache/dataforseo/us.json --batch --max-usd 10      half price, within a day
  *
  * Reads ANTHROPIC_API_KEY, or a sign-in made with `ant auth login`.
@@ -91,14 +92,19 @@ async function main() {
   const output: Output = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {spentUsd: 0, stores: {}, rejected: {}};
   const save = () => { writeFileSync(`${path}.tmp`, JSON.stringify(output, null, 1)); renameSync(`${path}.tmp`, path); };
 
-  const jobs: Job[] = (JSON.parse(readFileSync(input, 'utf8')).stores as ListedStore[])
+  // A pull holds its stores under "stores"; the built database is the list itself.
+  const data = JSON.parse(readFileSync(input, 'utf8')) as ListedStore[] | {stores: ListedStore[]};
+  const waiting: Job[] = (Array.isArray(data) ? data : data.stores)
     .filter(store => (!only || store.cid === only) && worthEnriching(store))
     .map(store => {
       const facts = storeFacts(store);
       return {store, facts, key: createHash('sha256').update(JSON.stringify([MODEL, SYSTEM, facts])).digest('hex').slice(0, 16)};
     })
-    .filter(job => output.stores[job.store.cid]?.key !== job.key).slice(0, limit);
-  const client = new Anthropic();
+    .filter(job => output.stores[job.store.cid]?.key !== job.key);
+  if (Number.isNaN(limit) || !(maxUsd > 0)) throw new Error('--limit and --max-usd must be numbers.');
+  // A small run takes stores from the whole list, not only its first state.
+  const step = Math.max(1, waiting.length / limit);
+  const jobs = Array.from({length: Math.min(waiting.length, limit)}, (_, i) => waiting[Math.floor(i * step)]);
   let spent = 0;
 
   /** Sends one round and returns the jobs that need another try, with the reasons. */
@@ -136,10 +142,16 @@ async function main() {
     return failed;
   }
 
+  if (process.argv.includes('--count')) { console.log(JSON.stringify({waiting: waiting.length, chosen: jobs.length, from: new Set(jobs.map(job => job.store.region)).size})); return; }
+  const client = new Anthropic();
   const second = await round(jobs.map(job => ({job})));
   const left = second.length ? await round(second) : [];
   for (const {job, problems} of left) output.rejected[job.store.cid] = problems;
   save();
+  if (process.argv.includes('--show')) for (const {store} of jobs) {
+    const text = output.stores[store.cid]?.text;
+    console.log(`\n${store.name}, ${store.city}\n${text ? [text.summary, ...text.goodToKnow.map(item => `- ${item.tip}`)].join('\n') : `Left out: ${(output.rejected[store.cid] ?? ['not reached']).join(' ')}`}`);
+  }
   console.log(JSON.stringify({path, asked: jobs.length, retried: second.length, rejected: left.length, saved: Object.keys(output.stores).length, spentUsd: +spent.toFixed(6)}));
 }
 

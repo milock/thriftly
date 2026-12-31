@@ -1,0 +1,55 @@
+name: Write store summaries
+
+# Started by hand, or when this file changes on the branch below. Reads listings from private
+# storage, writes short summaries with a small Claude model and saves them back. The site does
+# not change. Logs of a public repository are public, so the job prints finished summaries and
+# totals, never raw listings.
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: How many stores, spread across the country
+        default: "50"
+        required: true
+      max_usd:
+        description: Most to spend on Claude in this run, in dollars
+        default: "1"
+        required: true
+  push:
+    branches: [claude/sharp-cannon-ft5k6e]
+    paths: [.github/workflows/write-summaries.yml]
+
+concurrency:
+  group: write-summaries
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # signs in to private storage; no storage key is kept here
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - name: Get listings from private storage
+        run: node scripts/listing-storage.mjs pull
+      - name: Build the store database
+        run: node --import tsx scripts/build-store-database.ts --in us,us-goodwill,looked-up
+      - name: Write summaries
+        run: node --import tsx scripts/enrich-stores.ts --in .cache/dataforseo/database/stores.json --out .cache/dataforseo/summaries.json --limit "$LIMIT" --max-usd "$MAX_USD" --show
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LIMIT: ${{ inputs.limit || '50' }}
+          MAX_USD: ${{ inputs.max_usd || '1' }}
+      - name: Save summaries to private storage
+        if: always()
+        run: test ! -f .cache/dataforseo/summaries.json || node scripts/listing-storage.mjs push
