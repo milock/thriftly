@@ -1,12 +1,13 @@
-import {isLocale} from '@/i18n/routing';
+import {isLocale, locales} from '@/i18n/routing';
+import {BRANDS} from '@/lib/brands';
 import {linkImage} from '@/lib/link-image';
 import {sitePage} from '@/lib/site-page';
 
-// Drawn when a link is first shared and then kept until the next deployment. Drawing all of
-// them ahead of time would add thousands of images to every build.
+// The country maps are the most shared and the slowest to draw, so the build draws those few.
+// Every other image is drawn when its link is first shared and kept until the next deployment.
 export const dynamic = 'force-static';
 export function generateStaticParams() {
-  return [];
+  return locales.flatMap(locale => [{path: [`${locale}.png`]}, ...BRANDS.map(brand => ({path: [locale, `${brand.id}.png`]}))]);
 }
 
 /** /og/en.png is the home page, /og/es/goodwill/tampa-fl.png is the Spanish page for Tampa. */

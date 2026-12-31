@@ -93,10 +93,19 @@ function Frame({rtl, words, picture, column}: {rtl: boolean; words: ReactNode[];
 type Box = {left: number; top: number; width: number; height: number};
 const dots = (points: readonly Point[], size: number, color: string) => points.length ? <path d={dotPath(points)} stroke={color} strokeWidth={size} strokeLinecap="round" fill="none"/> : null;
 
+const countryDots = new Map<string, Point[]>();
+/** Finding room for a few thousand dots takes about a second, and each language draws the same ones. */
+function place(stores: readonly ScoredStore[]): Point[] {
+  const key = `${stores.length} ${stores[0]?.id} ${stores.at(-1)?.id}`, known = countryDots.get(key);
+  if (known) return known;
+  const points = spread(stores.flatMap(store => { const at = projectCountry(store.location); return at ? [at] : []; }), 9, {...COUNTRY, margin: 8}, {reach: 14});
+  countryDots.set(key, points);
+  return points;
+}
+
 /** The country, with the page's own stores in ink over all the others. */
 function countryPicture(stores: readonly ScoredStore[], box: Box): ReactNode {
   const mine = new Set(stores.map(store => store.id));
-  const place = (list: readonly ScoredStore[]) => spread(list.flatMap(store => { const at = projectCountry(store.location); return at ? [at] : []; }), 9, {...COUNTRY, margin: 8}, {reach: 14});
   const others = allBundledStores().filter(store => !mine.has(store.id));
   return <svg width={box.width} height={box.height} viewBox={`0 0 ${COUNTRY.width} ${COUNTRY.height}`} style={{position: 'absolute', left: box.left, top: box.top}}>
     {dots(place(others), 11, DOT)}{dots(place(stores), stores.length > 600 ? 12 : stores.length > 3 ? 17 : 38, INK)}

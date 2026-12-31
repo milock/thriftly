@@ -18,9 +18,10 @@ import {BRANDS, getBrand, storeBrandId, type StoreBrand} from '@/lib/brands';
 import {citiesInState, CITIES} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
 import {mostShowHours} from '@/lib/city-pages';
+import {haversineMiles} from '@/lib/distance';
 import {formatPhone} from '@/lib/format';
 import {parseHours, summarizeWeek} from '@/lib/hours';
-import {locateBundledStores} from '@/lib/locate';
+import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {sitePage, tally, withHours, type SitePage} from '@/lib/site-page';
 import {storeLabel} from '@/lib/store-link';
 import {fitTitle} from '@/lib/title-width';
@@ -31,8 +32,16 @@ const MESSAGES = {en, es, 'zh-Hans': zhHans, 'zh-Hant': zhHant, tl, vi, ar} sati
 const UI = {en: uiEn, es: uiEs, 'zh-Hans': uiZhHans, 'zh-Hant': uiZhHant, tl: uiTl, vi: uiVi, ar: uiAr} satisfies Record<Locale, unknown>;
 
 type Values = Record<string, string | number>;
-export function metaTranslator(locale: string) {
+const translators = new Map<Locale, ReturnType<typeof createWords>>();
+/** One per language, because it keeps each sentence once it has parsed it. */
+export function metaTranslator(locale: string): ReturnType<typeof createWords> {
   const language: Locale = isLocale(locale) ? locale : 'en';
+  const known = translators.get(language) ?? createWords(language);
+  translators.set(language, known);
+  return known;
+}
+
+function createWords(language: Locale) {
   const t = createTranslator({locale: language, messages: MESSAGES[language] as Record<string, unknown>, timeZone: 'UTC'}) as unknown as {(key: string, values?: Values): string; raw: (key: string) => unknown};
   return {
     t,
@@ -140,7 +149,8 @@ function storeWords(store: ScoredStore, locale: string): PageWords | null {
   const label = storeLabel(store), week = weekly(store.openingHours);
   const facts = week ? store.phone ? 'titleHoursPhone' : 'titleHours' : store.phone ? 'titlePhone' : 'titlePlain';
   const address = [store.street, store.locality, [store.region, store.sourceTags?.['addr:postcode']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const nearby = locateBundledStores(store.location, NEARBY_MILES).filter(other => other.id !== store.id).length;
+  const {lat} = store.location, degrees = NEARBY_MILES / 68;
+  const nearby = allBundledStores().filter(other => other.id !== store.id && Math.abs(other.location.lat - lat) < degrees && haversineMiles(store.location, other.location) <= NEARBY_MILES).length;
   return {
     title: title(`store.${facts}`, {store: label, place: [streetOnly(store.street), store.locality].filter(Boolean).join(', ')}),
     description: describe([
