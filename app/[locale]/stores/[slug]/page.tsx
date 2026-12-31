@@ -104,11 +104,13 @@ export default async function StorePage({ params }: { params: Promise<Params> })
   const { factors } = store.score;
   const hasArea = !closed && hasNeighborhoodBaseline(store.score);
   const income = factors.medianHouseholdIncome.value, home = factors.medianHomeValue.value;
-  const rounded = (value: number, step: number) => formatCurrency(Math.round(value / step) * step, { locale });
+  // Arabic text would otherwise turn "US$" around.
+  const money = (value: number) => locale === "ar" ? `\u2066${formatCurrency(value, { locale })}\u2069` : formatCurrency(value, { locale });
+  const rounded = (value: number, step: number) => money(Math.round(value / step) * step);
   const figures = [
-    { label: t("medianHouseholdIncome"), value: income === null ? null : formatCurrency(income, { locale }) },
-    { label: t("medianHomeValue"), value: home === null ? null : formatCurrency(home, { locale }) },
-    { label: t("medianGrossRent"), value: factors.medianGrossRent.value === null ? null : t("monthly", { amount: formatCurrency(factors.medianGrossRent.value, { locale }) }) },
+    { label: t("medianHouseholdIncome"), value: income === null ? null : money(income) },
+    { label: t("medianHomeValue"), value: home === null ? null : money(home) },
+    { label: t("medianGrossRent"), value: factors.medianGrossRent.value === null ? null : t("monthly", { amount: money(factors.medianGrossRent.value) }) },
     { label: t("pctBachelorsPlus"), value: factors.pctBachelorsPlus.value === null ? null : formatPercent(factors.pctBachelorsPlus.value, locale) },
     { label: t("score"), value: `${formatCount(Math.round(store.score.total), locale)}/${formatCount(100, locale)}` },
   ].filter(figure => figure.value !== null);
