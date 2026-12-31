@@ -63,6 +63,13 @@ const nextConfig: NextConfig = {
       "./data/google-place-ids.json",
     ],
   },
+  async rewrites() {
+    // Every store page has a Markdown copy at the same address plus ".md".
+    return [
+      {source: "/stores/examples/:slug([a-z0-9-]+)\\.md", destination: "/md/stores/examples/:slug"},
+      {source: "/stores/:slug([a-z0-9-]+)\\.md", destination: "/md/stores/:slug"},
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

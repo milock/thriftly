@@ -39,11 +39,11 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     const values = { store: label, place: [store.street, store.locality].filter(Boolean).join(", ") };
     const gone = store.closure === "permanent";
     // A store that is gone leaves search engines. Its page stays for people who follow an old link.
-    return pageMetadata(t(gone ? "closedTitle" : "pausedTitle", values), t(gone ? "closedDescription" : "pausedDescription", values), `/stores/${slug}`, !gone, locale);
+    return pageMetadata(t(gone ? "closedTitle" : "pausedTitle", values), t(gone ? "closedDescription" : "pausedDescription", values), `/stores/${slug}`, !gone, locale, `/stores/${slug}.md`);
   }
   const title = t(store.phone ? "title" : "titleNoPhone", { store: label, place: [store.street, store.locality].filter(Boolean).join(", ") });
   const description = t(store.phone ? "description" : "descriptionNoPhone", { store: label, place: [store.street, store.locality, store.region].filter(Boolean).join(", ") });
-  return pageMetadata(title, description, `/stores/${slug}`, true, locale);
+  return pageMetadata(title, description, `/stores/${slug}`, true, locale, `/stores/${slug}.md`);
 }
 
 export default async function StorePage({ params }: { params: Promise<Params> }) {

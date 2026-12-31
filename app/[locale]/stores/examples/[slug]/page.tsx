@@ -12,8 +12,9 @@ import { sizedPhoto, usablePhoto } from "@/components/store-page/photo-link";
 import { ReviewProfiles } from "@/components/store-page/review-profiles";
 import { StoreMap } from "@/components/store-page/store-map";
 import { StorePhoto } from "@/components/store-page/store-photo";
-import data from "@/data/examples/enriched-stores.json";
-import { holidayDays, photoStillWorks, type Enrichment, type ListedStore } from "@/lib/enriched-store";
+import { EXAMPLES, type Example } from "@/lib/example-stores";
+import { closure, fullAddress, shortName } from "@/lib/listed-store";
+import { holidayDays, photoStillWorks, type ListedStore } from "@/lib/enriched-store";
 import { directionsUrl, formatDistance, formatPhone, safeWebsiteUrl, telUrl } from "@/lib/format";
 import { parseHours } from "@/lib/hours";
 import { localFirst } from "@/lib/local-shops";
@@ -25,16 +26,6 @@ import { cn } from "@/lib/utils";
 
 // EXAMPLE of a store page built from the new listings database. English only, kept out of
 // search and sitemaps. It moves into stores/[slug] once the national data is in.
-type Nearby = Pick<ListedStore, "cid" | "name" | "street" | "city" | "location" | "placeId" | "rating" | "reviewCount" | "openingHours" | "image" | "sourceUpdatedAt"> & { local: boolean; miles: number };
-type Example = { store: ListedStore; local: boolean; timezone: string; text?: Enrichment; reviewProfiles?: ReviewProfile[]; nearby: Nearby[] };
-const FULL = data as unknown as Record<string, Example>;
-const BASE = FULL["ob-thrift-ocean-beach"];
-/** The same shop with parts taken away, to see that the page closes up around what is missing. */
-const EXAMPLES: Record<string, Example> = {
-  ...FULL,
-  "photo-expired": { ...BASE, store: { ...BASE.store, image: "https://lh3.googleusercontent.com/p/expired=w408-h408-k-no" }, nearby: BASE.nearby.map(other => ({ ...other, image: undefined })) },
-  "name-and-street-only": { ...BASE, text: undefined, reviewProfiles: undefined, nearby: [], store: { cid: BASE.store.cid, name: BASE.store.name, street: BASE.store.street, city: BASE.store.city, region: BASE.store.region, zip: BASE.store.zip, location: BASE.store.location } as ListedStore },
-};
 type Params = { slug: string; locale: string };
 
 export const dynamicParams = false;
@@ -44,11 +35,6 @@ const withoutNumber = (street?: string) => street?.replace(/^\d+\s/, "").replace
 const count = (value: number) => value.toLocaleString("en-US");
 const plural = (value: number, word: string) => `${count(value)} ${word}${value === 1 ? "" : "s"}`;
 const list = (items: string[]) => new Intl.ListFormat("en").format(items);
-/** The listing often repeats the city after a dash. The address says it already. */
-const shortName = ({ name, city }: Pick<ListedStore, "name" | "city">) => city && new RegExp(`\\s[-–]\\s${city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`).test(name) ? name.slice(0, -city.length - 3) : name;
-const fullAddress = (store: ListedStore) => [store.street, store.city, [toStateAbbr(store.region) ?? store.region, store.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
-/** A shop that is not trading. Its page stays for people who look it up, but never in search results. */
-const closure = (store: ListedStore) => store.status === "closed_forever" ? "for good" : store.status === "temporarily_closed" ? "for now" : null;
 /** Says only what the page has, so a bare listing never promises hours or a phone number. */
 function plainDescription({ store, nearby }: Example) {
   const closed = closure(store);
@@ -69,7 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { slug, locale } = await params;
   const example = EXAMPLES[slug];
   if (!example) notFound();
-  return pageMetadata(pageTitle(example), example.text?.searchDescription ?? plainDescription(example), `/stores/examples/${slug}`, false, locale);
+  return pageMetadata(pageTitle(example), example.text?.searchDescription ?? plainDescription(example), `/stores/examples/${slug}`, false, locale, `/stores/examples/${slug}.md`);
 }
 
 const BUTTON = "inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[scale,background-color] duration-100 ease-out motion-safe:active:scale-[0.97]";
@@ -177,6 +163,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
     <div className="flex min-h-dvh flex-col">
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
         ...(city && local ? [{ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: city.name, item: SITE_URL + city.href }, { "@type": "ListItem", position: 2, name }] }] : []),
+        { "@type": "WebPage", "@id": `${SITE_URL}/stores/examples/${slug}`, url: `${SITE_URL}/stores/examples/${slug}`, name: pageTitle(example), inLanguage: "en", isPartOf: { "@id": `${SITE_URL}#website` }, mainEntity: { "@id": `${SITE_URL}/stores/examples/${slug}#store` }, ...(store.sourceUpdatedAt ? { dateModified: store.sourceUpdatedAt.slice(0, 10) } : {}) },
         listedStoreSchema(store, { name, holidays, url: `${SITE_URL}/stores/examples/${slug}`, description: text?.summary ?? plainDescription(example), image: photo && photoStillWorks(store.sourceUpdatedAt) ? sizedPhoto(photo, 1200, 675) : undefined }),
       ] }} />
       <CityHeader />

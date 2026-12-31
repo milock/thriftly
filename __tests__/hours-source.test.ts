@@ -45,9 +45,11 @@ it('describes hours and phone in structured data only when known', () => {
   expect(storeSchema(store)).not.toHaveProperty('openingHoursSpecification');
   expect(storeSchema(store)).not.toHaveProperty('telephone');
   const known = storeSchema({...store, phone: '+1 813-555-0100', openingHours: 'Mo-Sa 09:00-21:00; Su 10:00-18:00'}, 'Goodwill, Tampa');
-  expect(known).toMatchObject({name: 'Goodwill, Tampa', telephone: '+1 813-555-0100'});
+  expect(known).toMatchObject({name: 'Goodwill, Tampa', telephone: '+18135550100', url: 'https://www.thriftly.xyz/stores/goodwill-1-main-st-tampa-fl', brand: {name: 'Goodwill'}});
   expect(known.openingHoursSpecification).toEqual([
     {'@type': 'OpeningHoursSpecification', opens: '09:00', closes: '21:00', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']},
     {'@type': 'OpeningHoursSpecification', opens: '10:00', closes: '18:00', dayOfWeek: ['Sunday']},
   ]);
+  expect(storeSchema({...store, website: 'https://example.org', openingHours: 'Mo-Sa 09:00-21:00'})).toMatchObject({sameAs: ['https://example.org/'],
+    openingHoursSpecification: [{}, {opens: '00:00', closes: '00:00', dayOfWeek: ['Sunday']}]});
 });
