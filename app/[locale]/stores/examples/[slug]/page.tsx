@@ -8,6 +8,7 @@ import { HoursChart } from "@/components/store-page/hours-chart";
 import { LocalMark } from "@/components/store-page/local-mark";
 import { ListingStatus, NearbyStatus } from "@/components/store-page/listing-status";
 import { sizedPhoto, usablePhoto } from "@/components/store-page/photo-link";
+import { ReviewProfiles } from "@/components/store-page/review-profiles";
 import { StoreMap } from "@/components/store-page/store-map";
 import { StorePhoto } from "@/components/store-page/store-photo";
 import data from "@/data/examples/enriched-stores.json";
@@ -15,6 +16,7 @@ import { holidayDays, photoStillWorks, type Enrichment, type ListedStore } from 
 import { directionsUrl, formatDistance, formatPhone, safeWebsiteUrl, telUrl } from "@/lib/format";
 import { parseHours } from "@/lib/hours";
 import { localFirst } from "@/lib/local-shops";
+import { combinedRating, googleReviewsUrl, type ReviewProfile } from "@/lib/review-profiles";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { listedStoreSchema } from "@/lib/store-schema";
 import { toStateAbbr } from "@/lib/us-states";
@@ -23,14 +25,14 @@ import { cn } from "@/lib/utils";
 // EXAMPLE of a store page built from the new listings database. English only, kept out of
 // search and sitemaps. It moves into stores/[slug] once the national data is in.
 type Nearby = Pick<ListedStore, "cid" | "name" | "street" | "city" | "location" | "placeId" | "rating" | "reviewCount" | "openingHours" | "image" | "sourceUpdatedAt"> & { local: boolean; miles: number };
-type Example = { store: ListedStore; local: boolean; timezone: string; text?: Enrichment; nearby: Nearby[] };
+type Example = { store: ListedStore; local: boolean; timezone: string; text?: Enrichment; reviewProfiles?: ReviewProfile[]; nearby: Nearby[] };
 const FULL = data as unknown as Record<string, Example>;
 const BASE = FULL["ob-thrift-ocean-beach"];
 /** The same shop with parts taken away, to see that the page closes up around what is missing. */
 const EXAMPLES: Record<string, Example> = {
   ...FULL,
   "photo-expired": { ...BASE, store: { ...BASE.store, image: "https://lh3.googleusercontent.com/p/expired=w408-h408-k-no" }, nearby: BASE.nearby.map(other => ({ ...other, image: undefined })) },
-  "name-and-street-only": { ...BASE, text: undefined, nearby: [], store: { cid: BASE.store.cid, name: BASE.store.name, street: BASE.store.street, city: BASE.store.city, region: BASE.store.region, zip: BASE.store.zip, location: BASE.store.location } as ListedStore },
+  "name-and-street-only": { ...BASE, text: undefined, reviewProfiles: undefined, nearby: [], store: { cid: BASE.store.cid, name: BASE.store.name, street: BASE.store.street, city: BASE.store.city, region: BASE.store.region, zip: BASE.store.zip, location: BASE.store.location } as ListedStore },
 };
 type Params = { slug: string; locale: string };
 
@@ -116,8 +118,10 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
   const topics = Object.entries(store.reviewTopics ?? {}).sort((a, b) => b[1] - a[1]).filter(([, value]) => value >= 3).slice(0, 6);
   const stars = ["5", "4", "3", "2", "1"].map(star => ({ star, value: store.ratingDistribution?.[star] ?? 0 }));
   const total = stars.reduce((sum, row) => sum + row.value, 0);
+  const profiles: ReviewProfile[] = example.reviewProfiles ?? (store.placeId && store.rating && store.reviewCount ? [{ site: "Google", url: googleReviewsUrl(store.placeId), rating: store.rating, count: store.reviewCount, checkedAt: store.sourceUpdatedAt?.slice(0, 10) ?? "" }] : []);
+  const overall = combinedRating(profiles);
   // A chart and a large number over one or two opinions would overstate what is known.
-  const showRatings = total >= 5 && !!store.rating;
+  const showRatings = !!overall && overall.count >= 5;
   const access = Object.values(store.attributes ?? {}).flat();
   const hasAccess = (part: string) => access.includes(`has_wheelchair_accessible_${part}`);
   const accessText = hasAccess("entrance") && hasAccess("parking") ? "Wheelchair accessible entrance and parking" : hasAccess("entrance") ? "Wheelchair accessible entrance" : hasAccess("parking") ? "Wheelchair accessible parking" : null;
@@ -142,9 +146,9 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
                 : <ListingStatus hours={store.openingHours} timezone={timezone} holidays={holidays} canAsk={!!(store.phone || website)} className="mt-4" />}
               {address && <p className="mt-3 text-lg">{address}</p>}
               {local && <LocalMark className="mt-1 text-lg">Local shop, not part of a chain</LocalMark>}
-              {!!store.rating && !!store.reviewCount && (showRatings
-                ? <p><a href="#ratings" className="inline-flex min-h-11 items-center gap-1.5 text-lg underline decoration-foreground/30 underline-offset-4 hover:decoration-current"><Star className="size-[1em] fill-current" aria-hidden />{store.rating.toFixed(1)} from {plural(store.reviewCount, "Google rating")}</a></p>
-                : <p className="mt-1 flex items-center gap-1.5 text-lg"><Star className="size-[1em] fill-current" aria-hidden />{store.rating.toFixed(1)} from {plural(store.reviewCount, "Google rating")}</p>)}
+              {overall && (showRatings
+                ? <p><a href="#ratings" className="inline-flex min-h-11 items-center gap-1.5 text-lg underline decoration-foreground/30 underline-offset-4 hover:decoration-current"><Star className="size-[1em] fill-current" aria-hidden />{overall.rating.toFixed(1)} ({plural(overall.count, "review")})</a></p>
+                : <p className="mt-1 flex items-center gap-1.5 text-lg"><Star className="size-[1em] fill-current" aria-hidden />{overall.rating.toFixed(1)} ({plural(overall.count, "review")})</p>)}
               <div className={cn("flex flex-wrap gap-2", showRatings ? "mt-4" : "mt-6")}>
                 <a href={directionsUrl(place)} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-foreground px-6 text-background hover:bg-foreground/90 active:bg-foreground/80 max-sm:flex-1`}><Navigation className="size-4" aria-hidden />{t("directions")}</a>
                 {store.phone && <a href={telUrl(store.phone)} className={`${BUTTON} bg-foreground/[0.07] px-4 hover:bg-foreground/[0.11] active:bg-foreground/[0.15] sm:px-5 max-sm:flex-1`}><Phone className="size-4" aria-hidden /><span className="sr-only">{t("call")} </span>{formatPhone(store.phone)}</a>}
@@ -171,23 +175,26 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
             </Section>}
           </div>}
 
-          {showRatings && (
-            <section id="ratings" className="mt-14 grid scroll-mt-20 gap-x-16 gap-y-10 lg:mt-20 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          {profiles.length > 0 && (
+            <section id="ratings" className="mt-14 scroll-mt-20 lg:mt-20">
+              <h2 className="text-2xl font-semibold tracking-tight">Reviews</h2>
+              <div className="mt-4 grid items-start gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
+                <div>
+                  {overall && showRatings && <p className="flex flex-wrap items-baseline gap-x-3 gap-y-2"><span className="tabular text-6xl font-semibold leading-none tracking-[-0.04em]">{overall.rating.toFixed(1)}</span><span className="text-[1.0625rem]">out of 5, from {plural(overall.count, "review")} on {list(overall.sites)}</span></p>}
+                  <div className={overall && showRatings ? "mt-5" : undefined}><ReviewProfiles profiles={profiles} name={name} /></div>
+                </div>
+                {total >= 5 && <div>
+                  <h3 className="text-[1.0625rem] font-medium">Stars given on Google</h3>
+                  <Bars label="Google ratings by number of stars" rows={stars.map(row => ({ name: plural(Number(row.star), "star"), value: row.value, text: count(row.value) }))} />
+                </div>}
+              </div>
               {/* The shop in its visitors' own subjects, set large. The counts say how often each comes up. */}
-              {topics.length > 0 && <div>
-                <h2 className="text-2xl font-semibold tracking-tight">What shoppers mention</h2>
-                <p className="mt-1 text-[0.9375rem]">And how many Google reviews bring it up</p>
-                <ul className="mt-5 flex flex-wrap gap-x-7 gap-y-2.5">
+              {topics.length > 0 && <div className="mt-10">
+                <h3 className="text-[1.0625rem] font-medium">What shoppers mention, and in how many Google reviews</h3>
+                <ul className="mt-4 flex flex-wrap gap-x-7 gap-y-2.5">
                   {topics.map(([topic, value]) => <li key={topic} className="flex items-baseline gap-2 text-[1.375rem] font-medium leading-[1.2] tracking-[-0.025em] sm:text-3xl sm:leading-[1.2]">{topic[0].toUpperCase() + topic.slice(1)}<span className="tabular text-[0.9375rem] font-normal tracking-normal">{count(value)}<span className="sr-only"> reviews</span></span></li>)}
                 </ul>
               </div>}
-              <div className={topics.length > 0 ? undefined : "grid items-start gap-x-16 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_24rem]"}>
-                <div>
-                  <h2 className="text-2xl font-semibold tracking-tight">Google ratings</h2>
-                  <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2"><span className="tabular text-6xl font-semibold leading-none tracking-[-0.04em]">{store.rating!.toFixed(1)}</span><span className="text-[1.0625rem]">out of 5, from {plural(total, "rating")}</span></p>
-                </div>
-                <Bars label="Google ratings by number of stars" rows={stars.map(row => ({ name: plural(Number(row.star), "star"), value: row.value, text: count(row.value) }))} />
-              </div>
             </section>
           )}
 
@@ -227,7 +234,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
           )}
 
           {city && <p className={others.length + locals.length > 0 ? "mt-5" : "mt-12"}><a href={city.href} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">All independent thrift stores in {store.city}</a></p>}
-          {store.sourceUpdatedAt && <p className="mt-10 max-w-prose text-[0.8125rem] leading-relaxed text-muted-foreground">This page uses the store’s Google listing, checked {new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${store.sourceUpdatedAt.slice(0, 10)}T00:00:00Z`))}.{text ? " AI wrote “What to expect” from that listing." : ""}</p>}
+          {store.sourceUpdatedAt && <p className="mt-10 max-w-prose text-[0.8125rem] leading-relaxed text-muted-foreground">This page uses the store’s Google listing, checked {new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${store.sourceUpdatedAt.slice(0, 10)}T00:00:00Z`))}.{text ? " AI wrote “What to expect” from that listing." : ""}{overall && overall.sites.length > 1 ? ` The rating combines ${list(overall.sites)}, and every review counts the same.` : ""}</p>}
         </article>
       </main>
       <CityFooter />
