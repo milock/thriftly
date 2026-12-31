@@ -17,6 +17,7 @@
   "closedUntilTomorrow": "Cerrado hasta mañana a las {time}",
   "closedUntilDay": "Cerrado hasta el {day}, {time}",
   "opensAt": "Abre a las {time}",
+  "holidayToday": "Festivo: el horario puede variar",
   "dayUnconfirmed": "Horario del {day} sin confirmar",
   "hoursNotListed": "Horario no indicado",
   "hoursBelow": "El horario está más abajo",

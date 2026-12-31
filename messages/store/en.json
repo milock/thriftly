@@ -17,6 +17,7 @@
   "closedUntilTomorrow": "Closed until {time} tomorrow",
   "closedUntilDay": "Closed until {time} {day}",
   "opensAt": "Opens at {time}",
+  "holidayToday": "Holiday hours may differ today",
   "dayUnconfirmed": "{day} hours not confirmed",
   "hoursNotListed": "Hours not listed",
   "hoursBelow": "Hours are listed below",

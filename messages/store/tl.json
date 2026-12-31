@@ -17,6 +17,7 @@
   "closedUntilTomorrow": "Sarado hanggang bukas, {time}",
   "closedUntilDay": "Sarado hanggang {day}, {time}",
   "opensAt": "Magbubukas nang {time}",
+  "holidayToday": "Holiday: baka iba ang oras",
   "dayUnconfirmed": "Hindi kumpirmado ang oras sa {day}",
   "hoursNotListed": "Walang nakalistang oras",
   "hoursBelow": "Nasa ibaba ang oras",

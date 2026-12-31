@@ -17,6 +17,7 @@
   "closedUntilTomorrow": "现已打烊，明天 {time} 开门",
   "closedUntilDay": "现已打烊，{day} {time} 开门",
   "opensAt": "{time} 开门",
+  "holidayToday": "节假日营业时间可能不同",
   "dayUnconfirmed": "{day}营业时间未确认",
   "hoursNotListed": "未列出营业时间",
   "hoursBelow": "营业时间见下方",

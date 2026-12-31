@@ -17,6 +17,7 @@
   "closedUntilTomorrow": "Đóng cửa đến {time} ngày mai",
   "closedUntilDay": "Đóng cửa đến {time} {day}",
   "opensAt": "Mở cửa lúc {time}",
+  "holidayToday": "Ngày lễ, giờ mở cửa có thể khác",
   "dayUnconfirmed": "Chưa xác nhận giờ mở cửa {day}",
   "hoursNotListed": "Chưa có giờ mở cửa",
   "hoursBelow": "Giờ mở cửa ở bên dưới",

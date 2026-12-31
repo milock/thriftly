@@ -20,7 +20,7 @@ export function ListingStatus({ hours, timezone, holidays, canAsk, className }: 
   // Keeps its place in the prerendered page; the week's hours carry the facts until then.
   if (!status) return <p className={line}><noscript>{t("hoursBelow")}</noscript></p>;
   const arrived = cn(line, "animate-in fade-in duration-200");
-  if (status.kind === "holiday") return <p className={arrived}>{ui("holidayHours")}</p>;
+  if (status.kind === "holiday") return <p className={arrived}>{t("holidayToday")}</p>;
   if (status.kind === "unconfirmed") return <p className={arrived}>{t("dayUnconfirmed", { day: dayName(status.day, locale) })}</p>;
   if (status.kind === "open") return <p data-open-status="open" className={cn(arrived, "text-brand")}>{status.allDay ? ui("allDay") : status.closesAt === 1440 ? t("openUntilMidnight") : t("openUntil", { time: clockTime(status.closesAt, locale) })}</p>;
   const { next } = status, time = next && clockTime(next.opensAt, locale);

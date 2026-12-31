@@ -17,6 +17,7 @@
   "closedUntilTomorrow": "مغلق حتى الغد الساعة {time}",
   "closedUntilDay": "مغلق حتى {day} الساعة {time}",
   "opensAt": "يفتح الساعة {time}",
+  "holidayToday": "قد يختلف الدوام اليوم للعطلة",
   "dayUnconfirmed": "ساعات يوم {day} غير مؤكدة",
   "hoursNotListed": "ساعات العمل غير مدرجة",
   "hoursBelow": "ساعات العمل مدرجة أدناه",
