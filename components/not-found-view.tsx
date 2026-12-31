@@ -18,9 +18,11 @@ export function NotFoundView() {
           <div>
             <h1 className="type-page max-w-[18ch]">{t("notFoundTitle")}</h1>
             <p className="mt-4 max-w-[48ch] text-lg leading-relaxed text-muted-foreground">{t("notFoundBody")}</p>
-            {/* Green, because finding a store is this page's one main action. */}
+            {/* Green, because finding a store is this page's one main action. In a form under 19rem wide
+                (a small phone, or enlarged text) the basis is huge, so the field takes a whole row and
+                both buttons move under it. In a wider one the basis is zero and all three share a row. */}
             <LocationSearch
-              className="mt-6 max-w-xl [&>[type=submit]]:bg-brand [&>[type=submit]]:text-brand-foreground [&>[type=submit]]:hover:bg-brand/90"
+              className="mt-6 max-w-xl flex-wrap [&>div]:max-w-full [&>div]:grow-[99] [&>div]:basis-[calc((19rem-100%)*999)] max-sm:[&>[type=submit]]:grow [&>[type=submit]]:bg-brand [&>[type=submit]]:text-brand-foreground [&>[type=submit]]:hover:bg-brand/90"
               onLocate={({ lat, lon }) => router.push(`/search?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`)}
             />
           </div>
