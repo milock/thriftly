@@ -49,6 +49,11 @@ describe('store pages', () => {
   });
   it('names a branch by its street, without the number', () => {
     expect(streetName('258 Livingston Street')).toBe('Livingston Street');
+    expect(streetName('15750 - 32nd Ave. N.')).toBe('32nd Ave. N.');
+    expect(streetName('3739 - A High Point Road')).toBe('High Point Road');
+    expect(streetName('45-934 Kamehameha Hwy')).toBe('Kamehameha Hwy');
+    expect(streetName('12B N. Main St')).toBe('N. Main St');
+    expect(streetName('5th Ave')).toBe('5th Ave');
     expect(streetName(undefined)).toBe('');
   });
   it('uses the brand where the operator publishes internal labels', () => {
