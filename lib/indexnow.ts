@@ -27,6 +27,7 @@ function storeDigest(store: ScoredStore): string {
     store.location.lat, store.location.lon, store.address ?? null, store.street ?? null,
     store.neighborhood ?? null, store.locality ?? null, store.region ?? null,
     store.openingHours ?? null, store.facilityType ?? null, store.website ?? null, store.phone ?? null,
+    store.sourceTags?.['addr:postcode'] ?? null, store.sourceTags?.store_categories ?? null,
     store.score?.total == null ? null : Math.round(store.score.total),
   ]);
 }
