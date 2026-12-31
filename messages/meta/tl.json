@@ -1,0 +1,117 @@
+{
+  "home": {
+    "title": [
+      "Mga thrift store na malapit sa iyo: oras at mapa"
+    ],
+    "description": "Hanapin sa isang mapa ang {count, number} thrift store sa US: {brands}. Tingnan ang oras, direksiyon at telepono. Libre, walang account."
+  },
+  "search": {
+    "title": [
+      "Maghanap ng thrift store ayon sa lungsod o ZIP code"
+    ],
+    "description": "Ilagay ang lungsod, ZIP code o address para makita sa mapa ang mga thrift store sa paligid, kasama ang layo, direksiyon, telepono, at oras kung nakalista."
+  },
+  "all": {
+    "title": [
+      "{count, number} thrift store sa US, ayon sa lungsod"
+    ],
+    "description": "{count, number} thrift store sa paligid ng {cities, number} lungsod sa US: {brands}. Pumili ng lungsod para sa address, telepono, direksiyon at oras."
+  },
+  "goodwill": {
+    "title": [
+      "Goodwill: {count, number} tindahan ayon sa estado at lungsod"
+    ],
+    "description": "{count, number} tindahan ng Goodwill sa US{known, select, all {, lahat may nakalistang oras} some {, {hours, number} ang may nakalistang oras} other {}}. Pumili ng estado at lungsod para sa address, telepono at direksiyon. Hindi kasama ang mga lugar na para lang sa donasyon."
+  },
+  "brand": {
+    "title": [
+      "{brand}: {count, number} tindahan ayon sa lungsod"
+    ],
+    "description": "{count, number} tindahan ng {brand} sa US{known, select, all {, lahat may nakalistang oras} some {, {hours, number} ang may nakalistang oras} other {}}. Pumili ng lungsod para sa address, telepono at direksiyon. Hindi kasama ang mga lugar na para lang sa donasyon."
+  },
+  "state": {
+    "title": [
+      "Goodwill sa {state}: {count, number} tindahan ayon sa lungsod",
+      "Goodwill sa {state}: {count, number} tindahan",
+      "Goodwill sa {state}"
+    ],
+    "description": "{count, number} tindahan ng Goodwill sa {state}{known, select, all {, lahat may nakalistang oras} some {, {hours, number} ang may nakalistang oras} other {}}. Magsimula sa {cities} para sa address, telepono at direksiyon."
+  },
+  "cityBrand": {
+    "titleHours": [
+      "{brand} malapit sa {place}: {count, number} tindahan, oras at direksiyon",
+      "{brand} malapit sa {place}: {count, number} tindahan at oras",
+      "{brand} malapit sa {place}: {count, number} tindahan",
+      "{brand} malapit sa {place}"
+    ],
+    "titlePhone": [
+      "{brand} malapit sa {place}: {count, number} tindahan, telepono at direksiyon",
+      "{brand} malapit sa {place}: {count, number} tindahan at mapa",
+      "{brand} malapit sa {place}: {count, number} tindahan",
+      "{brand} malapit sa {place}"
+    ],
+    "description": "{count, number} tindahan ng {brand} sa loob ng {radius, number} milya mula sa {place}. {hours, plural, =0 {} other {# ang may nakalistang oras.}}",
+    "descriptionAreas": "{count, number} tindahan ng {brand} sa loob ng {radius, number} milya mula sa {place}, sa {areas}. {hours, plural, =0 {} other {# ang may nakalistang oras.}}"
+  },
+  "cityAll": {
+    "titleHours": [
+      "{count, number} thrift store malapit sa {place}: oras at direksiyon",
+      "{count, number} thrift store malapit sa {place}: oras",
+      "{count, number} thrift store malapit sa {place}"
+    ],
+    "titlePhone": [
+      "{count, number} thrift store malapit sa {place}: telepono at direksiyon",
+      "{count, number} thrift store malapit sa {place}: mapa",
+      "{count, number} thrift store malapit sa {place}"
+    ],
+    "description": "{count, number} thrift store sa loob ng {radius, number} milya mula sa {place}: {brands}. {hours, plural, =0 {} other {# ang may nakalistang oras.}}"
+  },
+  "independent": {
+    "title": [
+      "{count, number} independiyenteng thrift store sa {place}"
+    ],
+    "description": "Mga thrift store malapit sa {place} na hindi bahagi ng chain: {names}.",
+    "names": "mga independiyenteng tindahan ({count, number})",
+    "shops": "mga independiyenteng tindahan"
+  },
+  "store": {
+    "titleHoursPhone": [
+      "{store} sa {place}: oras, telepono at direksiyon",
+      "{store} sa {place}: oras at telepono",
+      "{store} sa {place}: oras",
+      "{store} sa {place}"
+    ],
+    "titleHours": [
+      "{store} sa {place}: oras at direksiyon",
+      "{store} sa {place}: oras",
+      "{store} sa {place}"
+    ],
+    "titlePhone": [
+      "{store} sa {place}: telepono at direksiyon",
+      "{store} sa {place}: telepono",
+      "{store} sa {place}"
+    ],
+    "titlePlain": [
+      "{store} sa {place}: direksiyon",
+      "{store} sa {place}"
+    ],
+    "where": "{store}, {address}.",
+    "hours": "Karaniwang oras: {hours}.",
+    "hoursDaily": "May oras para sa bawat araw.",
+    "phone": "Telepono: {phone}.",
+    "nearby": "{count, number} pang thrift store sa loob ng {radius, number} milya."
+  },
+  "tail": "Mga address, telepono at direksiyon.",
+  "share": {
+    "home": "Hanapin ang thrift store na malapit sa iyo",
+    "all": "Mga thrift store ayon sa lungsod",
+    "cityAll": "Mga thrift store malapit sa {place}",
+    "cityBrand": "{brand} malapit sa {place}",
+    "state": "Mga tindahan ng Goodwill sa {place}",
+    "independent": "Mga independiyenteng thrift store malapit sa {place}",
+    "stores": "{count, number} tindahan",
+    "country": "{count, number} tindahan sa US",
+    "within": "{count, number} tindahan sa loob ng {radius, number} milya",
+    "usualHours": "Karaniwang oras"
+  }
+}

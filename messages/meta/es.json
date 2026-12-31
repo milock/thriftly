@@ -1,0 +1,116 @@
+{
+  "home": {
+    "title": [
+      "Tiendas de segunda mano cerca de ti: horarios y mapa"
+    ],
+    "description": "Encuentra {count, number} tiendas de segunda mano de EE. UU. en un solo mapa: {brands}. Consulta horarios, cómo llegar y teléfonos. Gratis y sin cuenta."
+  },
+  "search": {
+    "title": [
+      "Busca tiendas de segunda mano por ciudad o código postal"
+    ],
+    "description": "Escribe una ciudad, un código postal o una dirección para ver en el mapa las tiendas de segunda mano cercanas, con distancia, cómo llegar, teléfono y horario si se conoce."
+  },
+  "all": {
+    "title": [
+      "{count, number} tiendas de segunda mano en EE. UU., por ciudad"
+    ],
+    "description": "{count, number} tiendas de segunda mano en torno a {cities, number} ciudades de EE. UU.: {brands}. Elige una ciudad para ver direcciones, teléfonos y horarios."
+  },
+  "goodwill": {
+    "title": [
+      "Goodwill: {count, number} tiendas por estado y ciudad"
+    ],
+    "description": "{count, number} tiendas Goodwill en EE. UU.{known, select, all {, todas con horario} some {, {hours, number} con horario} other {}}. Elige un estado y una ciudad para ver direcciones, teléfonos y cómo llegar. Sin los centros que solo reciben donaciones."
+  },
+  "brand": {
+    "title": [
+      "{brand}: {count, number} tiendas por ciudad"
+    ],
+    "description": "{count, number} tiendas {brand} en EE. UU.{known, select, all {, todas con horario} some {, {hours, number} con horario} other {}}. Elige una ciudad para ver direcciones, teléfonos y cómo llegar. Sin los centros que solo reciben donaciones."
+  },
+  "state": {
+    "title": [
+      "{count, plural, one {# tienda} other {# tiendas}} Goodwill en {state}, por ciudad",
+      "{count, plural, one {# tienda} other {# tiendas}} Goodwill en {state}"
+    ],
+    "description": "{count, plural, one {# tienda Goodwill} other {# tiendas Goodwill}} en {state}{known, select, all {, todas con horario} some {, {hours, number} con horario} other {}}. Empieza por {cities} para ver direcciones, teléfonos y cómo llegar."
+  },
+  "cityBrand": {
+    "titleHours": [
+      "{brand} cerca de {place}: {count, plural, one {# tienda} other {# tiendas}}, horarios y mapa",
+      "{brand} cerca de {place}: {count, plural, one {# tienda} other {# tiendas}} y horarios",
+      "{brand} cerca de {place}: {count, plural, one {# tienda} other {# tiendas}}",
+      "{brand} cerca de {place}"
+    ],
+    "titlePhone": [
+      "{brand} cerca de {place}: {count, plural, one {# tienda} other {# tiendas}}, teléfonos y mapa",
+      "{brand} cerca de {place}: {count, plural, one {# tienda} other {# tiendas}} y mapa",
+      "{brand} cerca de {place}: {count, plural, one {# tienda} other {# tiendas}}",
+      "{brand} cerca de {place}"
+    ],
+    "description": "{count, plural, one {# tienda {brand}} other {# tiendas {brand}}} a menos de {radius, number} millas de {place}. {hours, plural, =0 {} one {# indica su horario.} other {# indican su horario.}}",
+    "descriptionAreas": "{count, plural, one {# tienda {brand}} other {# tiendas {brand}}} a menos de {radius, number} millas de {place}, en {areas}. {hours, plural, =0 {} one {# indica su horario.} other {# indican su horario.}}"
+  },
+  "cityAll": {
+    "titleHours": [
+      "{count, plural, one {# tienda} other {# tiendas}} de segunda mano cerca de {place}: horarios y mapa",
+      "{count, plural, one {# tienda} other {# tiendas}} de segunda mano cerca de {place}: horarios",
+      "{count, plural, one {# tienda} other {# tiendas}} de segunda mano cerca de {place}"
+    ],
+    "titlePhone": [
+      "{count, plural, one {# tienda} other {# tiendas}} de segunda mano cerca de {place}: teléfonos y mapa",
+      "{count, plural, one {# tienda} other {# tiendas}} de segunda mano cerca de {place}: mapa",
+      "{count, plural, one {# tienda} other {# tiendas}} de segunda mano cerca de {place}"
+    ],
+    "description": "{count, plural, one {# tienda de segunda mano} other {# tiendas de segunda mano}} a menos de {radius, number} millas de {place}: {brands}. {hours, plural, =0 {} one {# indica su horario.} other {# indican su horario.}}"
+  },
+  "independent": {
+    "title": [
+      "{count, plural, one {# tienda} other {# tiendas}} de segunda mano {count, plural, one {independiente} other {independientes}} en {place}"
+    ],
+    "description": "Tiendas de segunda mano cerca de {place} que no son de ninguna cadena: {names}.",
+    "names": "tiendas independientes ({count, number})",
+    "shops": "tiendas independientes"
+  },
+  "store": {
+    "titleHoursPhone": [
+      "{store} en {place}: horario, teléfono y cómo llegar",
+      "{store} en {place}: horario y teléfono",
+      "{store} en {place}: horario",
+      "{store} en {place}"
+    ],
+    "titleHours": [
+      "{store} en {place}: horario y cómo llegar",
+      "{store} en {place}: horario",
+      "{store} en {place}"
+    ],
+    "titlePhone": [
+      "{store} en {place}: teléfono y cómo llegar",
+      "{store} en {place}: teléfono",
+      "{store} en {place}"
+    ],
+    "titlePlain": [
+      "{store} en {place}: cómo llegar",
+      "{store} en {place}"
+    ],
+    "where": "{store}, {address}.",
+    "hours": "Horario habitual: {hours}.",
+    "hoursDaily": "Horario de cada día.",
+    "phone": "Teléfono: {phone}.",
+    "nearby": "{count, plural, one {# tienda de segunda mano más} other {# tiendas de segunda mano más}} a menos de {radius, number} millas."
+  },
+  "tail": "Direcciones, teléfonos y cómo llegar.",
+  "share": {
+    "home": "Encuentra una tienda de segunda mano cerca de ti",
+    "all": "Tiendas de segunda mano por ciudad",
+    "cityAll": "Tiendas de segunda mano cerca de {place}",
+    "cityBrand": "{brand} cerca de {place}",
+    "state": "Tiendas Goodwill en {place}",
+    "independent": "Tiendas de segunda mano independientes cerca de {place}",
+    "stores": "{count, plural, one {# tienda} other {# tiendas}}",
+    "country": "{count, number} tiendas en EE. UU.",
+    "within": "{count, plural, one {# tienda} other {# tiendas}} a menos de {radius, number} millas",
+    "usualHours": "Horario habitual"
+  }
+}

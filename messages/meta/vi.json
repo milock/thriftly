@@ -1,0 +1,117 @@
+{
+  "home": {
+    "title": [
+      "Cửa hàng đồ cũ gần bạn: giờ mở cửa và bản đồ"
+    ],
+    "description": "Tìm {count, number} cửa hàng đồ cũ trên khắp nước Mỹ trên một bản đồ: {brands}. Xem giờ mở cửa, chỉ đường và số điện thoại. Miễn phí, không cần tài khoản."
+  },
+  "search": {
+    "title": [
+      "Tìm cửa hàng đồ cũ theo thành phố, mã ZIP hoặc địa chỉ"
+    ],
+    "description": "Nhập thành phố, mã ZIP hoặc địa chỉ để xem các cửa hàng đồ cũ xung quanh trên bản đồ, kèm khoảng cách, chỉ đường, số điện thoại và giờ mở cửa nếu có."
+  },
+  "all": {
+    "title": [
+      "{count, number} cửa hàng đồ cũ tại Mỹ, theo thành phố"
+    ],
+    "description": "{count, number} cửa hàng đồ cũ quanh {cities, number} thành phố ở Mỹ: {brands}. Chọn thành phố để xem địa chỉ, chỉ đường, số điện thoại và giờ mở cửa nếu có."
+  },
+  "goodwill": {
+    "title": [
+      "Goodwill: {count, number} cửa hàng theo tiểu bang và thành phố"
+    ],
+    "description": "{count, number} cửa hàng Goodwill trên khắp nước Mỹ{known, select, all {, tất cả đều có giờ mở cửa} some {, {hours, number} nơi có giờ mở cửa} other {}}. Chọn tiểu bang và thành phố để xem địa chỉ, số điện thoại và chỉ đường. Không gồm nơi chỉ nhận quyên góp."
+  },
+  "brand": {
+    "title": [
+      "{brand}: {count, number} cửa hàng theo thành phố"
+    ],
+    "description": "{count, number} cửa hàng {brand} trên khắp nước Mỹ{known, select, all {, tất cả đều có giờ mở cửa} some {, {hours, number} nơi có giờ mở cửa} other {}}. Chọn thành phố để xem địa chỉ, số điện thoại và chỉ đường. Không gồm nơi chỉ nhận quyên góp."
+  },
+  "state": {
+    "title": [
+      "Goodwill tại {state}: {count, number} cửa hàng theo thành phố",
+      "Goodwill tại {state}: {count, number} cửa hàng",
+      "Goodwill tại {state}"
+    ],
+    "description": "{count, number} cửa hàng Goodwill tại {state}{known, select, all {, tất cả đều có giờ mở cửa} some {, {hours, number} nơi có giờ mở cửa} other {}}. Bắt đầu với {cities} để xem địa chỉ, số điện thoại và chỉ đường."
+  },
+  "cityBrand": {
+    "titleHours": [
+      "{brand} gần {place}: {count, number} cửa hàng, giờ mở cửa và chỉ đường",
+      "{brand} gần {place}: {count, number} cửa hàng và giờ mở cửa",
+      "{brand} gần {place}: {count, number} cửa hàng",
+      "{brand} gần {place}"
+    ],
+    "titlePhone": [
+      "{brand} gần {place}: {count, number} cửa hàng, điện thoại và chỉ đường",
+      "{brand} gần {place}: {count, number} cửa hàng và bản đồ",
+      "{brand} gần {place}: {count, number} cửa hàng",
+      "{brand} gần {place}"
+    ],
+    "description": "{count, number} cửa hàng {brand} trong vòng {radius, number} dặm quanh {place}. {hours, plural, =0 {} other {# nơi có giờ mở cửa.}}",
+    "descriptionAreas": "{count, number} cửa hàng {brand} trong vòng {radius, number} dặm quanh {place}, tại {areas}. {hours, plural, =0 {} other {# nơi có giờ mở cửa.}}"
+  },
+  "cityAll": {
+    "titleHours": [
+      "{count, number} cửa hàng đồ cũ gần {place}: giờ mở cửa và chỉ đường",
+      "{count, number} cửa hàng đồ cũ gần {place}: giờ mở cửa",
+      "{count, number} cửa hàng đồ cũ gần {place}"
+    ],
+    "titlePhone": [
+      "{count, number} cửa hàng đồ cũ gần {place}: điện thoại và chỉ đường",
+      "{count, number} cửa hàng đồ cũ gần {place}: bản đồ",
+      "{count, number} cửa hàng đồ cũ gần {place}"
+    ],
+    "description": "{count, number} cửa hàng đồ cũ trong vòng {radius, number} dặm quanh {place}: {brands}. {hours, plural, =0 {} other {# nơi có giờ mở cửa.}}"
+  },
+  "independent": {
+    "title": [
+      "{count, number} cửa hàng đồ cũ độc lập tại {place}"
+    ],
+    "description": "Các cửa hàng đồ cũ gần {place} không thuộc chuỗi nào: {names}.",
+    "names": "tiệm độc lập ({count, number})",
+    "shops": "các tiệm độc lập"
+  },
+  "store": {
+    "titleHoursPhone": [
+      "{store} tại {place}: giờ mở cửa, điện thoại và chỉ đường",
+      "{store} tại {place}: giờ mở cửa và điện thoại",
+      "{store} tại {place}: giờ mở cửa",
+      "{store} tại {place}"
+    ],
+    "titleHours": [
+      "{store} tại {place}: giờ mở cửa và chỉ đường",
+      "{store} tại {place}: giờ mở cửa",
+      "{store} tại {place}"
+    ],
+    "titlePhone": [
+      "{store} tại {place}: điện thoại và chỉ đường",
+      "{store} tại {place}: điện thoại",
+      "{store} tại {place}"
+    ],
+    "titlePlain": [
+      "{store} tại {place}: chỉ đường",
+      "{store} tại {place}"
+    ],
+    "where": "{store}, {address}.",
+    "hours": "Giờ mở cửa thường lệ: {hours}.",
+    "hoursDaily": "Có giờ mở cửa từng ngày.",
+    "phone": "Điện thoại: {phone}.",
+    "nearby": "{count, number} cửa hàng đồ cũ khác trong vòng {radius, number} dặm."
+  },
+  "tail": "Địa chỉ, số điện thoại và chỉ đường.",
+  "share": {
+    "home": "Tìm cửa hàng đồ cũ gần bạn",
+    "all": "Cửa hàng đồ cũ theo thành phố",
+    "cityAll": "Cửa hàng đồ cũ gần {place}",
+    "cityBrand": "{brand} gần {place}",
+    "state": "Cửa hàng Goodwill tại {place}",
+    "independent": "Cửa hàng đồ cũ độc lập gần {place}",
+    "stores": "{count, number} cửa hàng",
+    "country": "{count, number} cửa hàng tại Mỹ",
+    "within": "{count, number} cửa hàng trong vòng {radius, number} dặm",
+    "usualHours": "Giờ mở cửa thường lệ"
+  }
+}

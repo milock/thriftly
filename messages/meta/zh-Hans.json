@@ -1,0 +1,119 @@
+{
+  "home": {
+    "title": [
+      "附近的二手店：营业时间、路线与地图"
+    ],
+    "description": "在一张地图上查找全美 {count, number} 家二手店：{brands}。查看营业时间、获取路线、提前致电。免费，无需注册。"
+  },
+  "search": {
+    "title": [
+      "按城市、邮编或地址搜索二手店"
+    ],
+    "description": "输入城市、邮政编码或地址，即可在地图上查看周边的二手店，包括距离、路线、电话，以及已知的营业时间。"
+  },
+  "all": {
+    "title": [
+      "按城市查找二手店：全美 {count, number} 家"
+    ],
+    "description": "全美 {cities, number} 座城市周边的 {count, number} 家二手店：{brands}。选择城市，查看地址、路线、电话和已知的营业时间。"
+  },
+  "goodwill": {
+    "title": [
+      "Goodwill 门店：按州和城市查找 {count, number} 家"
+    ],
+    "description": "全美 {count, number} 家 Goodwill 门店{known, select, all {，全部列有营业时间} some {，其中 {hours, number} 家列有营业时间} other {}}。选择州和城市，查看地址、电话和路线。不含仅接收捐赠的站点。"
+  },
+  "brand": {
+    "title": [
+      "{brand} 门店：按城市查找 {count, number} 家"
+    ],
+    "description": "全美 {count, number} 家 {brand} 门店{known, select, all {，全部列有营业时间} some {，其中 {hours, number} 家列有营业时间} other {}}。选择城市，查看地址、电话和路线。不含仅接收捐赠的站点。"
+  },
+  "state": {
+    "title": [
+      "{state} 的 Goodwill 门店：按城市查找 {count, number} 家",
+      "{state} 的 Goodwill 门店：{count, number} 家",
+      "{state} 的 Goodwill 门店"
+    ],
+    "description": "{state} 共有 {count, number} 家 Goodwill 门店{known, select, all {，全部列有营业时间} some {，其中 {hours, number} 家列有营业时间} other {}}。可先从 {cities} 查起，查看地址、电话和路线。"
+  },
+  "cityBrand": {
+    "titleHours": [
+      "{place} 附近的 {brand}：{count, number} 家门店、营业时间与路线",
+      "{place} 附近的 {brand}：{count, number} 家门店与营业时间",
+      "{place} 附近的 {brand}：{count, number} 家门店",
+      "{place} 附近的 {brand}"
+    ],
+    "titlePhone": [
+      "{place} 附近的 {brand}：{count, number} 家门店、电话与路线",
+      "{place} 附近的 {brand}：{count, number} 家门店与电话",
+      "{place} 附近的 {brand}：{count, number} 家门店",
+      "{place} 附近的 {brand}"
+    ],
+    "description": "距 {place} {radius, number} 英里内有 {count, number} 家 {brand} 门店。{hours, plural, =0 {} other {其中 # 家列有营业时间。}}",
+    "descriptionAreas": "距 {place} {radius, number} 英里内有 {count, number} 家 {brand} 门店，位于 {areas}。{hours, plural, =0 {} other {其中 # 家列有营业时间。}}"
+  },
+  "cityAll": {
+    "titleHours": [
+      "{place} 附近的二手店：{count, number} 家、营业时间与路线",
+      "{place} 附近的二手店：{count, number} 家与营业时间",
+      "{place} 附近的二手店：{count, number} 家",
+      "{place} 附近的二手店"
+    ],
+    "titlePhone": [
+      "{place} 附近的二手店：{count, number} 家、电话与路线",
+      "{place} 附近的二手店：{count, number} 家",
+      "{place} 附近的二手店"
+    ],
+    "description": "距 {place} {radius, number} 英里内有 {count, number} 家二手店：{brands}。{hours, plural, =0 {} other {其中 # 家列有营业时间。}}"
+  },
+  "independent": {
+    "title": [
+      "{place} 的独立二手店：{count, number} 家本地小店",
+      "{place} 的独立二手店"
+    ],
+    "description": "{place} 附近不属于连锁品牌的二手店：{names}。",
+    "names": "独立小店 ({count, number})",
+    "shops": "独立小店"
+  },
+  "store": {
+    "titleHoursPhone": [
+      "{store}（{place}）：营业时间、电话与路线",
+      "{store}（{place}）：营业时间与电话",
+      "{store}（{place}）：营业时间",
+      "{store}（{place}）"
+    ],
+    "titleHours": [
+      "{store}（{place}）：营业时间与路线",
+      "{store}（{place}）：营业时间",
+      "{store}（{place}）"
+    ],
+    "titlePhone": [
+      "{store}（{place}）：电话与路线",
+      "{store}（{place}）：电话",
+      "{store}（{place}）"
+    ],
+    "titlePlain": [
+      "{store}（{place}）：路线",
+      "{store}（{place}）"
+    ],
+    "where": "{store}，{address}。",
+    "hours": "平时营业时间：{hours}。",
+    "hoursDaily": "列有每天的营业时间。",
+    "phone": "电话：{phone}。",
+    "nearby": "{radius, number} 英里内另有 {count, number} 家二手店。"
+  },
+  "tail": "查看地址、电话和路线。",
+  "share": {
+    "home": "查找附近的二手店",
+    "all": "按城市查找二手店",
+    "cityAll": "{place} 附近的二手店",
+    "cityBrand": "{place} 附近的 {brand}",
+    "state": "{place} 的 Goodwill 门店",
+    "independent": "{place} 附近的独立二手店",
+    "stores": "{count, number} 家门店",
+    "country": "全美 {count, number} 家门店",
+    "within": "{radius, number} 英里内 {count, number} 家门店",
+    "usualHours": "平时营业时间"
+  }
+}

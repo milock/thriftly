@@ -13,6 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["shopping", "lifestyle", "utilities"],
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/logo.png", sizes: "512x512", type: "image/png" },
       { src: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
     ],
   };
