@@ -91,6 +91,14 @@ export function localizedUrls(paths: readonly string[]): string[] {
   return locales.flatMap(locale => paths.filter(path => locale === 'en' || !path.startsWith('/stores/')).map(path => SITE_URL + localizedPath(path, locale)));
 }
 
+/** The addresses in a text sitemap. Anything else means the site answered with some other page. */
+export function sitemapUrls(text: string): string[] {
+  const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
+  const other = lines.find(line => line !== SITE_URL && !line.startsWith(`${SITE_URL}/`));
+  if (!lines.length || other) throw new Error(`Not a sitemap of ${SITE_URL}: ${other?.slice(0, 100) ?? 'empty'}`);
+  return [...new Set(lines)];
+}
+
 export function indexNowBatches(urls: readonly string[]): {host: string; key: string; keyLocation: string; urlList: string[]}[] {
   const host = new URL(SITE_URL).host;
   const batches = [];

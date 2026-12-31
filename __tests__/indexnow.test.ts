@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 import sitemap from '@/app/sitemap';
-import {INDEXNOW_KEY, INDEXNOW_KEY_LOCATION, INDEXNOW_MAX_URLS, changedPaths, indexNowBatches, localizedUrls, pageFingerprints} from '@/lib/indexnow';
+import {INDEXNOW_KEY, INDEXNOW_KEY_LOCATION, INDEXNOW_MAX_URLS, changedPaths, indexNowBatches, localizedUrls, pageFingerprints, sitemapUrls} from '@/lib/indexnow';
 import {BRANDS, matchesBrands} from '@/lib/brands';
 import {CITIES} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
@@ -43,6 +43,13 @@ describe('IndexNow', () => {
   it('finds added, removed and edited pages', () => {
     expect(changedPaths({'/a': '1', '/b': '2', '/c': '3'}, {'/a': '1', '/b': '9', '/d': '4'})).toEqual(['/b', '/c', '/d']);
     expect(changedPaths({'/a': '1'}, {'/a': '1'})).toEqual([]);
+  });
+
+  it('reads the live text sitemap, and nothing that is not one', () => {
+    expect(sitemapUrls(`${SITE_URL}/\n${SITE_URL}/stores/a\n${SITE_URL}/stores/a\n`)).toEqual([`${SITE_URL}/`, `${SITE_URL}/stores/a`]);
+    expect(() => sitemapUrls('')).toThrow('empty');
+    expect(() => sitemapUrls('<!doctype html>')).toThrow('Not a sitemap');
+    expect(() => sitemapUrls(`${SITE_URL}.example.com/`)).toThrow('Not a sitemap');
   });
 
   it('submits every locale and stays within the per-request limit', () => {

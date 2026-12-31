@@ -13,6 +13,18 @@ export function storeLabel(store: Pick<ScoredStore, 'name' | 'brandId' | 'operat
   return brand === 'salvation-army' || brand === 'out-of-the-closet' ? getBrand(brand)!.name : store.name;
 }
 
+/**
+ * "Goodwill" for "Goodwill NYNJ Store & Donation Center", for a title with no room for both the
+ * name and the hours. An outlet still says so, and a place that only takes donations keeps its
+ * name, because "Goodwill" alone would promise a shop.
+ */
+export function shortStoreLabel(store: Pick<ScoredStore, 'name' | 'brandId' | 'operatorType' | 'cid'>): string {
+  const name = storeLabel(store);
+  if (storeBrandId(store) !== 'goodwill' || !/goodwill/i.test(name)) return name;
+  if (/outlet/i.test(name)) return 'Goodwill Outlet';
+  return /donat/i.test(name) && !/store|shop|boutique/i.test(name) ? name : 'Goodwill';
+}
+
 /** "goodwill-258-livingston-street-brooklyn-ny": readable, and stable while the address is. */
 export function storeSlug(store: Pick<ScoredStore, 'name' | 'brandId' | 'operatorType' | 'street' | 'locality' | 'region' | 'slug' | 'cid'>): string {
   return store.slug ?? [storeLabel(store), store.street, store.locality, store.region].filter(Boolean).join(' ')

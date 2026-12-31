@@ -6,7 +6,7 @@ import {locales} from '@/i18n/routing';
 import {arabicLine, isArabic, shapeArabic} from '@/lib/arabic-shape';
 import {imageWords, linkImageFont, WORDS_HEIGHT} from '@/lib/link-image';
 import {nextPageDates, pageDate, serializePageDates} from '@/lib/page-dates';
-import {pageWords} from '@/lib/page-words';
+import {metaTranslator, pageWords} from '@/lib/page-words';
 import {SITE_URL} from '@/lib/seo';
 import {SITEMAPS, sitemapPaths} from '@/lib/sitemap';
 import {sitePage} from '@/lib/site-page';
@@ -34,6 +34,13 @@ describe('words in search results', () => {
     // A few stores have a name and street that are too long in any order.
     expect(words.filter(word => titleWidth(word.title) > TITLE_WIDTH).length / words.length).toBeLessThan(0.02);
   }, 60_000);
+
+  it('keeps the hours in a store title when its full name leaves no room', () => {
+    const {storeTitle} = metaTranslator('en'), place = '258 Livingston St, Brooklyn';
+    expect(storeTitle('store.titleHoursPhone', ['Goodwill NYNJ Store & Donation Center', 'Goodwill'], place)).toBe('Goodwill at 258 Livingston St, Brooklyn: hours & phone');
+    expect(storeTitle('store.titleHours', ['Red Barn'], place)).toBe('Red Barn at 258 Livingston St, Brooklyn: hours & directions');
+    expect(storeTitle('store.titleHours', ['The Very Long Name of a Thrift Shop and Donation Center'], place)).toBe('The Very Long Name of a Thrift Shop and Donation Center at 258 Livingston St, Brooklyn');
+  });
 
   it('leaves pages that are not about stores to their own words', () => {
     for (const path of ['/privacy', '/terms', '/how-we-score', '/goodwill/nowhere-zz', '/stores/nothing']) expect(pageWords(path, 'en')).toBeNull();

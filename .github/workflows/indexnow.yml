@@ -4,8 +4,10 @@ name: IndexNow
 # stores changed, once the production deployment that carries the change is live.
 # Vercel reports each deployment to GitHub, so this runs after the weekly data
 # refresh is deployed (and after any other production deploy, which normally
-# changes no store data and submits nothing). Run it by hand with scope "all" to
-# submit every sitemap URL. Google does not use IndexNow; it reads the sitemaps.
+# changes no store data and submits nothing). It sees only the public store list in
+# this repository, so after a change to the private listings or to every page, run it
+# by hand with scope "all": that submits every URL in the live sitemap. Google does
+# not use IndexNow; it reads the sitemaps.
 
 on:
   deployment_status:

@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {allBundledStores} from '@/lib/locate';
 import {streetName} from '@/lib/listed-store';
-import {hasStorePage, storeHref, storeLabel, storeSlug} from '@/lib/store-link';
+import {hasStorePage, storeHref, shortStoreLabel, storeLabel, storeSlug} from '@/lib/store-link';
 import {cityPageFor, closedStoresWithPages, independentCityFor, isIndexed, isLocalShop, storeBySlug, storeServices, storesNearby, storesWithPages} from '@/lib/store-pages';
 import sitemap from '@/app/sitemap';
 import {SITE_URL} from '@/lib/seo';
@@ -53,6 +53,15 @@ describe('store pages', () => {
     expect(streetName('5th Ave')).toBe('5th Ave');
     expect(streetName(undefined)).toBe('');
   });
+  it('shortens a Goodwill name only when it still says what is there', () => {
+    const short = (name: string, brandId = 'goodwill') => shortStoreLabel({name, brandId});
+    expect(short('Goodwill NYNJ Store & Donation Center')).toBe('Goodwill');
+    expect(short('Goodwill Outlet and Donation Station')).toBe('Goodwill Outlet');
+    expect(short('Goodwill Donation Station')).toBe('Goodwill Donation Station');
+    expect(short('Value Village', 'savers')).toBe('Value Village');
+    expect(shortStoreLabel({name: 'Goodwill Industries Thrift', operatorType: 'independent'})).toBe('Goodwill Industries Thrift');
+  });
+
   it('uses the brand where the operator publishes internal labels', () => {
     expect(storeLabel({name: 'Danville Store Pickup', brandId: 'salvation-army'})).toBe('Salvation Army');
     expect(storeLabel({name: 'Value Village', brandId: 'savers'})).toBe('Value Village');
