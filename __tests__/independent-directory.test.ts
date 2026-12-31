@@ -8,12 +8,12 @@ import * as locate from '@/lib/locate';
 import sitemap from '@/app/sitemap';
 import {GET} from '@/app/api/stores/route';
 import {BrandNavigation} from '@/components/city/brand-navigation';
-import {CityStores} from '@/components/city/city-stores';
+import {Coverage} from '@/components/city/coverage';
+import {cityOrder,cityRows} from '@/components/city/rows';
 import {getCity} from '@/lib/cities';
 import {generateMetadata,generateStaticParams} from '@/app/[locale]/independent-thrift-stores/[slug]/page';
 vi.mock('next-intl',()=>({useTranslations:()=>((key:string)=>key),useLocale:()=> 'en'}));
-vi.mock('@/components/city/ranked-stores',()=>({RankedStores:()=>null}));
-vi.mock('next-intl/server',()=>({getTranslations:async()=>((key:string)=>key),setRequestLocale:()=>{}}));
+vi.mock('next-intl/server',()=>({getTranslations:async()=>((key:string)=>key),getLocale:async()=>'en',setRequestLocale:()=>{}}));
 vi.mock('@/i18n/navigation',()=>({Link:({href,children,...props}:{href:string;children:React.ReactNode})=>createElement('a',{href,...props},children)}));
 const independent:ScoredStore={id:'independent/test',name:'Independent',operatorType:'independent',location:{lat:32.72,lon:-117.16},distanceMiles:1,score:{total:70,factors:{} as ScoredStore['score']['factors'],catchment:{tractCount:0,population:0}}};
 const goodwill:ScoredStore={...independent,id:'goodwill/test',name:'Goodwill',operatorType:'chain',brandId:'goodwill'};
@@ -61,8 +61,20 @@ describe('independent store pilot',()=>{
   expect((await all.json()).generatedAt).toBeNull();
  });
  it('omits source-updated copy when the source date is unknown',()=>{
-  const html=renderToStaticMarkup(createElement(CityStores,{initial:[independent],cityName:'San Diego',lat:32.7,lon:-117.1,radiusMiles:15,brandIds:['independent'],generatedAt:null}));
-  expect(html).not.toContain('sourceUpdated');expect(html).toContain('refresh');
+  const coverage=(generated:string|null)=>renderToStaticMarkup(createElement(Coverage,{city:getCity('san-diego-ca')!,generated,independent:'independentNote'}));
+  expect(coverage(null)).not.toContain('sourceDate');expect(coverage(null)).not.toContain('<time');
+  expect(coverage('2026-11-05T00:00:00Z')).toContain('sourceDate');
+ });
+ it('numbers city rows in the order of the structured data and leads with the street only where a chain repeats',()=>{
+  const stores=locate.locateBundledStores({lat:32.7157,lon:-117.1611},15);
+  const rows=cityRows(stores,'en');
+  expect(rows.map(row=>row.id)).toEqual(cityOrder(stores).map(store=>store.id));
+  expect(rows.map(row=>row.number)).toEqual(rows.map((_,i)=>i+1));
+  expect(rows.filter(row=>row.local).map(row=>row.id).sort()).toEqual(['independent/father-joes-hillcrest','independent/home-start','independent/humble-heart-ocean-beach','independent/safari-seconds']);
+  expect(rows.filter(row=>row.id.startsWith('independent/')).every(row=>!row.streetLeads)).toBe(true);
+  expect(rows.filter(row=>row.name==='Goodwill').every(row=>row.streetLeads)).toBe(true);
+  // A row only carries hours that can be read. Everything else is said in words.
+  expect(rows.some(row=>row.hours)&&rows.some(row=>!row.hours)).toBe(true);
  });
  it('restricts prerendering and metadata to San Diego',async()=>{
   expect(generateStaticParams()).toEqual([{slug:'san-diego-ca'}]);
