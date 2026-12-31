@@ -1,16 +1,15 @@
 /**
  * Hands out ten-minute links to the private store data, so no storage key has to be copied
  * anywhere. Deployed by itself as the Vercel project "thriftly-store-data".
- * Callers prove who they are with the sign-in GitHub gives this repository's jobs.
+ * Callers prove who they are with the sign-in GitHub gives this repository's summary job.
  */
 import {createHash, timingSafeEqual} from 'node:crypto';
 import {issueSignedToken, presignUrl} from '@vercel/blob';
 import {createRemoteJWKSet, jwtVerify} from 'jose';
 
-/** Each job reaches only its own files. */
-const JOBS = {'write-summaries.yml': ['listings.tar.gz', 'summaries.json.gz'], 'search-index.yml': ['search-index.json.gz']};
+const FILES = ['listings.tar.gz', 'summaries.json.gz'];
 const REPOSITORY_ID = '1245190253';
-const WORKFLOWS = 'milock/thriftly/.github/workflows/';
+const WORKFLOW = 'milock/thriftly/.github/workflows/write-summaries.yml@';
 const REFS = ['refs/heads/main', 'refs/heads/claude/sharp-cannon-ft5k6e'];
 const ISSUER = 'https://token.actions.githubusercontent.com';
 const githubKeys = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks`));
@@ -22,21 +21,19 @@ function firstUpload(token) {
   return timingSafeEqual(createHash('sha256').update(token).digest(), Buffer.from(hash, 'hex'));
 }
 
-/** The files this GitHub job may use, or none. */
-async function jobFiles(token) {
+async function summaryJob(token) {
   try {
     const {payload} = await jwtVerify(token, githubKeys, {issuer: ISSUER, audience: 'thriftly-store-data', algorithms: ['RS256']});
-    if (payload.repository_id !== REPOSITORY_ID || !REFS.includes(payload.ref) || !['push', 'schedule', 'workflow_dispatch'].includes(payload.event_name)) return [];
-    return Object.entries(JOBS).find(([name]) => payload.workflow_ref === `${WORKFLOWS}${name}@${payload.ref}`)?.[1] ?? [];
-  } catch { return []; }
+    return payload.repository_id === REPOSITORY_ID && REFS.includes(payload.ref)
+      && payload.workflow_ref === WORKFLOW + payload.ref && ['push', 'schedule', 'workflow_dispatch'].includes(payload.event_name);
+  } catch { return false; }
 }
 
 export async function POST(request) {
   const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
-  const files = !token ? [] : firstUpload(token) ? JOBS['write-summaries.yml'] : await jobFiles(token);
-  if (!files.length) return Response.json({error: 'Not allowed'}, {status: 401});
+  if (!token || !(firstUpload(token) || await summaryJob(token))) return Response.json({error: 'Not allowed'}, {status: 401});
   const {file, operation} = await request.json().catch(() => ({}));
-  if (!files.includes(file) || !['get', 'put'].includes(operation)) return Response.json({error: 'Unknown file or operation'}, {status: 400});
+  if (!FILES.includes(file) || !['get', 'put'].includes(operation)) return Response.json({error: 'Unknown file or operation'}, {status: 400});
   const validUntil = Date.now() + 10 * 60_000;
   const signed = await issueSignedToken({pathname: file, operations: [operation], validUntil});
   const {presignedUrl} = await presignUrl(signed, operation === 'put'
