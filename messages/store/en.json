@@ -22,5 +22,16 @@
   "googleLabel": "Photos and reviews from Google",
   "googleLoading": "Photos, reviews and busy times for this store load from Google.",
   "googleElsewhere": "Google has photos and reviews of this store.",
-  "googleLink": "See them on Google Maps"
+  "googleLink": "See them on Google Maps",
+  "closedForGood": "Permanently closed",
+  "closedForGoodNote": "This store is no longer in business here.",
+  "closedForGoodNearby": "This store is no longer in business here. The ones below are still in business.",
+  "closedForNow": "Temporarily closed",
+  "closedForNowNote": "No reopening date is listed.",
+  "closedForNowCall": "No reopening date is listed. Call before you go.",
+  "seeOpenNearby": "See other stores nearby",
+  "closedTitle": "{store} at {place}: permanently closed",
+  "closedDescription": "The {store} store at {place} has closed for good. See other thrift stores nearby.",
+  "pausedTitle": "{store} at {place}: temporarily closed",
+  "pausedDescription": "The {store} store at {place} is temporarily closed. See other thrift stores nearby."
 }

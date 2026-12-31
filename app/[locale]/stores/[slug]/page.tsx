@@ -7,6 +7,7 @@ import { CityFooter, CityHeader } from "@/components/city/chrome";
 import { JsonLd } from "@/components/json-ld";
 import { ReportListing } from "@/components/report-listing";
 import { ScoreDetails } from "@/components/score-details";
+import { ClosedNotice } from "@/components/store-page/closed-notice";
 import { GooglePanel } from "@/components/store-page/google-panel";
 import { HoursChart } from "@/components/store-page/hours-chart";
 import { OpenStatus } from "@/components/store-page/open-status";
@@ -16,15 +17,16 @@ import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { localizedPath } from "@/i18n/routing";
 import { storeHref, storeLabel, storeSlug } from "@/lib/store-link";
-import { cityPageFor, storeBySlug, storeServices, storesNearby, storesWithPages } from "@/lib/store-pages";
+import { cityPageFor, closedStoresWithPages, storeBySlug, storeServices, storesNearby, storesWithPages } from "@/lib/store-pages";
 import { storeSchema } from "@/lib/store-schema";
+import { cn } from "@/lib/utils";
 
 type Params = { slug: string; locale: string };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return storesWithPages().map(store => ({ slug: storeSlug(store) }));
+  return [...storesWithPages(), ...closedStoresWithPages()].map(store => ({ slug: storeSlug(store) }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
@@ -33,6 +35,12 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!store) notFound();
   const t = await getTranslations({ locale, namespace: "store" });
   const label = storeLabel(store);
+  if (store.closure) {
+    const values = { store: label, place: [store.street, store.locality].filter(Boolean).join(", ") };
+    const gone = store.closure === "permanent";
+    // A store that is gone leaves search engines. Its page stays for people who follow an old link.
+    return pageMetadata(t(gone ? "closedTitle" : "pausedTitle", values), t(gone ? "closedDescription" : "pausedDescription", values), `/stores/${slug}`, !gone, locale);
+  }
   const title = t(store.phone ? "title" : "titleNoPhone", { store: label, place: [store.street, store.locality].filter(Boolean).join(", ") });
   const description = t(store.phone ? "description" : "descriptionNoPhone", { store: label, place: [store.street, store.locality, store.region].filter(Boolean).join(", ") });
   return pageMetadata(title, description, `/stores/${slug}`, true, locale);
@@ -66,6 +74,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
     { label: t("medianGrossRent"), value: t("monthly", { amount: formatCurrency(factors.medianGrossRent.value, { locale }) }) },
     { label: t("pctBachelorsPlus"), value: formatPercent(factors.pctBachelorsPlus.value, locale) },
   ];
+  const gone = store.closure === "permanent";
   const crumbs = [
     { name: pages("home"), href: "/" },
     ...(brand ? [{ name: brand.name, href: `/${brand.id}` }] : []),
@@ -78,11 +87,12 @@ export default async function StorePage({ params }: { params: Promise<Params> })
         "@context": "https://schema.org",
         "@graph": [
           { "@type": "BreadcrumbList", itemListElement: [...crumbs, { name: store.street ?? label, href: `/stores/${slug}` }].map((crumb, i) => ({ "@type": "ListItem", position: i + 1, name: crumb.name, item: SITE_URL + (crumb.href === "/" && locale === "en" ? "" : localizedPath(crumb.href, locale)) })) },
-          storeSchema(store, store.locality ? `${label}, ${store.locality}` : label),
+          storeSchema(store.closure ? { ...store, openingHours: undefined } : store, store.locality ? `${label}, ${store.locality}` : label),
         ],
       }} />
       <CityHeader />
       <main id="main-content" tabIndex={-1} className="flex-1">
+        {store.closure && <ClosedNotice closure={store.closure} title={page(gone ? "closedForGood" : "closedForNow")} note={page(gone ? nearby.length > 0 ? "closedForGoodNearby" : "closedForGoodNote" : store.phone ? "closedForNowCall" : "closedForNowNote")} />}
         <div className="site-gutter mx-auto max-w-5xl py-6 sm:py-10">
           <nav aria-label={pages("breadcrumb")} className="flex flex-wrap text-[13px] text-muted-foreground">
             {crumbs.map(crumb => <span key={crumb.href}><Link href={crumb.href} className="hover:text-foreground">{crumb.name}</Link><span className="px-1.5" aria-hidden>/</span></span>)}
@@ -91,16 +101,17 @@ export default async function StorePage({ params }: { params: Promise<Params> })
 
           <div className="mt-6 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
             <div>
-              <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-[1.05]"><bdi>{label}</bdi>{store.street && <span className="block text-muted-foreground"><bdi dir="ltr">{store.street}</bdi></span>}</h1>
+              <h1 className={cn("text-4xl font-semibold tracking-tight sm:text-5xl sm:leading-[1.05]", gone && "text-muted-foreground")}><bdi>{label}</bdi>{store.street && <span className="block text-muted-foreground"><bdi dir="ltr">{store.street}</bdi></span>}</h1>
               <p className="mt-3 text-lg text-muted-foreground"><bdi dir="ltr">{cityLine}</bdi></p>
-              <div className="mt-5"><OpenStatus hours={store.openingHours} timezone={store.timezone} /></div>
+              {!store.closure && <div className="mt-5"><OpenStatus hours={store.openingHours} timezone={store.timezone} /></div>}
               <div className="mt-5 flex flex-wrap gap-2">
-                <a href={directionsUrl(store)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-foreground px-6 font-medium text-background hover:bg-foreground/90"><Navigation className="size-4" aria-hidden />{t("directions")}</a>
-                {store.phone && <a data-store-phone href={telUrl(store.phone)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 font-medium hover:bg-accent"><Phone className="size-4" aria-hidden /><span className="sr-only">{t("call")} </span><bdi dir="ltr">{formatPhone(store.phone)}</bdi></a>}
-                {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg font-medium text-muted-foreground hover:text-foreground sm:px-4">{t("website")}<ExternalLink className="size-4" aria-hidden /></a>}
+                {!store.closure && <a href={directionsUrl(store)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-foreground px-6 font-medium text-background hover:bg-foreground/90"><Navigation className="size-4" aria-hidden />{t("directions")}</a>}
+                {store.closure && nearby.length > 0 && <a href="#nearby" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-foreground px-6 font-medium text-background hover:bg-foreground/90">{page("seeOpenNearby")}</a>}
+                {!gone && store.phone && <a data-store-phone href={telUrl(store.phone)} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 font-medium hover:bg-accent"><Phone className="size-4" aria-hidden /><span className="sr-only">{t("call")} </span><bdi dir="ltr">{formatPhone(store.phone)}</bdi></a>}
+                {!gone && website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg font-medium text-muted-foreground hover:text-foreground sm:px-4">{t("website")}<ExternalLink className="size-4" aria-hidden /></a>}
               </div>
 
-              {store.openingHours && (
+              {!store.closure && store.openingHours && (
                 <section className="mt-12">
                   <h2 className="text-xl font-semibold tracking-tight">{t("hours")}</h2>
                   <div className="mt-3"><HoursChart hours={store.openingHours} timezone={store.timezone} /></div>
@@ -113,14 +124,14 @@ export default async function StorePage({ params }: { params: Promise<Params> })
               )}
             </div>
 
-            {store.googlePlaceId && (
+            {!gone && store.googlePlaceId && (
               <section aria-label={page("googleLabel")} className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
                 <GooglePanel placeId={store.googlePlaceId} mapsUrl={mapsPlaceUrl(store)} />
               </section>
             )}
 
             <div className="space-y-12">
-              {(operator || shopAndDonations) && (
+              {!gone && (operator || shopAndDonations) && (
                 <section>
                   <h2 className="text-xl font-semibold tracking-tight">{page("about")}</h2>
                   <p className="mt-3 max-w-prose leading-relaxed text-muted-foreground">
@@ -129,7 +140,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
                   </p>
                 </section>
               )}
-              {hasNeighborhoodBaseline(store.score) && (
+              {!store.closure && hasNeighborhoodBaseline(store.score) && (
                 <section>
                   <h2 className="text-xl font-semibold tracking-tight">{page("neighborhood")}</h2>
                   <div className="mt-4 flex items-start gap-5">
@@ -145,7 +156,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
           </div>
 
           {nearby.length > 0 && (
-            <section className="mt-16">
+            <section id="nearby" className="mt-16 scroll-mt-6">
               <h2 className="text-xl font-semibold tracking-tight">{page("nearby")}</h2>
               <ul className="mt-4 grid gap-x-14 sm:grid-cols-2">
                 {nearby.map(other => (

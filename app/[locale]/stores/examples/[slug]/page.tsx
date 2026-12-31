@@ -104,6 +104,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
   setRequestLocale(locale);
   const { store, local, timezone, text, nearby } = example;
   const t = await getTranslations({ locale, namespace: "ui" });
+  const page = await getTranslations({ locale, namespace: "store" });
   const name = shortName(store);
   const street = withoutNumber(store.street);
   const website = safeWebsiteUrl(store.website);
@@ -180,21 +181,21 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
       ] }} />
       <CityHeader />
       <main id="main-content" tabIndex={-1} className="flex-1">
-        <article className={cn("site-gutter mx-auto max-w-5xl pb-16 sm:pt-8", photo ? "pt-4" : "pt-8")}>
+        {closed && <ClosedNotice closure={gone ? "permanent" : "temporary"} title={page(gone ? "closedForGood" : "closedForNow")} note={page(gone ? nearby.length > 0 ? "closedForGoodNearby" : "closedForGoodNote" : store.phone ? "closedForNowCall" : "closedForNowNote")} />}
+        <article className={cn("site-gutter mx-auto max-w-5xl pb-16 sm:pt-8", photo && !closed ? "pt-4" : "pt-8")}>
           <div className={cn("grid items-center gap-x-12 gap-y-7", (photo || map) && "lg:grid-cols-2")}>
             {/* On a phone a photo opens the page. A map we already know we need waits below the buttons. */}
             {(photo || map) && <StorePhoto src={photo} fallback={map} alt={`${name}${street ? ` on ${street}` : ""}`} street={street} widths={[480, 768, 1080, 1440]} sizes="(min-width: 1024px) 30rem, calc(100vw - 2rem)" priority className={cn("max-lg:aspect-[16/10] lg:order-2", gone && "opacity-60 grayscale", !photo && "max-lg:order-2")} />}
             <div className="min-w-0">
               <h1 className={cn(gone && "text-muted-foreground", "text-balance font-semibold tracking-[-0.03em] [overflow-wrap:anywhere]", name.length > 40 ? "text-[1.75rem] leading-[1.1] sm:text-4xl sm:leading-[1.1]" : "text-[2.25rem] leading-[1.05] sm:text-5xl sm:leading-[1.02]", name.length <= 34 && "lg:text-[3.5rem] lg:leading-none lg:tracking-[-0.04em]")}>{name}</h1>
-              {closed ? <ClosedNotice forGood={gone} hasPhone={!!store.phone} hasNearby={nearby.length > 0} className="mt-5" />
-                : <ListingStatus hours={store.openingHours} timezone={timezone} holidays={holidays} canAsk={!!(store.phone || website)} className="mt-4" />}
+              {!closed && <ListingStatus hours={store.openingHours} timezone={timezone} holidays={holidays} canAsk={!!(store.phone || website)} className="mt-4" />}
               {address && <p className="mt-3 text-lg">{address}</p>}
               {local && !gone && <LocalMark className="mt-1 text-lg">Local shop, not part of a chain</LocalMark>}
               {overall && !gone && (showRatings
                 ? <p><a href="#ratings" className="inline-flex min-h-11 items-center gap-1.5 text-lg underline decoration-foreground/30 underline-offset-4 hover:decoration-current"><Star className="size-[1em] fill-current" aria-hidden />{overall.rating.toFixed(1)} ({plural(overall.count, "review")})</a></p>
                 : <p className="mt-1 flex items-center gap-1.5 text-lg"><Star className="size-[1em] fill-current" aria-hidden />{overall.rating.toFixed(1)} ({plural(overall.count, "review")})</p>)}
               {closed ? <div className={cn("flex flex-wrap gap-2", showRatings && !gone ? "mt-4" : "mt-6")}>
-                {nearby.length > 0 && <a href="#nearby" className={`${BUTTON} bg-foreground px-6 text-background hover:bg-foreground/90 active:bg-foreground/80 max-sm:flex-1`}>See open stores nearby</a>}
+                {nearby.length > 0 && <a href="#nearby" className={`${BUTTON} bg-foreground px-6 text-background hover:bg-foreground/90 active:bg-foreground/80 max-sm:flex-1`}>{page("seeOpenNearby")}</a>}
                 {!gone && store.phone && <a href={telUrl(store.phone)} className={`${BUTTON} bg-foreground/[0.07] px-4 hover:bg-foreground/[0.11] active:bg-foreground/[0.15] sm:px-5 max-sm:flex-1`}><Phone className="size-4" aria-hidden /><span className="sr-only">{t("call")} </span>{formatPhone(store.phone)}</a>}
               </div> : <div className={cn("flex flex-wrap gap-2", showRatings ? "mt-4" : "mt-6")}>
                 <a href={directionsUrl(place)} target="_blank" rel="noopener noreferrer" className={`${BUTTON} bg-foreground px-6 text-background hover:bg-foreground/90 active:bg-foreground/80 max-sm:flex-1`}><Navigation className="size-4" aria-hidden />{t("directions")}</a>

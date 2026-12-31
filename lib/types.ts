@@ -104,6 +104,8 @@ export interface ScoredStore extends Store {
   // via /api/enrich). Lets the card show a title placeholder until the
   // neighborhood resolves, instead of flashing a provisional value.
   enriched?: boolean;
+  // Set only on stores that data/store-closures.json lists. They keep a page and nothing else.
+  closure?: 'permanent' | 'temporary';
 }
 
 export interface StoreQuery {

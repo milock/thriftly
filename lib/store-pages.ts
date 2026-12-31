@@ -1,7 +1,7 @@
 import {CITIES, type City} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
 import {haversineMiles, nearestFirst} from '@/lib/distance';
-import {allBundledStores, locateBundledStores} from '@/lib/locate';
+import {allBundledStores, closedStores, locateBundledStores} from '@/lib/locate';
 import {matchesBrands, storeBrandId} from '@/lib/brands';
 import {hasStorePage, storeSlug} from '@/lib/store-link';
 import type {ScoredStore, Store} from '@/lib/types';
@@ -13,7 +13,14 @@ function pages(): Map<string, ScoredStore> {
 
 export function storesWithPages(): ScoredStore[] { return [...pages().values()]; }
 
-export function storeBySlug(slug: string): ScoredStore | undefined { return pages().get(slug); }
+let closedCache: Map<string, ScoredStore> | null = null;
+/** Pages that stay up to say the store has closed. An open store at the same address wins. */
+function closedPages(): Map<string, ScoredStore> {
+  return closedCache ??= new Map(closedStores().filter(store => hasStorePage(store) && !pages().has(storeSlug(store))).map(store => [storeSlug(store), store]));
+}
+export function closedStoresWithPages(): ScoredStore[] { return [...closedPages().values()]; }
+
+export function storeBySlug(slug: string): ScoredStore | undefined { return pages().get(slug) ?? closedPages().get(slug); }
 
 /** The closest other listed shops of any brand, measured from this store. */
 export function storesNearby(store: ScoredStore, limit = 6, radiusMiles = 15): ScoredStore[] {

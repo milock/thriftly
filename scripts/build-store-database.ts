@@ -2,7 +2,9 @@
  * Builds the store database from pulled listings:
  *   npx tsx scripts/build-store-database.ts --in us,us-goodwill
  * Reads .cache/dataforseo/<name>.json, writes stores.json, unclear.json and decisions.json to
- * .cache/dataforseo/database/. All of it stays out of git. Nothing on the site changes.
+ * .cache/dataforseo/database/. All of it stays out of git. Nothing on the site changes, unless
+ * --write-closures is given: that rewrites data/store-closures.json, which takes our closed
+ * stores out of search. Use it only with complete pulls.
  */
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -26,5 +28,13 @@ const {stores, decisions, unclear} = buildDatabase([...listings.values()], curre
 const out = join(root, 'database');
 mkdirSync(out, {recursive: true});
 for (const [name, value] of Object.entries({stores, unclear, decisions})) writeFileSync(join(out, `${name}.json`), JSON.stringify(value));
+if (process.argv.includes('--write-closures')) {
+  const records = decisions.flatMap(({id, outcome, cid}) => {
+    const closure = outcome === 'remove-closed' ? 'permanent' : outcome === 'hold-temporarily-closed' ? 'temporary' : null;
+    return closure ? [{storeId: id, closure, checkedAt: listings.get(cid!)!.sourceUpdatedAt!.slice(0, 10)}] : [];
+  }).sort((a, b) => a.storeId.localeCompare(b.storeId));
+  writeFileSync('data/store-closures.json', `${JSON.stringify({records}, null, 1)}\n`);
+  console.log(`${records.length} closures written.`);
+}
 const tally = (values: string[]) => Object.fromEntries([...new Set(values)].map(value => [value, values.filter(other => other === value).length]));
 console.log({listings: listings.size, stores: stores.length, local: stores.filter(store => store.local).length, new: stores.filter(store => store.isNew).length, unclear: unclear.length, ours: tally(decisions.map(decision => decision.outcome)), matchedBy: tally(decisions.flatMap(decision => decision.how ?? []))});

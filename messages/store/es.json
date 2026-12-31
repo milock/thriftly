@@ -22,5 +22,16 @@
   "googleLabel": "Fotos y reseñas de Google",
   "googleLoading": "Las fotos, las reseñas y las horas de más afluencia de esta tienda se cargan desde Google.",
   "googleElsewhere": "Google tiene fotos y reseñas de esta tienda.",
-  "googleLink": "Verlas en Google Maps"
+  "googleLink": "Verlas en Google Maps",
+  "closedForGood": "Cerrada definitivamente",
+  "closedForGoodNote": "Esta tienda ya no funciona aquí.",
+  "closedForGoodNearby": "Esta tienda ya no funciona aquí. Las de abajo siguen en funcionamiento.",
+  "closedForNow": "Cerrada temporalmente",
+  "closedForNowNote": "No se indica una fecha de reapertura.",
+  "closedForNowCall": "No se indica una fecha de reapertura. Llama antes de ir.",
+  "seeOpenNearby": "Ver otras tiendas cercanas",
+  "closedTitle": "{store} en {place}: cerrada definitivamente",
+  "closedDescription": "La tienda {store} en {place} cerró definitivamente. Mira otras tiendas de segunda mano cercanas.",
+  "pausedTitle": "{store} en {place}: cerrada temporalmente",
+  "pausedDescription": "La tienda {store} en {place} está cerrada temporalmente. Mira otras tiendas de segunda mano cercanas."
 }

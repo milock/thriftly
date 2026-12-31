@@ -1,20 +1,22 @@
-import { CircleSlash, PauseCircle } from "lucide-react";
+import { CircleSlash, TriangleAlert } from "lucide-react";
+import type { Closure } from "@/lib/store-closures";
 import { cn } from "@/lib/utils";
 
 /**
- * Takes the place of the opening hours when a shop is not trading. Closed for good is a solid
- * block, closed for now an outlined one, and both say it in words, so color is never the only sign.
+ * Runs across the whole page, above everything about the shop, when it is not trading. Red is
+ * closed for good and yellow is closed for now. The words say it too, so color is never the only sign.
  */
-export function ClosedNotice({ forGood, hasPhone, hasNearby, className }: { forGood: boolean; hasPhone: boolean; hasNearby: boolean; className?: string }) {
-  const Icon = forGood ? CircleSlash : PauseCircle;
+export function ClosedNotice({ closure, title, note }: { closure: Closure; title: string; note: string }) {
+  const gone = closure === "permanent";
+  const Icon = gone ? CircleSlash : TriangleAlert;
   return (
-    <div data-closed={forGood ? "for-good" : "for-now"} className={cn("flex max-w-md items-start gap-3 rounded-xl px-4 py-3.5", forGood ? "bg-foreground text-background" : "border-2 border-dashed border-foreground/30", className)}>
-      <Icon className="mt-0.5 size-6 shrink-0" aria-hidden />
-      <div>
-        <p className="text-xl font-semibold leading-7 tracking-[-0.015em]">{forGood ? "Permanently closed" : "Temporarily closed"}</p>
-        <p className="text-[0.9375rem] leading-snug">{forGood
-          ? hasNearby ? "This store is no longer in business here. The ones below are open." : "This store is no longer in business here."
-          : hasPhone ? "No reopening date is listed. Call before you go." : "No reopening date is listed."}</p>
+    <div data-closure={closure} className={gone ? "bg-red-700 text-white" : "bg-amber-300 text-neutral-950"}>
+      <div className="site-gutter mx-auto flex max-w-5xl items-center gap-4 py-5 sm:gap-6 sm:py-8">
+        <Icon className={cn("size-9 shrink-0 sm:size-14", gone && "rtl:-scale-x-100")} strokeWidth={1.75} aria-hidden />
+        <div className="min-w-0">
+          <p className="text-balance text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-4xl">{title}</p>
+          <p className="mt-1 text-pretty text-[0.9375rem] leading-snug sm:text-lg">{note}</p>
+        </div>
       </div>
     </div>
   );

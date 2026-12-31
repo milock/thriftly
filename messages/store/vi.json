@@ -22,5 +22,16 @@
   "googleLabel": "Ảnh và đánh giá từ Google",
   "googleLoading": "Ảnh, đánh giá và giờ đông khách của cửa hàng này được tải từ Google.",
   "googleElsewhere": "Google có ảnh và đánh giá về cửa hàng này.",
-  "googleLink": "Xem trên Google Maps"
+  "googleLink": "Xem trên Google Maps",
+  "closedForGood": "Đã đóng cửa vĩnh viễn",
+  "closedForGoodNote": "Cửa hàng này không còn hoạt động tại đây.",
+  "closedForGoodNearby": "Cửa hàng này không còn hoạt động tại đây. Các cửa hàng bên dưới vẫn hoạt động.",
+  "closedForNow": "Tạm thời đóng cửa",
+  "closedForNowNote": "Chưa có ngày mở lại.",
+  "closedForNowCall": "Chưa có ngày mở lại. Hãy gọi trước khi đến.",
+  "seeOpenNearby": "Xem cửa hàng khác gần đây",
+  "closedTitle": "{store} tại {place}: đã đóng cửa vĩnh viễn",
+  "closedDescription": "Cửa hàng {store} tại {place} đã đóng cửa vĩnh viễn. Xem các cửa hàng đồ cũ khác gần đây.",
+  "pausedTitle": "{store} tại {place}: tạm thời đóng cửa",
+  "pausedDescription": "Cửa hàng {store} tại {place} đang tạm thời đóng cửa. Xem các cửa hàng đồ cũ khác gần đây."
 }

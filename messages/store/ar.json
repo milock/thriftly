@@ -22,5 +22,16 @@
   "googleLabel": "صور ومراجعات من Google",
   "googleLoading": "تُحمَّل صور هذا المتجر ومراجعاته وأوقات الازدحام من Google.",
   "googleElsewhere": "لدى Google صور ومراجعات لهذا المتجر.",
-  "googleLink": "شاهدها على خرائط Google"
+  "googleLink": "شاهدها على خرائط Google",
+  "closedForGood": "مغلق نهائيًا",
+  "closedForGoodNote": "لم يعد هذا المتجر يعمل هنا.",
+  "closedForGoodNearby": "لم يعد هذا المتجر يعمل هنا. المتاجر أدناه ما زالت تعمل.",
+  "closedForNow": "مغلق مؤقتًا",
+  "closedForNowNote": "لا يوجد تاريخ معلن لإعادة الافتتاح.",
+  "closedForNowCall": "لا يوجد تاريخ معلن لإعادة الافتتاح. اتصل قبل الذهاب.",
+  "seeOpenNearby": "عرض متاجر أخرى قريبة",
+  "closedTitle": "{store} في {place}: مغلق نهائيًا",
+  "closedDescription": "أُغلق متجر {store} في {place} نهائيًا. اطّلع على متاجر أخرى للسلع المستعملة بالقرب منه.",
+  "pausedTitle": "{store} في {place}: مغلق مؤقتًا",
+  "pausedDescription": "متجر {store} في {place} مغلق مؤقتًا. اطّلع على متاجر أخرى للسلع المستعملة بالقرب منه."
 }
