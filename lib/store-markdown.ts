@@ -4,6 +4,7 @@ import type {Example} from '@/lib/example-stores';
 import {directionsUrl, formatCurrency, formatDistance, formatPhone, safeWebsiteUrl} from '@/lib/format';
 import {formatDayHours, parseHours} from '@/lib/hours';
 import {closure, fullAddress, shortName} from '@/lib/listed-store';
+import {tidyPlace} from '@/lib/page-words';
 import {combinedRating, googleReviewsUrl, type ReviewProfile} from '@/lib/review-profiles';
 import {hasNeighborhoodBaseline} from '@/lib/scoring';
 import {SITE_URL} from '@/lib/seo';
@@ -29,10 +30,10 @@ function hoursLines(spec: string | undefined, holidays: number[] = []): string[]
 export function storeMarkdown(store: ScoredStore, nearby: ScoredStore[]): string {
   const label = storeLabel(store), gone = store.closure === 'permanent';
   const brandId = storeBrandId(store), brand = brandId ? getBrand(brandId) : undefined;
-  const address = [store.street, store.locality, [store.region, store.sourceTags?.['addr:postcode']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const street = tidyPlace(store.street), locality = tidyPlace(store.locality), address = [street, locality, [store.region, store.sourceTags?.['addr:postcode']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const website = safeWebsiteUrl(store.website), {factors} = store.score;
   return page([
-    `# ${plain([label, store.street, store.locality].filter(Boolean).join(', '))}`,
+    `# ${plain([label, street, locality].filter(Boolean).join(', '))}`,
     store.closure && `**This store is ${gone ? 'permanently' : 'temporarily'} closed.**`,
     [
       `- Address: ${plain(address)}`,
@@ -49,7 +50,7 @@ export function storeMarkdown(store: ScoredStore, nearby: ScoredStore[]): string
       `- Median home value: ${formatCurrency(factors.medianHomeValue.value)}`,
     ]),
     section('Thrift stores nearby', nearby.map(other => {
-      const text = plain([storeLabel(other), other.street, other.locality].filter(Boolean).join(', '));
+      const text = plain([storeLabel(other), tidyPlace(other.street), tidyPlace(other.locality)].filter(Boolean).join(', '));
       return `- ${hasStorePage(other) ? `[${text}](${SITE_URL}/stores/${storeSlug(other)}.md)` : text}${other.distanceMiles === undefined ? '' : `, ${formatDistance(other.distanceMiles)} away`}`;
     })),
   ]);

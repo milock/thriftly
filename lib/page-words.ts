@@ -67,8 +67,10 @@ function createWords(language: Locale) {
 /** Results show about this many letters of a description. */
 const LONGEST_DESCRIPTION = 165;
 
+/** Some records carry stray spaces and commas: "Chandler ", "6031 Lima Rd. ". */
+export const tidyPlace = (text = '') => text.replace(/\s+/g, ' ').replace(/^[ ,]+|[ ,]+$/g, '');
 /** "Suite 3" helps at the door, not in a title. */
-export const streetOnly = (street = '') => street.replace(/,?\s+(?:(?:ste|suite|unit|apt|bldg|building|space|spc)\b\.?|#).*$/i, '');
+export const streetOnly = (street = '') => tidyPlace(street).replace(/,?\s+(?:(?:ste|suite|unit|apt|bldg|building|space|spc)\b\.?|#).*$/i, '');
 
 /** How far "nearby" reaches in a store's description. A longer way is not a second stop. */
 const NEARBY_MILES = 5;
@@ -116,7 +118,7 @@ function wordsFor(page: SitePage, locale: string): PageWords | null {
     }
     case 'city': {
       const key = page.brand ? 'cityBrand' : 'cityAll';
-      const areas = tally(page.stores, store => store.locality?.trim()).slice(0, 4).map(([area]) => area);
+      const areas = tally(page.stores, store => tidyPlace(store.locality)).slice(0, 4).map(([area]) => area);
       const values = {
         place: `${page.city.city}, ${page.city.state}`, count, hours, radius: page.city.radiusMiles,
         brand: page.brand?.name ?? '', brands: brandTally(page.stores, locale), areas: list(areas),
@@ -148,11 +150,11 @@ function storeWords(store: ScoredStore, locale: string): PageWords | null {
   const {t, title, weekly, describe} = metaTranslator(locale);
   const label = storeLabel(store), week = weekly(store.openingHours);
   const facts = week ? store.phone ? 'titleHoursPhone' : 'titleHours' : store.phone ? 'titlePhone' : 'titlePlain';
-  const address = [store.street, store.locality, [store.region, store.sourceTags?.['addr:postcode']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const locality = tidyPlace(store.locality), address = [tidyPlace(store.street), locality, [store.region, store.sourceTags?.['addr:postcode']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const {lat} = store.location, degrees = NEARBY_MILES / 68;
   const nearby = allBundledStores().filter(other => other.id !== store.id && Math.abs(other.location.lat - lat) < degrees && haversineMiles(store.location, other.location) <= NEARBY_MILES).length;
   return {
-    title: title(`store.${facts}`, {store: label, place: [streetOnly(store.street), store.locality].filter(Boolean).join(', ')}),
+    title: title(`store.${facts}`, {store: label, place: [streetOnly(store.street), locality].filter(Boolean).join(', ')}),
     description: describe([
       t('store.where', {store: label, address}),
       week && (week.length > LONGEST_WEEK ? t('store.hoursDaily') : t('store.hours', {hours: week})),

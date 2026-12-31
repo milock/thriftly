@@ -1,6 +1,7 @@
 import {getBrand, storeBrandId} from '@/lib/brands';
 import {parseHours} from '@/lib/hours';
 import {safeWebsiteUrl} from '@/lib/format';
+import {tidyPlace} from '@/lib/page-words';
 import {SITE_URL} from '@/lib/seo';
 import {allBundledStores} from '@/lib/locate';
 import {hasStorePage, storeSlug} from '@/lib/store-link';
@@ -46,7 +47,7 @@ export function storeSchema(store: ScoredStore, name = store.name) {
     ...(url ? {'@id': `${url}#store`, url} : {}),
     identifier: store.id,
     name,
-    address: {'@type': 'PostalAddress', streetAddress: store.street, addressLocality: store.locality, addressRegion: store.region, ...(postalCode ? {postalCode} : {}), addressCountry: 'US'},
+    address: {'@type': 'PostalAddress', streetAddress: tidyPlace(store.street) || undefined, addressLocality: tidyPlace(store.locality) || undefined, addressRegion: store.region, ...(postalCode ? {postalCode} : {}), addressCountry: 'US'},
     geo: {'@type': 'GeoCoordinates', latitude: store.location.lat, longitude: store.location.lon},
     ...(brand ? {brand: {'@type': 'Brand', name: brand.name}} : {}),
     ...(store.phone && !gone ? {telephone: phoneNumber(store.phone)} : {}),
