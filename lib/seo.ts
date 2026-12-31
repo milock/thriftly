@@ -10,10 +10,13 @@ const ogLocales: Record<string,string> = {en:'en_US',es:'es_US','zh-Hans':'zh_CN
 export function languageAlternates(path:string): Record<string,string> {
   return {...Object.fromEntries(locales.map(locale=>[locale,SITE_URL+localizedPath(path,locale)])), 'x-default':SITE_URL+path};
 }
-/** The picture for a shared link. Pages about no particular stores use the home page's. */
-function socialImage(path:string, locale:string, alt:string) {
-  const page = path !== '/' && sitePage(path) ? path : '';
-  return {url:`${SITE_URL}/og/${locale}${page}.png`,width:1200,height:630,alt,type:'image/png'};
+/**
+ * The picture for a shared link. Pages about no particular stores use the home page's.
+ * Its text equivalent is the description of the page it draws, which holds the same figures and hours.
+ */
+function socialImage(path:string, locale:string, summary:string) {
+  const own = path === '/' || !!sitePage(path);
+  return {url:`${SITE_URL}/og/${locale}${own && path !== '/' ? path : ''}.png`,width:1200,height:630,alt:own ? summary : pageWords('/',locale)?.description ?? summary,type:'image/png'};
 }
 /**
  * Pages about stores get their title and description from our own figures (lib/page-words.ts).
@@ -24,7 +27,7 @@ function socialImage(path:string, locale:string, alt:string) {
 export function pageMetadata(title:string, description:string, path:string, index=true, locale='en', markdown?:string): Metadata {
   const url=localizedPath(path,locale), words=index?pageWords(path,locale):null;
   const about=words?.title??title, summary=words?.description??description;
-  const social=about.replace(/ \| Thriftly$/,''), images=[socialImage(path,locale,social)];
+  const social=about.replace(/ \| Thriftly$/,''), images=[socialImage(path,locale,summary)];
   return {
     // The suffix is owned here, so a title cannot carry it twice or be cut off by it.
     title: {absolute: brandedTitle(about)}, description:summary,
