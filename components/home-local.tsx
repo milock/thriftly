@@ -1,0 +1,52 @@
+import { useLocale, useTranslations } from "next-intl";
+import { Navigation } from "lucide-react";
+import { AreaMap } from "@/components/dot-map";
+import { DayBar } from "@/components/day-bar";
+import { buttonVariants } from "@/components/ui/button";
+import { directionsUrl, formatCount } from "@/lib/format";
+import { storeHref } from "@/lib/store-link";
+import type { LatLng, Store } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+/** A city's local shops, numbered on a map that also shows every chain store around them. */
+export function HomeLocal({ shops, around, center, centerName, label, children }: {
+  shops: readonly Store[];
+  /** Every store near the center, the local shops included. */
+  around: readonly Store[];
+  center: LatLng;
+  centerName: string;
+  label: string;
+  /** The heading and what stands with it. */
+  children: React.ReactNode;
+}) {
+  const t = useTranslations("ui");
+  const locale = useLocale();
+  return (
+    <div className="grid gap-x-8 gap-y-8 md:grid-cols-2 md:items-start lg:grid-cols-[1fr_1.05fr] lg:gap-x-16">
+      <div className="@container">
+        {children}
+        <ol data-home-local className="mt-6 divide-y divide-border">
+          {shops.map((shop, i) => {
+            const href = storeHref(shop, locale);
+            const name = <bdi>{shop.name}</bdi>;
+            return (
+              <li key={shop.id} className="grid grid-cols-[1.625rem_minmax(0,1fr)_auto] gap-x-3 py-4">
+                <span aria-hidden className="tabular mt-px flex size-[1.625rem] items-center justify-center rounded-full border border-foreground/50 text-[0.8125rem] font-semibold">{formatCount(i + 1, locale)}</span>
+                <div>
+                  <h3 className="type-row">{href ? <a href={href} className="underline decoration-foreground/25 underline-offset-4 hover:decoration-current">{name}</a> : name}</h3>
+                  <p className="type-support text-muted-foreground"><bdi>{shop.street}</bdi></p>
+                </div>
+                <a href={directionsUrl(shop)} target="_blank" rel="noopener noreferrer" aria-label={`${t("directions")}: ${shop.name}`} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "@max-md:order-last @max-md:col-start-2 @max-md:mt-3 @max-md:justify-self-start")}><Navigation aria-hidden />{t("directions")}</a>
+                <DayBar hours={shop.openingHours} timezone={shop.timezone} className="col-span-2 col-start-2 mt-2" />
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <AreaMap label={label} center={center} centerName={centerName} stores={around} markers={shops.map((shop, i) => ({
+        id: shop.id, location: shop.location, number: i + 1, label: `${i + 1}. ${shop.name}, ${shop.street}`,
+        href: storeHref(shop, locale) ?? undefined, hours: shop.openingHours, timezone: shop.timezone,
+      }))} />
+    </div>
+  );
+}
