@@ -31,10 +31,10 @@ test('directory schema describes the visible store order and directions', async 
 
 test('single-brand cross-brand pages disclose their current coverage', async ({page}) => {
   await page.goto('/thrift-stores/denver-co');
-  await page.getByRole('button', {name: 'Coverage and sources', exact: true}).first().click();
+  await page.locator('summary').filter({hasText: 'Coverage and sources'}).click();
   await expect(page.getByText('Our current sources list only Goodwill within this radius. Other thrift shops may be nearby.')).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.thriftly.xyz/thrift-stores/denver-co');
-  await expect(page.getByRole('link', {name: /^Goodwill \(/})).toHaveAttribute('href', '/goodwill/denver-co');
+  await expect(page.getByRole('link', {name: /^Goodwill \d+$/})).toHaveAttribute('href', '/goodwill/denver-co');
 });
 
 test('city listings and directions remain available without JavaScript', async ({browser, baseURL}) => {

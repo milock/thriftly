@@ -1,10 +1,9 @@
 import {Link} from '@/i18n/navigation';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {pageMetadata,SITE_URL} from '@/lib/seo';
-import {CityHeader,CityFooter} from '@/components/city/chrome';
-import {JsonLd} from '@/components/json-ld';
-import {InfoDisclosure} from '@/components/info-disclosure';
-import {RankedStores} from '@/components/city/ranked-stores';
+import {CityPage} from '@/components/city/city-page';
+import {Questions} from '@/components/city/questions';
+import {getCity} from '@/lib/cities';
 import {losAngelesOutlets} from '@/lib/outlets';
 
 export async function generateMetadata({params}: {params: Promise<{locale: string}>}) {
@@ -19,15 +18,18 @@ export default async function LosAngelesOutlets({params}: {params: Promise<{loca
   const t = await getTranslations('pages');
   const outlets = losAngelesOutlets();
   const base = SITE_URL + (locale === 'en' ? '' : `/${locale}`);
-  return <div className="flex min-h-dvh flex-col"><CityHeader/><main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-3xl flex-1 space-y-8 px-5 py-12">
-    <JsonLd data={{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
-      {name:t('home'),item:base},{name:t('laStores'),item:base+'/goodwill/los-angeles-ca'},{name:t('laOutlets'),item:base+'/goodwill/los-angeles-ca/outlets'}
-    ].map((x,i)=>({'@type':'ListItem',position:i+1,...x}))}}/>
-    <nav aria-label={t('breadcrumb')}><Link href="/goodwill/los-angeles-ca" className="underline">{t('laStores')}</Link> / {t('outlets')}</nav>
-    <h1 className="text-4xl font-semibold tracking-tight">{t('outletTitle')}</h1>
-    <div className="flex items-start gap-2"><p className="text-lg">{t('outletIntro')}</p><InfoDisclosure label={t('sources')}><p>{t('outletSource')}</p></InfoDisclosure></div>
-    {outlets.length > 0 && <section className="space-y-5"><h2 className="text-2xl font-semibold">{t('addresses')}</h2><RankedStores stores={outlets} cityName="Los Angeles"/></section>}
-    <section className="space-y-4"><h2 className="text-2xl font-semibold">{t('checkOperator')}</h2><p>{t('operatorBody')}</p><div className="flex flex-wrap gap-5"><a className="underline" href="https://www.goodwillsocal.org/outlet-store/">{t('operatorPage')}</a><a className="underline" href="https://www.goodwillsocal.org/shop/goodwill-locator/">{t('operatorLocator')}</a></div></section>
-    <section className="space-y-4"><h2 className="text-2xl font-semibold">{t('regularTitle')}</h2><p>{t('regularBody')}</p><div className="flex flex-wrap gap-5"><Link className="underline" href="/goodwill/los-angeles-ca">{t('compareLA')}</Link><Link className="underline" href="/how-we-score">{t('understand')}</Link></div></section>
-  </main><CityFooter/></div>;
+  const jsonLd = {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[
+    {name:t('home'),item:base},{name:t('laStores'),item:base+'/goodwill/los-angeles-ca'},{name:t('laOutlets'),item:base+'/goodwill/los-angeles-ca/outlets'}
+  ].map((x,i)=>({'@type':'ListItem',position:i+1,...x}))};
+  const links = 'type-support mt-2 flex flex-wrap gap-x-6 font-medium [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:underline [&>a]:decoration-border [&>a]:underline-offset-4 [&>a:hover]:decoration-current';
+  return <CityPage
+    jsonLd={jsonLd} title={t('outletTitle')} intro={t('outletIntro')} city={getCity('los-angeles-ca')!} stores={outlets} base="goodwill" brandIds={['goodwill']} brand="Goodwill" tabs={false} listHeading={t('addresses')}
+    crumbs={[{name: t('home'), href: '/'}, {name: t('laStores'), href: '/goodwill/los-angeles-ca'}, {name: t('outlets')}]}
+  >
+    <div className="section-gap grid gap-x-12 gap-y-10 md:grid-cols-2">
+      <section><h2 className="type-section">{t('checkOperator')}</h2><p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{t('operatorBody')}</p><div className={links}><a href="https://www.goodwillsocal.org/outlet-store/">{t('operatorPage')}</a><a href="https://www.goodwillsocal.org/shop/goodwill-locator/">{t('operatorLocator')}</a></div></section>
+      <section><h2 className="type-section">{t('regularTitle')}</h2><p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{t('regularBody')}</p><div className={links}><Link href="/goodwill/los-angeles-ca">{t('compareLA')}</Link><Link href="/how-we-score">{t('understand')}</Link></div></section>
+    </div>
+    <Questions items={[{q: t('sources'), a: <p>{t('outletSource')}</p>}]}/>
+  </CityPage>;
 }

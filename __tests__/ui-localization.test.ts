@@ -3,7 +3,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ScoreRing } from "@/components/score-ring";
 import { ScoreBreakdown } from "@/components/score-breakdown";
-import { RankedStores } from "@/components/city/ranked-stores";
+import { CityStoreRow } from "@/components/city/city-row";
+import { cityRows } from "@/components/city/rows";
 import type { ScoredStore } from "@/lib/types";
 import { NextIntlClientProvider, createTranslator } from "next-intl";
 import { readFileSync } from "node:fs";
@@ -12,7 +13,7 @@ import { formatCurrency, formatDistance } from "@/lib/format";
 const locales = ["en", "es", "zh-Hans", "zh-Hant", "tl", "vi", "ar"];
 const catalogs = Object.fromEntries(locales.map((locale) => [locale, JSON.parse(readFileSync(`messages/ui/${locale}.json`, "utf8"))]));
 const widgetMessages = (locale: string) => Object.fromEntries(
-  ["ui", "listing", "directory", "reports", "store"].map(namespace => [namespace, JSON.parse(readFileSync(`messages/${namespace}/${locale}.json`, "utf8"))]),
+  ["ui", "listing", "directory", "reports", "store", "pages"].map(namespace => [namespace, JSON.parse(readFileSync(`messages/${namespace}/${locale}.json`, "utf8"))]),
 );
 describe("UI locale catalogs", () => {
   it.each(locales)("%s has complete catalogs and valid plural messages", (locale) => {
@@ -41,7 +42,7 @@ it.each(locales)("renders score widgets with the %s provider", (locale) => {
   const html = renderToStaticMarkup(createElement(NextIntlClientProvider, { locale, messages: widgetMessages(locale), onError: error => {throw error;}, timeZone: "UTC", children: createElement("div", null,
     createElement(ScoreRing, {score: 75}),
     createElement(ScoreBreakdown, {score: unscored.score}),
-    createElement(RankedStores, {stores:[unscored], cityName:"San Diego"}),
+    createElement(CityStoreRow, {row: cityRows([unscored], locale)[0], city: "San Diego", fromYou: false, hidden: false, hideName: false, alone: true, onToggle: () => {}}),
   ) }));
   expect(html).toContain(catalogs[locale].notScored);
   expect(html).toContain(catalogs[locale].directions);

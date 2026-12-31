@@ -4,24 +4,20 @@ import { cache } from "react";
 import { pageMetadata } from "@/lib/seo";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getCity, STATES, CITIES, type City } from "@/lib/cities";
 import { mostShowHours, nearbyCities } from "@/lib/city-pages";
 import { cityCentroid } from "@/lib/city-data";
 import { locateBundledStores, datasetGeneratedAt } from "@/lib/locate";
 import type { ScoredStore } from "@/lib/types";
 import { parseHours, summarizeWeek } from "@/lib/hours";
-import { BrandNavigation } from "@/components/city/brand-navigation";
-import { InfoDisclosure } from "@/components/info-disclosure";
-import { CityStores } from "@/components/city/city-stores";
-import { AddToOsm } from "@/components/add-to-osm";
-import { CityHeader, CityFooter } from "@/components/city/chrome";
-import { ScrollToTop } from "@/components/scroll-to-top";
-import { JsonLd } from "@/components/json-ld";
+import { CityPage as CityLayout, LocalShops } from "@/components/city/city-page";
+import { Coverage } from "@/components/city/coverage";
+import { NearbyCities } from "@/components/city/nearby-cities";
+import { Questions } from "@/components/city/questions";
+import { cityOrder } from "@/components/city/rows";
 import { storeSchema } from "@/lib/store-schema";
 import { nearestFirst } from "@/lib/distance";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 const SITE_URL = "https://www.thriftly.xyz";
 
@@ -36,31 +32,25 @@ export function generateStaticParams() {
 
 interface CityResult {
   stores: ScoredStore[];
-  lat: number | null;
-  lon: number | null;
 }
 
 // Locate the city via its bundled centroid, then filter the national dataset.
 // Keep page content and indexability deterministic. React cache dedupes calls.
 const getCityResult = cache(async (c: City): Promise<CityResult> => {
   const coords = cityCentroid(c.slug);
-  if (!coords) return { stores: [], lat: null, lon: null };
+  if (!coords) return { stores: [] };
   const stores = locateBundledStores(coords, c.radiusMiles, ["goodwill"]);
-  return { stores, lat: coords.lat, lon: coords.lon };
+  return { stores };
 });
 
 function stateSlugFor(code: string): string | undefined {
   return STATES.find((s) => s.code === code)?.slug;
 }
 
-function searchHref(c: City, lat: number | null, lon: number | null): string {
-  const label = encodeURIComponent(`${c.city}, ${c.state}`);
-  if (lat == null || lon == null) return `/search?label=${label}&brands=goodwill`;
-  return `/search?lat=${lat}&lon=${lon}&radius=${c.radiusMiles}&label=${label}&brands=goodwill`;
-}
-
 type Translator = Awaited<ReturnType<typeof getTranslations>>;
 function buildFaqs(c: City, stores: ScoredStore[], locale: string, t: Translator, ui: Translator) {
+  // Counts and rankings of nothing answer nobody. The page says what is missing at the top.
+  if (!stores.length) return [];
   const top = stores.find(store => store.score.catchment.tractCount > 0 && Object.values(store.score.factors).some(factor => factor.value != null));
   // The first question people have, answered with the closest store that lists its hours.
   const known = nearestFirst(stores).find(store => parseHours(store.openingHours));
@@ -110,7 +100,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
   if (!c) notFound();
   const t = await getTranslations({locale, namespace: "pages"});
 
-  const { stores, lat, lon } = await getCityResult(c);
+  const { stores } = await getCityResult(c);
   const count = stores.length;
   const faqs = buildFaqs(c, stores, locale, t, await getTranslations({locale, namespace: "ui"}));
   const stateSlug = stateSlugFor(c.state);
@@ -140,7 +130,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
               name: t("cityList", {place: `${c.city}, ${c.state}`}),
               numberOfItems: count,
               itemListOrder: "https://schema.org/ItemListOrderAscending",
-              itemListElement: nearestFirst(stores).slice(0, 20).map((s, i) => ({
+              itemListElement: cityOrder(stores).slice(0, 20).map((s, i) => ({
                 "@type": "ListItem",
                 position: i + 1,
                 item: storeSchema(s, s.locality ? `${s.name}, ${s.locality}` : s.name),
@@ -148,153 +138,48 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
             },
           ]
         : []),
-      {
+      ...(faqs.length ? [{
         "@type": "FAQPage",
         mainEntity: faqs.map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },
         })),
-      },
+      }] : []),
     ],
   };
 
+  const generated = datasetGeneratedAt(["goodwill"]);
+  const linkRow = "type-support inline-flex min-h-11 items-center gap-1.5 font-medium underline decoration-border underline-offset-4 hover:decoration-current";
+
   return (
-    <div className="flex min-h-dvh flex-col">
-      <JsonLd data={jsonLd} />
-      <ScrollToTop />
-      <CityHeader />
-      <main id="main-content" tabIndex={-1} className="flex-1">
-        <div className="site-gutter mx-auto max-w-3xl py-6 sm:py-12">
-          <nav aria-label={t("breadcrumb")} className="text-[13px] text-muted-foreground">
-            <Link href="/" className="hover:text-foreground">
-              {t("home")}
-            </Link>
-            <span className="px-1.5">/</span>
-            <Link href="/goodwill" className="hover:text-foreground">
-              {t("states")}
-            </Link>
-            {stateSlug && (
-              <>
-                <span className="px-1.5">/</span>
-                <Link href={`/goodwill/state/${stateSlug}`} className="hover:text-foreground">
-                  {c.stateName}
-                </Link>
-              </>
-            )}
-            <span className="px-1.5">/</span>
-            <span className="text-foreground">
-              {c.city}, {c.state}
-            </span>
-          </nav>
-
-          <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-[2.5rem] sm:leading-[1.1]">
-            {t("stateTitle", {place: `${c.city}, ${c.state}`})}
-          </h1>
-
-          {count > 0 ? (
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("cityIntro", {count, radius: c.radiusMiles, city: c.city})}
-            </p>
-          ) : (
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t("cityEmpty", {city: c.city})}
-            </p>
-          )}
-
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1">
-            <Link
-              href={searchHref(c, lat, lon)}
-              className={cn(buttonVariants({ size: "lg" }), "min-h-11 h-auto whitespace-normal py-2 gap-2 px-4 text-sm")}
-            >
-              {t("openCity", {city: c.city})}
-              <ArrowRight className="size-4 shrink-0 rtl:rotate-180" />
-            </Link>
-            <Link
-              href="/how-we-score"
-              className="inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
-            >
-              {t("scoreHow")}
-            </Link>
-          </div>
-
-          <BrandNavigation city={c} active="goodwill" />
-
-          {count > 0 && (
-            <section className="mt-4">
-              <h2 className="sr-only">{t("mapped", {city: c.city})}</h2>
-              <div>
-                <CityStores
-                  brandIds={["goodwill"]}
-                  initial={stores}
-                  cityName={c.city}
-                  lat={lat}
-                  lon={lon}
-                  radiusMiles={c.radiusMiles}
-                  generatedAt={datasetGeneratedAt(["goodwill"])}
-                  initialDateLabel={datasetGeneratedAt(["goodwill"]) ? new Intl.DateTimeFormat(locale, {dateStyle: "medium", timeZone: "UTC"}).format(new Date(datasetGeneratedAt(["goodwill"])!)) : undefined}
-                />
-              </div>
-              {lat != null && lon != null && (
-                <div className="mt-4">
-                  <AddToOsm lat={lat} lon={lon} />
-                </div>
-              )}
-            </section>
-          )}
-
-          <InfoDisclosure label={t("dataset")}>
-            <p>{t("dataset")}: <time dateTime={datasetGeneratedAt(["goodwill"]) ?? undefined}>
-              {datasetGeneratedAt(["goodwill"]) ? new Intl.DateTimeFormat(locale, {dateStyle: "long", timeZone: "UTC"}).format(new Date(datasetGeneratedAt(["goodwill"])!)) : t("dateUnavailable")}
-            </time>. {t("independent")}</p>
-          </InfoDisclosure>
-          {c.slug === "los-angeles-ca" && <aside className="mt-10 rounded-xl border border-border p-5">
-            <h2 className="text-lg font-semibold">{t("outletQuestion")}</h2>
-            <Link className="mt-2 inline-block underline" href="/goodwill/los-angeles-ca/outlets">{t("outletLink")}</Link>
-          </aside>}
-          <section className="mt-14">
-            <h2 className="text-xl font-semibold tracking-tight">
-              {t("faqTitle", {city: c.city})}
-            </h2>
-            <div className="mt-4 divide-y divide-border border-y border-border">
-              {faqs.map((f) => (
-                <details key={f.q} className="group py-1">
-                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium [&::-webkit-details-marker]:hidden"><h3>{f.q}</h3><ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden /></summary>
-                  <p className="pb-5 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-                </details>
-              ))}
-            </div>
-          </section>
-
-          {related.length > 0 && (
-            <section className="mt-14">
-              <h2 className="text-xl font-semibold tracking-tight">{directory("nearbyCities")}</h2>
-              <div className="mt-4 grid grid-cols-1 gap-x-8 min-[400px]:grid-cols-2 sm:grid-cols-3">
-                {related.map((r) => (
-                  <Link
-                    key={r.slug}
-                    href={`/goodwill/${r.slug}`}
-                    className="group flex min-h-14 items-center justify-between gap-3 border-b border-border py-3 text-sm font-medium transition-colors hover:text-brand"
-                  >
-                    {r.city}, {r.state}
-                    <ArrowRight className="size-4 shrink-0 text-muted-foreground rtl:rotate-180" />
-                  </Link>
-                ))}
-              </div>
-              {stateSlug && (
-                <Link
-                  href={`/goodwill/state/${stateSlug}`}
-                  className="mt-5 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-medium text-foreground underline-offset-4 hover:underline"
-                >
-                  {t("allCities", {place: c.stateName})}
-                  <ArrowRight className="size-3.5 shrink-0 rtl:rotate-180" />
-                </Link>
-              )}
-            </section>
-          )}
-        </div>
-      </main>
-      <CityFooter />
-    </div>
+    <CityLayout
+      jsonLd={jsonLd}
+      crumbs={[
+        { name: t("home"), href: "/" },
+        { name: t("states"), href: "/goodwill" },
+        ...(stateSlug ? [{ name: c.stateName, href: `/goodwill/state/${stateSlug}` }] : []),
+        { name: `${c.city}, ${c.state}` },
+      ]}
+      title={t("stateTitle", {place: `${c.city}, ${c.state}`})}
+      intro={count ? directory("cityBrandIntro", {count, brand: "Goodwill", radius: c.radiusMiles, city: c.city}) : t("cityEmpty", {city: c.city})}
+      city={c} stores={stores} base="goodwill" brandIds={["goodwill"]} brand="Goodwill"
+      listHeading={t("mapped", {city: c.city})}
+      afterList={c.slug === "los-angeles-ca" && (
+        <p className="type-support mt-4 text-muted-foreground">{t("outletQuestion")} <Link className="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-current" href="/goodwill/los-angeles-ca/outlets">{t("outletLink")}</Link></p>
+      )}
+    >
+      <LocalShops city={c} />
+      <NearbyCities city={c} cities={related} base="goodwill" brandIds={["goodwill"]}>
+        {stateSlug && <Link href={`/goodwill/state/${stateSlug}`} className={linkRow}>{t("allCities", {place: c.stateName})}<ArrowRight className="size-4 rtl:rotate-180" aria-hidden /></Link>}
+      </NearbyCities>
+      <Questions
+        title={faqs.length ? t("faqTitle", {city: c.city}) : undefined}
+        items={[
+          ...faqs.map(({q, a}) => ({q, a: <p>{a}</p>})),
+          {q: directory("coverageLabel"), a: <Coverage city={c} generated={generated} independent={t("independent")} />},
+        ]}
+      />
+    </CityLayout>
   );
 }
