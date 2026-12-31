@@ -40,12 +40,14 @@ export function listedStoreSchema(store: ListedStore, page: {name: string; url: 
   const week = parseHours(store.openingHours) ?? [];
   const hours = (day: number) => (week[day].length ? week[day] : [[0, 0] as const]).map(([start, end]) => ({'@type': 'OpeningHoursSpecification', dayOfWeek: DAY_NAMES[day], opens: clock(start), closes: clock(end)}));
   const listedHours = store.status === 'temporarily_closed' || store.status === 'closed_forever' ? [] : week.flatMap((_, day) => page.holidays.includes(day) ? [] : hours(day));
-  const website = safeWebsiteUrl(store.website);
+  // A shop that is gone has no phone to call or site to visit, and its page shows neither.
+  const gone = store.status === 'closed_forever';
+  const website = gone ? null : safeWebsiteUrl(store.website);
   return {
     '@type': 'Store', '@id': `${page.url}#store`, url: page.url, name: page.name, description: page.description,
     address: {'@type': 'PostalAddress', streetAddress: store.street, addressLocality: store.city, addressRegion: toStateAbbr(store.region) ?? store.region, postalCode: store.zip, addressCountry: 'US'},
     geo: {'@type': 'GeoCoordinates', latitude: store.location.lat, longitude: store.location.lon},
-    ...(store.phone ? {telephone: store.phone} : {}),
+    ...(store.phone && !gone ? {telephone: store.phone} : {}),
     ...(website ? {sameAs: [website]} : {}),
     ...(page.image ? {image: page.image} : {}),
     ...(listedHours.length ? {openingHoursSpecification: listedHours} : {}),

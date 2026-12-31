@@ -52,7 +52,7 @@ const closure = (store: ListedStore) => store.status === "closed_forever" ? "for
 /** Says only what the page has, so a bare listing never promises hours or a phone number. */
 function plainDescription({ store, nearby }: Example) {
   const closed = closure(store);
-  if (closed) return `${[shortName(store), store.street, store.city].filter(Boolean).join(", ")} is ${closed === "for good" ? "permanently" : "temporarily"} closed.${nearby.length ? ` See ${nearby.length} open thrift stores nearby.` : ""}`;
+  if (closed) return `${[shortName(store), store.street, store.city].filter(Boolean).join(", ")} is ${closed === "for good" ? "permanently" : "temporarily"} closed.${nearby.length ? ` See ${plural(nearby.length, "other thrift store")} nearby.` : ""}`;
   const has = list([parseHours(store.openingHours) && "opening hours", store.phone && "phone number", "address", "directions", nearby.length > 0 && "other thrift stores nearby"].filter(Boolean) as string[]);
   return `${[shortName(store), store.street, store.city].filter(Boolean).join(", ")}: ${has}.`;
 }
@@ -136,9 +136,9 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
 
   const about = !gone && !!(text || accessText || website);
 
-  const nearbyShops = <div id="nearby" className="scroll-mt-6">
+  const nearbyShops = <div id="nearby" className="scroll-mt-20">
           {locals.length > 0 && (
-            <Section title={closed ? "Open local shops nearby" : "Local shops nearby"} className="mt-14 lg:mt-20">
+            <Section title="Local shops nearby" className="mt-14 lg:mt-20">
               {/* If every photo has expired, the picture boxes go and three text cards stay. */}
               <ul className="group/list mt-5 grid gap-x-6 gap-y-5 sm:mt-6 sm:grid-cols-3">
                 {locals.map(other => (
@@ -146,7 +146,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
                     <StorePhoto src={other.image} alt="" street={withoutNumber(other.street)} widths={[320, 640]} sizes="(min-width: 640px) 20rem, 7rem" className="max-sm:w-28 max-sm:shrink-0 max-sm:rounded-xl group-[&:not(:has([data-photo=shown]))]/list:hidden" />
                     <div className="min-w-0 text-[0.9375rem]">
                       <h3 className="text-lg font-semibold leading-snug sm:mt-3 sm:group-[&:not(:has([data-photo=shown]))]/list:mt-0">
-                        <a href={directionsUrl({ location: other.location, googlePlaceId: other.placeId })} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent underline-offset-4 after:absolute after:inset-0 after:rounded-2xl group-hover:decoration-current focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-brand active:after:bg-foreground/[0.06]">{shortName(other)}<span className="sr-only">, {t("directions")}</span></a>
+                        <a href={directionsUrl({ location: other.location, googlePlaceId: other.placeId })} target="_blank" rel="noopener noreferrer" className="underline decoration-transparent underline-offset-4 after:absolute after:inset-0 after:rounded-2xl group-hover:decoration-current focus-visible:outline-none! focus-visible:after:outline-2 focus-visible:after:outline-offset-3 focus-visible:after:outline-brand active:after:bg-foreground/[0.06]">{shortName(other)}<span className="sr-only">, {t("directions")}</span></a>
                       </h3>
                       <p className="tabular mt-0.5">{t("away", { distance: formatDistance(other.miles, locale) })}{!!other.rating && !!other.reviewCount && `, ${other.rating.toFixed(1)} from ${plural(other.reviewCount, "rating")}`}</p>
                       <NearbyStatus hours={other.openingHours} timezone={timezone} holidays={holidayDays(other.sourceUpdatedAt, timezone, other.openingHours)} className="font-medium" />
@@ -158,7 +158,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
             </Section>
           )}
           {others.length > 0 && (
-            <Section title={locals.length > 0 ? "More thrift stores nearby" : closed ? "Open thrift stores nearby" : "Thrift stores nearby"} className="mt-14">
+            <Section title={locals.length > 0 ? "More thrift stores nearby" : "Thrift stores nearby"} className="mt-14">
               <ul className="mt-3 grid gap-x-14 sm:grid-cols-2">
                 {others.map(other => (
                   <li key={other.cid}>
@@ -185,7 +185,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
         <article className={cn("site-gutter mx-auto max-w-5xl pb-16 sm:pt-8", photo && !closed ? "pt-4" : "pt-8")}>
           <div className={cn("grid items-center gap-x-12 gap-y-7", (photo || map) && "lg:grid-cols-2")}>
             {/* On a phone a photo opens the page. A map we already know we need waits below the buttons. */}
-            {(photo || map) && <StorePhoto src={photo} fallback={map} alt={`${name}${street ? ` on ${street}` : ""}`} street={street} widths={[480, 768, 1080, 1440]} sizes="(min-width: 1024px) 30rem, calc(100vw - 2rem)" priority className={cn("max-lg:aspect-[16/10] lg:order-2", gone && "opacity-60 grayscale", !photo && "max-lg:order-2")} />}
+            {(photo || map) && <StorePhoto src={photo} fallback={map} alt={`${name}${street ? ` on ${street}` : ""}`} street={street} widths={[480, 768, 1080, 1440]} sizes="(min-width: 1024px) 30rem, calc(100vw - 2rem)" priority className={cn("max-lg:aspect-[16/10] lg:order-2", gone && "data-[photo=shown]:opacity-60 data-[photo=shown]:grayscale", !photo && "max-lg:order-2")} />}
             <div className="min-w-0">
               <h1 className={cn(gone && "text-muted-foreground", "text-balance font-semibold tracking-[-0.03em] [overflow-wrap:anywhere]", name.length > 40 ? "text-[1.75rem] leading-[1.1] sm:text-4xl sm:leading-[1.1]" : "text-[2.25rem] leading-[1.05] sm:text-5xl sm:leading-[1.02]", name.length <= 34 && "lg:text-[3.5rem] lg:leading-none lg:tracking-[-0.04em]")}>{name}</h1>
               {!closed && <ListingStatus hours={store.openingHours} timezone={timezone} holidays={holidays} canAsk={!!(store.phone || website)} className="mt-4" />}

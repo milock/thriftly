@@ -8,10 +8,16 @@ type Label = { x: number; y: number; anchor: "start" | "middle" | "end"; text: s
 function plan(center: ListedStore["location"], street: string, nearby: readonly Neighbor[]) {
   const east = Math.cos(center.lat * Math.PI / 180) * 69.17;
   const at = nearby.map(({ location }) => [(location.lon - center.lon) * east, (center.lat - location.lat) * 69.05]);
-  const xs = [0, ...at.map(([x]) => x)], ys = [0, ...at.map(([, y]) => y)];
-  const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-  const scale = Math.min((W - 2 * SIDE) / Math.max(right - left, 0.2), (H - 2 * TOP) / Math.max(bottom - top, 0.2));
-  const cx = W / 2 - (left + right) / 2 * scale, cy = H / 2 - (top + bottom) / 2 * scale;
+  /** The scale and center that fit every shop, and a whole ring of this many miles. */
+  const fit = (ring: number) => {
+    const xs = [-ring, ring, ...at.map(([x]) => x)], ys = [-ring, ring, ...at.map(([, y]) => y)];
+    const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const scale = Math.min((W - 2 * SIDE) / Math.max(right - left, 0.2), (H - 2 * TOP) / Math.max(bottom - top, 0.2));
+    return { ring, scale, cx: W / 2 - (left + right) / 2 * scale, cy: H / 2 - (top + bottom) / 2 * scale };
+  };
+  // The widest ring that leaves the shops spread out. A ring cut off by the edge measures nothing.
+  const plain = fit(0);
+  const { ring, scale, cx, cy } = [10, 5, 2, 1, 0.5, 0.25].map(fit).find(f => f.scale >= plain.scale * 0.7 && f.ring * f.scale >= 30) ?? plain;
   // A shop next door steps out from under the center dot.
   const dots = at.map(([mx, my], i) => {
     const x = mx * scale, y = my * scale, far = Math.hypot(x, y), push = far < 18 ? 18 / (far || 1) : 1;
@@ -34,13 +40,10 @@ function plan(center: ListedStore["location"], street: string, nearby: readonly 
     if (labels.filter(Boolean).length === 4) break;
     if (name.length <= 26) labels.push(label(x, y, name, 11));
   }
-  for (const miles of [10, 5, 2, 1, 0.5, 0.25]) {
-    const r = miles * scale;
-    if (r < 36 || r > 190) continue;
-    for (const [ux, uy] of [[0, -1], [0, 1], [-1, 0], [1, 0], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7]]) {
-      const x = cx + ux * r, y = cy + uy * r;
-      if (free([x - 20, y - 9, x + 20, y + 9])) return { cx, cy, dots, r, labels: [...labels, { x, y, anchor: "middle" as const, text: `${miles} mi` }] };
-    }
+  const r = ring * scale;
+  for (const [ux, uy] of [[0, -1], [0, 1], [-1, 0], [1, 0], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7]]) {
+    const x = cx + ux * r, y = cy + uy * r;
+    if (r && free([x - 20, y - 9, x + 20, y + 9])) return { cx, cy, dots, r, labels: [...labels, { x, y, anchor: "middle" as const, text: `${ring} mi` }] };
   }
   return { cx, cy, dots, r: 0, labels };
 }

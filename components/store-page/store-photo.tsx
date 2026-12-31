@@ -30,7 +30,6 @@ export function StorePhoto({ src, alt, street, widths, sizes, priority, fallback
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img ref={image} data-photo="shown" data-street={street} src={at(middle)} srcSet={widths.map(width => `${at(width)} ${width}w`).join(", ")} sizes={sizes} width={middle} height={Math.round(middle * 0.75)} alt={alt} loading={priority ? undefined : "lazy"} fetchPriority={priority ? "high" : undefined} referrerPolicy="no-referrer" onError={() => setFailed(true)}
-      className={cn(box, "object-cover text-transparent after:absolute after:inset-0 after:flex after:items-end after:bg-muted after:p-[1.125rem] after:content-[attr(data-street)]",
-        fallback ? "after:text-[1.0625rem] after:text-muted-foreground" : "@container after:text-[clamp(0.9375rem,9cqw,3rem)] after:font-semibold after:leading-[1.05] after:tracking-[-0.02em] after:text-foreground/60")} />
+      className={cn(box, "object-cover text-transparent after:absolute after:inset-0 after:flex after:items-end after:bg-muted after:p-[1.125rem] after:text-[clamp(0.9375rem,9cqw,3rem)] after:font-semibold after:leading-[1.05] after:tracking-[-0.02em] after:text-foreground/60 after:content-[attr(data-street)] @container")} />
   );
 }

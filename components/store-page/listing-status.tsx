@@ -37,7 +37,7 @@ export function ListingStatus({ hours, timezone, holidays, canAsk, className }: 
   const line = cn("min-h-7 text-xl font-semibold leading-7 tracking-[-0.015em] sm:min-h-8 sm:text-2xl sm:leading-8", className);
   const status = now ? read({ hours, timezone, holidays }, now) : null;
   // Keeps its place in the prerendered page; the week's hours carry the facts until then.
-  if (!status) return <p className={line} aria-hidden />;
+  if (!status) return <p className={line}><noscript>Hours are listed below</noscript></p>;
   const arrived = cn(line, "animate-in fade-in duration-200");
   if (status.kind === "holiday") return <p className={arrived}>{ui("holidayHours")}</p>;
   if (status.kind === "unconfirmed") return <p className={arrived}>{dayName(status.day, locale)} hours not confirmed</p>;
@@ -54,7 +54,7 @@ export function NearbyStatus({ hours, timezone, holidays, className }: Listing &
   const now = useCurrentMinute();
   if (!parseHours(hours)) return null;
   // A space holds the line until the browser knows the time.
-  if (!now) return <span aria-hidden className={cn("block", className)}>&nbsp;</span>;
+  if (!now) return <span aria-hidden className={cn("block noscript:hidden", className)}>&nbsp;</span>;
   const status = read({ hours, timezone, holidays }, now);
   if (status?.kind === "open") return <span className={cn("block text-brand", className)}>{status.allDay ? ui("allDay") : status.closesAt === 1440 ? t("openUntilMidnight") : t("openUntil", { time: clockTime(status.closesAt, locale) })}</span>;
   if (status?.kind === "closed") return <span className={cn("block", className)}>{status.next?.inDays === 0 ? `Opens at ${clockTime(status.next.opensAt, locale)}` : "Closed now"}</span>;
