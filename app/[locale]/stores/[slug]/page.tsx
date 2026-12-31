@@ -93,6 +93,8 @@ export default async function StorePage({ params }: { params: Promise<Params> })
 
   const photo = storePhoto(store, "large");
   const photoAlt = (other: ScoredStore) => x("photoAlt", { store: storeLabel(other), place: storeWhere(other) });
+  // The line about what the photo shows is in English only.
+  const heroAlt = locale === "en" && detail.photoWords ? `${photoAlt(store)}: ${detail.photoWords}` : photoAlt(store);
   // No photo: a street map with the stores around it.
   const map = <StreetMap here={store.id} label={pages("mapLabel", { count: nearby.length + 1, city: store.locality ?? "" })} fit={[store, ...nearby.slice(0, 4)].map(({ id }) => id)} className="absolute inset-0 rounded-none border-0"
     stores={[store, ...nearby].map(other => ({ id: other.id, at: other.location, name: storeLabel(other), place: other.street, href: storeHref(other, locale), score: other.score, hours: other.closure ? undefined : other.openingHours, zone: other.timezone }))} />;
@@ -124,7 +126,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
   ];
   const here = brand && store.street ? store.street : label;
   const url = SITE_URL + localizedPath(`/stores/${slug}`, locale);
-  const image = photo ? { "@type": "ImageObject", contentUrl: SITE_URL + photo, url: SITE_URL + photo, caption: photoAlt(store), ...PHOTO_SIZE.large } : undefined;
+  const image = photo ? { "@type": "ImageObject", contentUrl: SITE_URL + photo, url: SITE_URL + photo, caption: heroAlt, ...PHOTO_SIZE.large } : undefined;
 
   // A list of chain stores repeats a few names. The street tells them apart, so it leads. The town is named only where it is another one.
   const rowText = (other: ScoredStore) => {
@@ -186,7 +188,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
 
           <div className="mt-4 lg:mt-8">
             {/* On a phone a photo opens the page. A map we already know we need waits below the buttons. */}
-            <StoreHero media={<StorePhoto src={photo} size="large" fallback={map} alt={photoAlt(store)} priority className={cn("lg:order-2", gone && "data-[photo=shown]:opacity-60 data-[photo=shown]:grayscale", !photo && "max-lg:order-2")} />}>
+            <StoreHero media={<StorePhoto src={photo} size="large" fallback={map} alt={heroAlt} priority className={cn("lg:order-2", gone && "data-[photo=shown]:opacity-60 data-[photo=shown]:grayscale", !photo && "max-lg:order-2")} />}>
               <StoreHeading name={label} place={brand ? street : undefined} gone={gone} />
               {!closed && <ListingStatus hours={store.openingHours} timezone={store.timezone} holidays={holidays} canAsk={!!(phone || website)} className="mt-4" />}
               <p className="mt-3 text-lg"><bdi dir="ltr">{address}</bdi>{store.neighborhood && <span className="block text-muted-foreground"><bdi>{store.neighborhood}</bdi></span>}</p>

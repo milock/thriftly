@@ -28,7 +28,7 @@ export type SiteStores = {
 };
 
 /** What only a store's own page shows. */
-export type StoreDetail = Pick<ListedStore, 'additionalCategories' | 'ratingDistribution' | 'reviewTopics' | 'description' | 'attributes' | 'photoCount' | 'sourceUpdatedAt' | 'notOffered'> & {text?: Enrichment};
+export type StoreDetail = Pick<ListedStore, 'additionalCategories' | 'ratingDistribution' | 'reviewTopics' | 'description' | 'attributes' | 'photoCount' | 'sourceUpdatedAt' | 'notOffered'> & {text?: Enrichment; /** What its photo shows, in English. */ photoWords?: string};
 export type StoreDetails = Record<string, StoreDetail>;
 
 /** The file that holds a store's details, so that a page reads 100 stores and not 26,000. */
@@ -93,9 +93,9 @@ export function toSiteStore(listing: ListedStore & {local: boolean}, {known, pho
 /** Only the score needs these, and only for access. */
 const accessOnly = (lacks?: Record<string, string[]>) => lacks?.accessibility?.length ? {accessibility: lacks.accessibility} : undefined;
 
-export const toDetail = (listing: ListedStore, text?: Enrichment): StoreDetail => present<StoreDetail>({
+export const toDetail = (listing: ListedStore, text?: Enrichment, photoWords?: string): StoreDetail => present<StoreDetail>({
   additionalCategories: listing.additionalCategories, ratingDistribution: listing.ratingDistribution, reviewTopics: listing.reviewTopics,
-  description: listing.description, attributes: listing.attributes, notOffered: accessOnly(listing.notOffered), photoCount: listing.photoCount, sourceUpdatedAt: isoDate(listing.sourceUpdatedAt), text,
+  description: listing.description, attributes: listing.attributes, notOffered: accessOnly(listing.notOffered), photoCount: listing.photoCount, sourceUpdatedAt: isoDate(listing.sourceUpdatedAt), text, photoWords,
 });
 
 /** The rule for "local" (lib/local-shops.ts) for the committed stores. */
@@ -116,11 +116,12 @@ type Input = {
   source: {open: readonly SourceStore[]; closed: readonly SourceStore[]};
   summaries: ReadonlyMap<string, Enrichment>;
   photos: ReadonlySet<string>;
+  photoWords?: ReadonlyMap<string, string>;
   areaOf?: (place: ScoredStore['location']) => number | null;
 };
 
 /** Joins the database with the stores the site already had, so that their pages keep their addresses. */
-export function makeSiteStores({listings, database, source, summaries, photos, areaOf}: Input): {site: SiteStores; details: StoreDetails} {
+export function makeSiteStores({listings, database, source, summaries, photos, photoWords, areaOf}: Input): {site: SiteStores; details: StoreDetails} {
   const details: StoreDetails = {}, site: SiteStores = {updatedAt: null, open: [], closed: [], unlisted: [], moved: {}};
   const decisions = new Map(database.decisions.map(decision => [decision.id, decision]));
   const standing = new Map(database.stores.map(listing => [duplicateKey(listing), listing]));
@@ -129,7 +130,7 @@ export function makeSiteStores({listings, database, source, summaries, photos, a
   const add = (list: ScoredStore[], listing: ListedStore & {local: boolean}, from?: SourceStore, more: Partial<ScoredStore> = {}) => {
     const store = {...toSiteStore(listing, {known: from, photo: photos.has(listing.cid), area: areaOf?.(listing.location)}), ...more};
     list.push(store);
-    details[store.id] = toDetail(listing, summaries.get(listing.cid));
+    details[store.id] = toDetail(listing, summaries.get(listing.cid), photos.has(listing.cid) ? photoWords?.get(listing.cid) : undefined);
   };
   for (const store of [...source.open, ...source.closed]) {
     const decision = decisions.get(store.id), found = decision?.cid ? listings.get(decision.cid) : undefined;

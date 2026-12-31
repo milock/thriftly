@@ -122,7 +122,7 @@ GitHub runs all of them on every pull request. Browser tests use a stand-in for 
 | Verify application | Every pull request and push to `main` | Runs all the checks above |
 | Refresh thrift store data | Mondays | Rebuilds the store list and commits it |
 | IndexNow | After a release | Tells Bing and other search engines which pages changed |
-| Write store summaries | Started by hand | Writes short store descriptions with a small Claude model |
+| Write store summaries | Started by hand | Writes short store descriptions, or a line about what each store photo shows, with a small Claude model |
 
 If the weekly refresh fails, the last good data stays in place. Read the failed run, fix the source, and start the workflow again. `OVERPASS_URL` can point it to a private OpenStreetMap server.
 
