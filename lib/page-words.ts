@@ -22,7 +22,7 @@ import {haversineMiles} from '@/lib/distance';
 import {formatPhone} from '@/lib/format';
 import {parseHours, summarizeWeek} from '@/lib/hours';
 import {allBundledStores, locateBundledStores} from '@/lib/locate';
-import {sitePage, tally, withHours, type SitePage} from '@/lib/site-page';
+import {sitePage, tally, type SitePage} from '@/lib/site-page';
 import {storeLabel} from '@/lib/store-link';
 import {tidyPlace} from '@/lib/store-name';
 import {fitTitle} from '@/lib/title-width';
@@ -91,8 +91,7 @@ function wordsFor(page: SitePage, locale: string): PageWords | null {
   const {t, title, list, describe} = metaTranslator(locale);
   if (page.kind === 'store') return storeWords(page.store, locale);
 
-  const count = page.stores.length, hours = withHours(page.stores);
-  const known = hours === 0 ? 'none' : hours === count ? 'all' : 'some';
+  const count = page.stores.length;
   switch (page.kind) {
     case 'home': case 'search': case 'all': {
       const values = {
@@ -102,13 +101,13 @@ function wordsFor(page: SitePage, locale: string): PageWords | null {
       return {title: title(`${page.kind}.title`, values), description: describe([t(`${page.kind}.description`, values)])};
     }
     case 'brand': {
-      const values = {brand: page.brand.name, count, hours, known}, key = page.brand.id === 'goodwill' ? 'goodwill' : 'brand';
+      const values = {brand: page.brand.name, count}, key = page.brand.id === 'goodwill' ? 'goodwill' : 'brand';
       return {title: title(`${key}.title`, values), description: describe([t(`${key}.description`, values)])};
     }
     case 'state': {
       const cities = citiesInState(page.state.code).filter(city => reaches(city.slug, city.radiusMiles, ['goodwill'])).slice(0, 4).map(city => city.city);
       if (!cities.length) return null;
-      const values = {state: page.state.name, count, hours, known, cities: list(cities, 'disjunction')};
+      const values = {state: page.state.name, count, cities: list(cities, 'disjunction')};
       return {title: title('state.title', values), description: describe([t('state.description', values)])};
     }
     case 'independent': {
@@ -119,7 +118,7 @@ function wordsFor(page: SitePage, locale: string): PageWords | null {
       const key = page.brand ? 'cityBrand' : 'cityAll';
       const areas = tally(page.stores, store => tidyPlace(store.locality)).slice(0, 4).map(([area]) => area);
       const values = {
-        place: `${page.city.city}, ${page.city.state}`, count, hours, radius: page.city.radiusMiles,
+        place: `${page.city.city}, ${page.city.state}`, count, radius: page.city.radiusMiles,
         brand: page.brand?.name ?? '', brands: brandTally(page.stores, locale), areas: list(areas),
       };
       // One area would repeat the city's own name.

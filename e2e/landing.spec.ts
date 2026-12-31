@@ -16,14 +16,14 @@ test.describe("landing page", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: /find thrift stores near you/i })).toBeVisible();
     // The picture carries its number in words.
-    await expect(page.getByRole("img", { name: /united states.*[\d,]{5,} dots/i })).toBeVisible();
+    await expect(page.getByRole("img", { name: /united states.*[\d,]{5,} thrift and resale stores/i })).toBeVisible();
     const score = page.locator("#how-it-works");
-    await expect(score.getByRole("heading", { name: /how the visit score works/i })).toBeVisible();
+    await expect(score.getByRole("heading", { name: /how the thrift score works/i })).toBeVisible();
     // Every part of the score is named with its share, and the full method is one step away.
     await expect(score.getByRole("listitem")).toHaveCount(5);
     await expect(score.getByText(/home values/i)).toBeVisible();
     await expect(score.getByText("38%")).toBeVisible();
-    await expect(score.getByRole("link", { name: /scoring methodology/i })).toHaveAttribute("href", "/how-we-score");
+    await expect(score.getByRole("link", { name: /more about the score/i })).toHaveAttribute("href", "/how-we-score");
   });
 
   test("a ZIP code typed in the hero opens the results for it", async ({ page }) => {

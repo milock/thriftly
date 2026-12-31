@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 
 test("ranks stores by score and tells stores with one name apart", async ({ page }) => {
   await page.goto("/search");
-  await expect(page.getByRole("button", { name: /visit score 89.*show score details/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /thrift score 89.*show score details/i })).toBeVisible();
   // Three stores are called Goodwill, so the town is part of each name.
   await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Goodwill La Jolla", "Goodwill Pacific Beach", "Goodwill Clairemont"]);
   await expect(page.locator("[data-store-address]").first()).toHaveText("7631 Girard Avenue");
@@ -143,8 +143,8 @@ test("filters are reachable", async ({ page }) => {
 
 test("the sort control shows its label at rest, not the raw value", async ({ page }) => {
   await page.goto("/search");
-  // The trigger must read "Visit score" (the label), never the "score" slug.
-  await expect(page.getByRole("combobox", { name: "Sort by" })).toContainText("Visit score");
+  // The trigger must read "Thrift score" (the label), never the "score" slug.
+  await expect(page.getByRole("combobox", { name: "Sort by" })).toContainText("Thrift score");
 });
 
 test("search mounts one map and one SDK instance", async ({ page, isMobile }) => {
@@ -236,7 +236,7 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   await gotoClientSearch(page, "/search?lat=32.84&lon=-117.27&radius=8");
   if (isMobile) await page.getByRole("tab", { name: "Map", exact: true }).click();
   const map = page.locator("[data-google-map][data-state=ready]");
-  const marker = map.getByRole("button", { name: /Goodwill.*Girard.*Visit score 89/i });
+  const marker = map.getByRole("button", { name: /Goodwill.*Girard.*Thrift score 89/i });
   await expect(marker).toBeVisible();
   // A marker takes taps over 44px. Where another store is closer than that, it stops there, so a tap never opens the wrong one.
   const areas = await map.locator("[data-map-marker]").evaluateAll(pins => pins.map(pin => { const { x, y, width, height } = pin.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2, width, height }; }));
@@ -253,7 +253,7 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
     .toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/dir\//);
   const details = popup.getByRole("button", { name: /show score details/i });
   await details.click();
-  const breakdown = page.getByRole("dialog", { name: "Visit score", exact: true }).and(page.locator("[data-open]"));
+  const breakdown = page.getByRole("dialog", { name: "Thrift score", exact: true }).and(page.locator("[data-open]"));
   await expect(breakdown.getByText("Median household income", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByText("Median household income", { exact: true })).toBeHidden();
@@ -282,7 +282,7 @@ test("cards and map popups link to the store and never look it up", async ({ pag
   await expect(first.locator("[data-google-reviews]")).toHaveCount(0);
   if (isMobile) await page.getByRole("tab", { name: "Map", exact: true }).click();
   const map = page.locator("[data-google-map][data-state=ready]");
-  await map.getByRole("button", { name: /Goodwill.*Girard.*Visit score/i }).press("Enter");
+  await map.getByRole("button", { name: /Goodwill.*Girard.*Thrift score/i }).press("Enter");
   const panel = map.getByRole("dialog", { name: "Goodwill", exact: true });
   await expect(panel.getByRole("link", { name: /Goodwill.*7631 Girard Avenue/ })).toHaveAttribute("href", /^\/stores\/goodwill-7631-girard-avenue-la-jolla-ca$/);
   // The panel stays on Thriftly: nothing in it leads to a Google listing.
@@ -293,22 +293,22 @@ test("cards and map popups link to the store and never look it up", async ({ pag
 test("a store uses the same score in the card, map and breakdown", async ({ page, isMobile }) => {
   await gotoClientSearch(page, "/search?lat=32.84&lon=-117.27&radius=8");
   const card = page.locator("[data-store-card]").filter({ hasText: "Girard Avenue" });
-  const cardScore = card.getByRole("button", { name: /visit score 89 out of 100.*show score details/i });
+  const cardScore = card.getByRole("button", { name: /thrift score 89 out of 100.*show score details/i });
   await expect(cardScore).toBeVisible();
   await cardScore.click();
-  const breakdown = page.getByRole("dialog", { name: "Visit score", exact: true }).and(page.locator("[data-open]"));
+  const breakdown = page.getByRole("dialog", { name: "Thrift score", exact: true }).and(page.locator("[data-open]"));
   await expect(breakdown.locator("[data-score-total]")).toHaveAttribute("data-score-total", "89");
   await page.keyboard.press("Escape");
   await expect(breakdown).toHaveCount(0);
 
   if (isMobile) await page.getByRole("tab", { name: "Map", exact: true }).click();
   const map = page.locator("[data-google-map][data-state=ready]");
-  const pin = map.getByRole("button", { name: /Goodwill.*Girard.*Visit score 89 out of 100/i });
+  const pin = map.getByRole("button", { name: /Goodwill.*Girard.*Thrift score 89 out of 100/i });
   // The marker carries the store's place in the list. Its score is in its name.
   await expect(pin).toHaveText("1");
   await pin.press("Enter");
   const popup = map.getByRole("dialog");
-  await popup.getByRole("button", { name: /visit score 89 out of 100.*show score details/i }).click();
+  await popup.getByRole("button", { name: /thrift score 89 out of 100.*show score details/i }).click();
   await expect(breakdown.locator("[data-score-total]")).toHaveAttribute("data-score-total", "89");
   await expect(breakdown.locator("[data-score-component=googleRatings]")).toHaveCount(0);
 });

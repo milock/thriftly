@@ -90,7 +90,7 @@ test('a store without listed hours has a page that search engines skip', async (
 test('the neighborhood sentence opens into its figures by keyboard', async ({page}) => {
   await mockPlaces(page, 'gmp-error');
   await page.goto(path);
-  const summary = page.getByText('Census figures and Visit score');
+  const summary = page.getByText('Census figures and Thrift score');
   const rent = page.locator('details dt').first();
   await expect(rent).toBeHidden();
   await summary.press('Enter');

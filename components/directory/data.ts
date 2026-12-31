@@ -120,7 +120,6 @@ export function sharedHours(sets: readonly (readonly ScoredStore[])[]): {hours: 
   return {hours: {zones, groups}, counts};
 }
 
-export const knownHours = (stores: readonly ScoredStore[]) => stores.filter(store => store.timezone && parseHours(store.openingHours)).length;
 
 export type ChainFacts = {
   total: number;
@@ -147,9 +146,9 @@ export function chainFacts(hub: string): ChainFacts {
   };
 }
 
-/** Shops that belong to no chain. Their city page is a pilot, so there is one (app/[locale]/independent-thrift-stores). */
+/** Shops that belong to no chain, around the one city that has a page for them (app/[locale]/independent-thrift-stores). */
 export const LOCAL_CITY = CITIES.find(city => city.slug === 'san-diego-ca')!;
-export const localShops = () => allBundledStores().filter(store => store.operatorType === 'independent');
+export const localShops = () => { const center = cityCentroid(LOCAL_CITY.slug); return center ? locateBundledStores(center, LOCAL_CITY.radiusMiles, ['independent']) : []; };
 
 /** Other hubs with stores in a state, for the way across chains in one place. */
 export const chainsIn = (code: string, except?: string) => BRANDS.filter(brand => brand.id !== except).flatMap(brand => {

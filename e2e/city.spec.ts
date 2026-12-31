@@ -26,7 +26,7 @@ test.describe("local SEO hierarchy", () => {
     await expect(
       page.getByRole("heading", { name: /goodwill stores in san diego, ca/i }),
     ).toBeVisible();
-    await expect(page.getByRole("heading", { name: /mapped goodwill locations near san diego/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /goodwill stores near san diego/i })).toBeVisible();
     // Stores come from committed precomputed data, so they're in the SSR HTML.
     await expect(page.getByRole("link", { name: /directions/i }).first()).toBeVisible();
     await expect(page.getByText(/we list no goodwill stores/i)).toHaveCount(0);
@@ -50,9 +50,9 @@ test.describe("local SEO hierarchy", () => {
     } else expect(directions).toBeLessThan(hours);
     expect(directions).toBeLessThan(await top(card.locator("summary")));
     await expect(card.locator("summary")).toHaveCount(1);
-    await expect(card.getByText("Visit score")).toBeHidden();
+    await expect(card.getByText("Thrift score")).toBeHidden();
     await card.locator("summary").click();
-    await expect(card.getByText("Visit score")).toBeVisible();
+    await expect(card.getByText("Thrift score")).toBeVisible();
     const miles = (await cards.getByText(/from the center/).allTextContents()).map(text => Number(text.match(/[\d.]+/)![0]));
     expect(miles).toEqual([...miles].sort((a, b) => a - b));
     expect(miles.length).toBeGreaterThan(1);

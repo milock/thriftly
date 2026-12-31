@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type UIEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownWideNarrow, List as ListIcon, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
-import { AddToOsm } from "@/components/add-to-osm";
 import { COFFEE_URL } from "@/components/coffee-link";
 import { FilterPanel } from "@/components/filter-panel";
 import { REPO_URL } from "@/components/github-link";
@@ -377,7 +376,7 @@ export default function SearchPage({ initialStores = [], initialTotal, initialQu
       />
       {!loading && <div className="flex flex-wrap gap-x-5 border-t px-4 py-3 text-[0.8125rem] text-muted-foreground sm:px-5">
         <Link href="/how-we-score" className={linkClass}>{t("howScoreStores")}</Link>
-        <AddToOsm lat={center.lat} lon={center.lon} />
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className={linkClass}><bdi>© OpenStreetMap</bdi></a>
         <Link href="/privacy" className={linkClass}>{d("privacy")}</Link>
         <Link href="/terms" className={linkClass}>{d("terms")}</Link>
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>{t("github")}</a>

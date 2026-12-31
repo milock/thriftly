@@ -75,7 +75,7 @@ export const CityStoreRow = memo(function CityStoreRow({ row, fromYou, city, hid
       <div data-store-hours={row.hours ? "listed" : "unknown"} className="col-[2/-1] mt-2 @lg:col-[2/-1] @lg:row-start-2 @lg:me-56">
         {row.hours ? <DayBar hours={row.hours} timezone={row.zone} /> : <p className="type-support text-muted-foreground">{t("hoursUnlisted")}</p>}
       </div>
-      <div className="col-[2/-1] mt-3 flex flex-wrap gap-2 @lg:col-start-3 @lg:row-start-1 @lg:mt-0">
+      <div className="col-[2/-1] mt-3 flex flex-wrap gap-2 @lg:col-[3/4] @lg:row-start-1 @lg:mt-0">
         <a href={directionsUrl({ location: row.at, googlePlaceId: row.placeId })} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}><Navigation aria-hidden />{ui("directions")}</a>
         {phone && <a data-store-phone href={telUrl(phone)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "@lg:hidden")}><Phone aria-hidden />{ui("call")}</a>}
       </div>

@@ -25,7 +25,7 @@ ${STATES.map(state => link(state.name, `/goodwill/state/${state.slug}`)).join('\
 
 ## About
 
-${[link('How the store score works', '/how-we-score'), link('Search by place', '/search')].join('\n')}
+${[link('How the Thrift score works', '/how-we-score'), link('Search by place', '/search')].join('\n')}
 `;
   return new Response(body, {headers: {'Content-Type': 'text/plain; charset=utf-8'}});
 }

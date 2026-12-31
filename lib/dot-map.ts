@@ -153,6 +153,16 @@ export function spread(points: readonly Point[], gap: number, bounds?: Bounds, {
   return at.slice(still);
 }
 
+/** One point for each square of this size that has any: the first one in it, where it really is. */
+export function thin(points: readonly Point[], size: number): Point[] {
+  const kept = new Map<string, Point>();
+  for (const point of points) {
+    const key = `${Math.floor(point[0] / size)},${Math.floor(point[1] / size)}`;
+    if (!kept.has(key)) kept.set(key, point);
+  }
+  return [...kept.values()];
+}
+
 /**
  * Many dots as one path: a zero-length line for each, which round caps turn into a circle.
  * Each step is measured from the dot before it, a third smaller than absolute positions

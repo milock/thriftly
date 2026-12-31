@@ -23,7 +23,7 @@ const KNOWN_CITIES: [slug: string, side: Side][] = [
   ["seattle-wa", "left"], ["denver-co", "above"], ["atlanta-ga", "below"], ["miami-fl", "right"],
   ["minneapolis-mn", "above"], ["san-francisco-ca", "inland"],
 ];
-/** The one city whose local shops we have reviewed so far. */
+/** The city whose local shops the home page shows. */
 const LOCAL_CITY = "san-diego-ca";
 const LOCAL_SHOWN = 4;
 
@@ -62,7 +62,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <div className="lg:relative lg:z-10">
             <h1 className="type-page">{t("landing.title")}</h1>
             <p className="mt-4 max-w-[46ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-              {t("landing.lead", { ...total, states: number(new Set(stores.map(store => store.region)).size), hours: number(stores.filter(hasStorePage).length) })}
+              {t("landing.lead", total)}
             </p>
             <HomeSearch className="mt-6 lg:mt-8" />
             <noscript><p className="mt-2">{t.rich("landing.noScript", { cities: chunks => <Link href="/thrift-stores" className="font-medium underline underline-offset-4">{chunks}</Link> })}</p></noscript>
@@ -73,7 +73,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </section>
 
         <section className="page-width section-gap">
-          <Heading title={t("landing.cities")}>{t("landing.citiesIntro", { radius: number(getCity(cities[0].slug)!.radiusMiles) })}</Heading>
+          <Heading title={t("landing.cities")} />
           <div className="mt-6"><HomeCities cities={cities} /></div>
           <p className="mt-4 flex flex-wrap gap-x-8">
             <More href="/thrift-stores">{t("landing.allCities", { n: cityPages, count: number(cityPages) })}</More>
@@ -85,10 +85,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <section className="section-gap border-y border-border bg-card py-10 [--surface:var(--card)] sm:py-14">
             <div className="page-width">
               <HomeLocal shops={shops.slice(0, LOCAL_SHOWN)} around={local.stores} center={local.center} centerName={local.city.city}
-                label={t("landing.localMap", { place: local.city.city, count: number(local.stores.length), local: number(shops.length) })}>
-                <Heading title={t("landing.local")}>{t("landing.localBody")}</Heading>
-                <p className="mt-3 max-w-[60ch]">{t("landing.localPilot", { n: shops.length, count: number(shops.length), place: local.city.city })}</p>
-                <p className="mt-1"><More href={`/independent-thrift-stores/${LOCAL_CITY}`}>{t("landing.localAll")}</More></p>
+                label={t("landing.localMap", { place: local.city.city, count: number(local.stores.length) })}>
+                <Heading title={t("landing.local")}>{t("landing.localBody", { place: local.city.city })}</Heading>
+                <p className="mt-1"><More href={`/independent-thrift-stores/${LOCAL_CITY}`}>{t("landing.localAll", { place: local.city.city })}</More></p>
               </HomeLocal>
             </div>
           </section>

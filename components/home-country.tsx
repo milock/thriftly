@@ -5,7 +5,6 @@ import { COUNTRY, projectCountry } from "@/lib/dot-map";
 import type { Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { HomeCity } from "./home-cities";
-import { HomeSweep } from "./home-sweep";
 
 /** Which way a name leaves its city: out to sea or over the emptiest ground nearby. */
 const SIDE = {
@@ -27,8 +26,8 @@ export type Side = keyof typeof SIDE;
 export function HomeCountry({ stores, cities, label, className }: { stores: readonly Store[]; cities: readonly HomeCity[]; label: string; className?: string }) {
   const t = useTranslations("ui");
   return (
-    <HomeSweep className={cn("@container relative", INSETS, className)}>
-      <CountryMap stores={stores} label={label} sweep />
+    <div className={cn("@container relative", INSETS, className)}>
+      <CountryMap stores={stores} label={label} />
       <div aria-hidden dir="ltr" className="pointer-events-none absolute inset-x-0 top-0 hidden @2xl:block" style={{ aspectRatio: `${COUNTRY.width} / ${COUNTRY.height}` }}>
         {cities.map(({ slug, name, stores, location, side }) => {
           const at = projectCountry(location);
@@ -39,6 +38,6 @@ export function HomeCountry({ stores, cities, label, className }: { stores: read
           );
         })}
       </div>
-    </HomeSweep>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {COUNTRY, decodeWeek, dotPath, encodeWeek, fitFrame, furthestMiles, groupByHours, INSETS, markerOpen, naturalAspect, openGroups, placeCenter, placeMarkers, placeNames, projectCountry, ringMiles, spread, type Point} from '@/lib/dot-map';
+import {thin, COUNTRY, decodeWeek, dotPath, encodeWeek, fitFrame, furthestMiles, groupByHours, INSETS, markerOpen, naturalAspect, openGroups, placeCenter, placeMarkers, placeNames, projectCountry, ringMiles, spread, type Point} from '@/lib/dot-map';
 import {parseHours} from '@/lib/hours';
 import {allBundledStores} from '@/lib/locate';
 
@@ -190,5 +190,11 @@ describe('markers', () => {
   it('gives the first name the room when two want it', () => {
     const at: Point[] = [[4, 50], [4, 51]];
     expect(placeNames(at, ['Oakland', 'Alameda'], 66, 2).map(Boolean)).toEqual([true, false]);
+  });
+});
+
+describe('thin', () => {
+  it('keeps the first point of each square where it is', () => {
+    expect(thin([[1, 1], [2, 3], [7, 1], [1, 8]], 5)).toEqual([[1, 1], [7, 1], [1, 8]]);
   });
 });

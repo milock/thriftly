@@ -14,7 +14,7 @@ function MapKey({ total, lit, zones, mark }: { total: number; lit: number | null
   const locale = useLocale();
   const now = useCurrentMinute();
   const holiday = !!now && zones.length > 0 && zones.every(zone => holidayHoursLikely(now, zone));
-  const item = (key: "mapStores" | "mapOpen" | "mapRest", n: number) => (
+  const item = (key: "mapStores" | "mapOpen", n: number) => (
     <span className="flex items-baseline gap-2">
       <span aria-hidden className={`size-2.5 shrink-0 rounded-full ${key === "mapOpen" ? "bg-brand" : mark === "dot" ? "bg-dot" : "border border-foreground/50 bg-card"}`} />{t(key, { n, count: formatCount(n, locale) })}
     </span>
@@ -22,10 +22,10 @@ function MapKey({ total, lit, zones, mark }: { total: number; lit: number | null
   const row = "flex flex-wrap content-start gap-x-5 [grid-area:1/1]";
   return (
     <figcaption className="tabular type-support mt-3 grid text-muted-foreground">
-      {/* The prerendered page gives only the total. This holds the room the two counts need, so nothing below moves. */}
-      {zones.length > 0 && <span aria-hidden className={`${row} invisible`}>{item("mapOpen", total)}{item("mapRest", total)}</span>}
+      {/* The prerendered page gives only the total. This holds the room both counts need, so nothing below moves. */}
+      {zones.length > 0 && <span aria-hidden className={`${row} invisible`}>{item("mapOpen", total)}{item("mapStores", total)}</span>}
       <span className={row}>
-        {lit === null || holiday || !zones.length ? item("mapStores", total) : <>{lit > 0 && item("mapOpen", lit)}{lit < total && item("mapRest", total - lit)}</>}
+        {lit !== null && lit > 0 && !holiday && item("mapOpen", lit)}{item("mapStores", total)}
         {holiday && <span>{t("holidayHours")}</span>}
       </span>
     </figcaption>
