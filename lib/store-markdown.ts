@@ -20,7 +20,9 @@ const section = (title: string, lines: string[]) => lines.length ? `## ${title}\
 const page = (blocks: (string | false | null | undefined)[]) => `${blocks.filter(Boolean).join('\n\n')}\n`;
 
 function hoursLines(spec: string | undefined, holidays: number[] = []): string[] {
-  return parseHours(spec)?.map((day, i) => `- ${DAYS[i]}: ${holidays.includes(i) ? 'not known, the last check fell on a holiday' : formatDayHours(day)}`) ?? [];
+  const week = parseHours(spec);
+  if (!week) return [];
+  return [...week.map((day, i) => `- ${DAYS[i]}: ${holidays.includes(i) ? 'not known, the last check fell on a holiday' : formatDayHours(day)}`), '\nThese are the usual hours for a week. They can differ on holidays.'];
 }
 
 /** A page of the stores the site lists today. */
