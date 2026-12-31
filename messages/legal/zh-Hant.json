@@ -19,5 +19,17 @@
   "googlePrivacy": "Google 隱私權政策",
   "vercelPrivacy": "Vercel 隱私權政策",
   "project": "Thriftly 專案與原始碼",
-  "home": "首頁"
+  "home": "首頁",
+  "contents": "本頁內容",
+  "privacyHeading0": "搜尋地點",
+  "privacyHeading1": "Google 評分與地點詳情",
+  "privacyHeading2": "問題回報",
+  "privacyHeading3": "防止濫用、記錄與保留",
+  "privacyHeading4": "託管、分析與偏好設定",
+  "privacyHeading5": "Google Analytics",
+  "termsHeading0": "門市資訊",
+  "termsHeading1": "評分",
+  "termsHeading2": "你提交的內容",
+  "termsHeading3": "Google 地圖與其他來源",
+  "links": "相關政策與原始碼"
 }

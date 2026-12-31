@@ -19,5 +19,17 @@
   "googlePrivacy": "Chính sách quyền riêng tư của Google",
   "vercelPrivacy": "Chính sách quyền riêng tư của Vercel",
   "project": "Dự án và mã nguồn Thriftly",
-  "home": "Trang chủ"
+  "home": "Trang chủ",
+  "contents": "Trên trang này",
+  "privacyHeading0": "Tìm kiếm địa điểm",
+  "privacyHeading1": "Điểm xếp hạng Google và thông tin địa điểm",
+  "privacyHeading2": "Báo cáo sự cố",
+  "privacyHeading3": "Hạn chế lạm dụng, nhật ký và lưu giữ",
+  "privacyHeading4": "Lưu trữ web, phân tích và tùy chọn",
+  "privacyHeading5": "Google Analytics",
+  "termsHeading0": "Danh sách cửa hàng",
+  "termsHeading1": "Điểm số",
+  "termsHeading2": "Nội dung bạn gửi",
+  "termsHeading3": "Google Maps và các nguồn khác",
+  "links": "Chính sách liên quan và mã nguồn"
 }
