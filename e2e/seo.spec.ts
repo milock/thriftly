@@ -40,7 +40,14 @@ test('new outlet guide has sourced addresses and links back to the city',async({
 test('methodology exposes scoring weights and limits',async({page})=>{
   await page.goto('/how-we-score');
   await expect(page.getByRole('heading',{level:1})).toHaveText('How the Thriftly Visit score works');
+  await expect(page.getByText('Ratings and reviews do not count toward the score')).toBeVisible();
+  // The worked example: five parts that add up to one store's score.
+  const example=page.getByRole('table',{name:/^How the score of .+ adds up$/});
+  await expect(example.getByRole('row')).toHaveCount(7);
+  // The weights and the sources are one tap away.
+  await page.getByText('How a measure becomes a level').click();
   await expect(page.getByRole('cell',{name:'40%',exact:true})).toBeVisible();
+  await page.getByText('Sources and dates',{exact:true}).click();
   await expect(page.getByText(/2022 American Community Survey/)).toBeVisible();
 });
 test('sitemap has no deploy-time dates and unknown cities are real 404s',async({request})=>{
@@ -50,4 +57,15 @@ test('sitemap has no deploy-time dates and unknown cities are real 404s',async({
   const txt=await request.get('/sitemap.txt');expect(txt.status()).toBe(200);expect(txt.headers()['content-type']).toContain('text/plain');
   expect((await txt.text()).split('\n')).toContain('https://www.thriftly.xyz/how-we-score');
   expect((await request.get('/goodwill/unknown-city-zz')).status()).toBe(404);
+});
+test('unknown addresses offer a store search in the visitor’s language',async({page})=>{
+  const warnings:string[]=[];
+  page.on('console',message=>{if(message.text().includes('script tag'))warnings.push(message.text());});
+  for(const [path,title,search] of [['/a/b/c','There is no page at this address.','Search by ZIP code or address'],['/ar/a/b/c','لا توجد صفحة على هذا العنوان.','البحث بالرمز البريدي أو العنوان']]){
+    expect((await page.goto(path))!.status()).toBe(404);
+    await expect(page.getByRole('heading',{level:1})).toHaveText(title);
+    await expect(page.getByRole('combobox',{name:search})).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('dir',path.startsWith('/ar')?'rtl':'ltr');
+  }
+  expect(warnings).toEqual([]);
 });
