@@ -50,8 +50,8 @@ test.describe("local SEO hierarchy", () => {
     await page.goto("/");
     // The header and footer list the same places on every page. This checks the page itself.
     const main = page.getByRole("main");
-    await expect(main.getByRole("link", { name: /browse cities/i })).toHaveAttribute("href", "/thrift-stores");
-    for (const brand of ["goodwill", "salvation-army", "savers", "buffalo-exchange"]) {
+    await expect(main.getByRole("link", { name: /all \d+ cities/i })).toHaveAttribute("href", "/thrift-stores");
+    for (const brand of ["goodwill", "salvation-army", "savers", "buffalo-exchange", "out-of-the-closet"]) {
       await expect(main.locator(`a[href="/${brand}"]`)).toBeVisible();
     }
     await expect(main.getByRole("link", { name: /san diego, ca/i }).first()).toHaveAttribute(

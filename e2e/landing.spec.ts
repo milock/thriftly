@@ -1,23 +1,66 @@
 import { test, expect } from './test';
-import { blockStoreDetails } from "./fixtures";
+import { blockStoreDetails, photonReverseResponse } from "./fixtures";
 import { mockGoogleMaps } from "./google-maps-fixture";
 
-test.describe("landing page", () => {
-  test("shows the hero and scoring explainer", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByRole("heading", { name: /find thrift and resale stores near you/i })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /how the visit score works/i })).toBeVisible();
-    // The four scoring factors are explained with weights.
-    await expect(page.getByText(/median home value/i).first()).toBeVisible();
-    await expect(page.getByText(/40% weight/i)).toBeVisible();
-  });
+const place = { features: [{ geometry: { coordinates: [-117.0757, 32.7497] }, properties: { postcode: "92115", city: "San Diego", state: "California", countrycode: "US" } }] };
 
-  test("primary CTA launches the app", async ({ page }) => {
+test.describe("landing page", () => {
+  test.beforeEach(async ({ page }) => {
     await mockGoogleMaps(page);
     await blockStoreDetails(page);
+    await page.route(/photon\.komoot\.io\/api/, route => route.fulfill({ json: place }));
+    await page.route(/photon\.komoot\.io\/reverse/, route => route.fulfill({ json: photonReverseResponse }));
+  });
+
+  test("shows the hero, the map and a short account of the score", async ({ page }) => {
     await page.goto("/");
-    await page.locator("section").filter({has: page.getByRole("heading", {name: /find thrift and resale stores near you/i})}).getByRole("link", {name: /find stores near me/i}).click();
+    await expect(page.getByRole("heading", { level: 1, name: /find thrift stores near you/i })).toBeVisible();
+    // The picture carries its number in words.
+    await expect(page.getByRole("img", { name: /united states.*[\d,]{5,} dots/i })).toBeVisible();
+    const score = page.locator("#how-it-works");
+    await expect(score.getByRole("heading", { name: /how the visit score works/i })).toBeVisible();
+    // Every part of the score is named with its share, and the full method is one step away.
+    await expect(score.getByRole("listitem")).toHaveCount(5);
+    await expect(score.getByText(/home values/i)).toBeVisible();
+    await expect(score.getByText("38%")).toBeVisible();
+    await expect(score.getByRole("link", { name: /scoring methodology/i })).toHaveAttribute("href", "/how-we-score");
+  });
+
+  test("a ZIP code typed in the hero opens the results for it", async ({ page }) => {
+    await page.goto("/");
+    const field = page.getByRole("main").getByRole("combobox");
+    await field.fill("92115");
+    await field.press("Enter");
+    await expect(page).toHaveURL(/\/search\?lat=32\.74970&lon=-117\.07570/);
+    await expect(page.locator("[data-store-card]").first()).toBeVisible();
+  });
+
+  test("a suggestion opens the results in the page's language", async ({ page }) => {
+    await page.goto("/es");
+    await page.getByRole("main").getByRole("combobox").fill("92115");
+    await page.getByRole("option", { name: /92115/ }).click();
+    await expect(page).toHaveURL(/\/es\/search\?lat=32\.74970&lon=-117\.07570/);
+  });
+
+  test("my location opens the results around the visitor", async ({ page, context }) => {
+    await context.setGeolocation({ latitude: 32.7157, longitude: -117.1611 });
+    await page.goto("/");
+    await page.getByRole("button", { name: /use my location/i }).click();
+    await expect(page).toHaveURL(/\/search\?lat=32\.71570&lon=-117\.16110/);
+  });
+
+  test("the map link launches the app", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("main").getByRole("link", { name: "Open map", exact: true }).click();
     // /search mirrors its state into the URL (shareable), so allow query params.
     await expect(page).toHaveURL(/\/search(\?|$)/);
+  });
+
+  test("local shops link to their pages and give directions", async ({ page }) => {
+    await page.goto("/");
+    const shops = page.locator("[data-home-local] > li");
+    expect(await shops.count()).toBeGreaterThan(0);
+    await expect(shops.first().getByRole("heading").getByRole("link")).toHaveAttribute("href", /^\/stores\//);
+    await expect(shops.first().getByRole("link", { name: /^directions/i })).toHaveAttribute("href", /google\.com\/maps\/dir/);
   });
 });
