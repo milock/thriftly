@@ -97,6 +97,18 @@ test('the neighborhood sentence opens into its figures by keyboard', async ({pag
   await expect(rent).toBeVisible();
 });
 
+test('nearby chain stores lead with their street and stay readable in very large text', async ({page}) => {
+  await mockPlaces(page, 'gmp-error');
+  await page.setViewportSize({width: 390, height: 844});
+  await page.goto(`/es${path}`);
+  const first = page.locator('#nearby li a').first();
+  await expect(first).toContainText(/475 Atlantic Avenue\s*Out of the Closet/);
+  await page.addStyleTag({content: 'html {font-size: 200% !important}'});
+  const name = (await first.getByText('475 Atlantic Avenue').boundingBox())!, distance = (await first.getByText(/^A 0,2/).boundingBox())!;
+  expect(distance.y).toBeGreaterThanOrEqual(name.y + name.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test('only store pages may reach Google’s place service, in every language', async ({request}) => {
   const policy = async (url: string) => (await request.get(url)).headers()['content-security-policy'];
   for (const url of [path, `/es${path}`, `/zh-Hans${path}`]) {

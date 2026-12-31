@@ -85,7 +85,8 @@ export default async function StorePage({ params }: { params: Promise<Params> })
       label={page("mapLabel", { count: formatCount(nearby.length, locale) })}
       center={store.location}
       centerName={crowded ? undefined : street}
-      aspect={4 / 3}
+      // Beside the name it is no taller than the name, address and buttons need.
+      aspect={hasHours ? 4 / 3 : 8 / 5}
       markers={nearby.map((other, i) => ({
         id: other.id, location: other.location, number: i + 1,
         label: `${formatCount(i + 1, locale)}. ${[storeLabel(other), other.street].filter(Boolean).join(", ")}`,
@@ -118,6 +119,9 @@ export default async function StorePage({ params }: { params: Promise<Params> })
   const checked = store.provenance?.sourceUpdatedAt ?? store.provenance?.fetchedAt;
   const date = checked && new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC", numberingSystem: locale === "ar" ? "arab" : "latn" }).format(new Date(checked));
 
+  // Chinese sentences follow each other without a space.
+  const gap = locale.startsWith("zh") ? "" : " ";
+
   const crumbs = [
     { name: pages("home"), href: "/" },
     ...(brand ? [{ name: brand.name, href: `/${brand.id}` }] : []),
@@ -128,6 +132,12 @@ export default async function StorePage({ params }: { params: Promise<Params> })
   const allLike = brand && city ? { href: `/${brand.id}/${city.slug}`, text: page("allNear", { brand: brand.name, city: city.city }) }
     : independentCity ? { href: `/independent-thrift-stores/${independentCity.slug}`, text: directory("independentCityTitle", { place: independentCity.city }) } : null;
 
+  // A list of chain stores repeats a few names. The street tells them apart, so it leads, as it does on city pages. The town is named only where it is another one.
+  const rowText = (other: typeof nearby[number]) => {
+    const name = storeLabel(other), lead = isLocalShop(other) || !other.street ? name : other.street, rest = lead === name ? other.street : name;
+    const town = other.locality === store.locality ? undefined : other.locality;
+    return { name: lead, place: (rest || town) && <>{rest && <span className="text-foreground">{rest}</span>}{rest && town && ", "}{town}</> };
+  };
   const nearbyStores = (nearby.length > 0 || allLike) && (
     <div id="nearby" className="mt-14 scroll-mt-20 lg:mt-20">
       {nearby.length > 0 && (
@@ -139,14 +149,49 @@ export default async function StorePage({ params }: { params: Promise<Params> })
               showUnknown
               className={hasHours && map ? "content-start lg:-mt-2.5" : "sm:grid-cols-2"}
               rows={nearby.map((other, i) => ({
-                id: other.id, name: storeLabel(other), place: <><span className="text-foreground">{other.street}</span>{other.locality && `, ${other.locality}`}</>, miles: other.distanceMiles, local: isLocalShop(other),
+                id: other.id, ...rowText(other), miles: other.distanceMiles, local: isLocalShop(other),
                 href: storeHref(other, locale), directions: directionsUrl(other), number: map ? i + 1 : undefined, hours: other.openingHours, timezone: other.timezone,
               }))}
             />
           </div>
         </Section>
       )}
-      {allLike && <p className="mt-4"><Link href={allLike.href} className="inline-flex min-h-11 items-center gap-1.5 font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current">{allLike.text}<ArrowRight className="size-4 rtl:rotate-180" aria-hidden /></Link></p>}
+      {allLike && <p className="mt-4"><Link href={allLike.href} className="inline-block py-2.5 font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current">{allLike.text}<ArrowRight className="ms-1.5 inline size-4 align-[-0.125em] rtl:rotate-180" aria-hidden /></Link></p>}
+    </div>
+  );
+
+  // With no hours, map or photo, what is known about the store sits beside its name instead of leaving half a desktop empty.
+  const beside = !closed && !hasHours && !map;
+  const details = (hasArea || about) && (
+    <div className={cn("grid gap-x-12 gap-y-12", hasArea && about && !beside && "lg:grid-cols-2", !(hasArea && about) && "max-w-prose")}>
+      {about && (
+        <Section title={page("about")}>
+          {(shopAndDonations || operator || departments.length > 0) && <p className="mt-3 max-w-prose text-pretty text-[1.0625rem] leading-relaxed">
+            {departments.length > 0 && <>{page("sells", { items: new Intl.ListFormat(locale).format(departments) })}{gap}</>}
+            {shopAndDonations && <>{page("services", { brand: brand!.name })}{gap}</>}
+            {operator && page.rich("runBy", { operator, name: chunks => <bdi>{chunks}</bdi> })}
+          </p>}
+          {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 max-w-full items-center gap-1.5 text-[0.9375rem] font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current"><span className="sr-only">{t("website")}: </span><bdi dir="ltr" className="[overflow-wrap:anywhere]">{prettyDomain(website)}</bdi><ExternalLink className="size-4 shrink-0" aria-hidden /></a>}
+        </Section>
+      )}
+      {hasArea && (
+        <Section title={page("neighborhood")}>
+          <p className="mt-3 max-w-prose text-pretty text-[1.0625rem] leading-relaxed">
+            {income === null ? page("scoreNote") : home === null ? page("areaIncome", { income: rounded(income, 1000) }) : page("areaBoth", { income: rounded(income, 1000), home: rounded(home, 10_000) })}
+          </p>
+          <details className="group mt-1 max-w-prose">
+            <summary className="inline-block cursor-pointer list-none py-[0.6875rem] text-[0.9375rem] font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current [&::-webkit-details-marker]:hidden">
+              {page("areaFigures")}<ChevronDown className="ms-1.5 inline size-4 align-[-0.125em] transition-transform duration-base group-open:rotate-180" aria-hidden />
+            </summary>
+            <dl className="mt-2 text-[0.9375rem]">
+              {figures.map(figure => <div key={figure.label} className="flex flex-wrap justify-between gap-x-6 border-t border-border py-2.5"><dt>{figure.label}</dt><dd className="tabular font-medium">{figure.value}</dd></div>)}
+            </dl>
+            <p className="type-support border-t border-border pt-3 text-muted-foreground">
+              {page("areaSource", { distance: formatWholeMiles(CATCHMENT_RADIUS_MILES, locale) })}{gap}{income !== null && <>{page("scoreNote")}{gap}</>}<Link href="/how-we-score" className="underline underline-offset-2 hover:text-foreground">{t("howScoreStores")}</Link>
+            </p>
+          </details>
+        </Section>
+      )}
     </div>
   );
 
@@ -164,7 +209,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
         {store.closure && <ClosedNotice closure={store.closure} title={page(gone ? "closedForGood" : "closedForNow")} note={page(gone ? nearby.length > 0 ? "closedForGoodNearby" : "closedForGoodNote" : store.phone ? "closedForNowCall" : "closedForNowNote")} />}
         <article className="page-width pt-5 pb-16 sm:pt-8">
           <nav aria-label={pages("breadcrumb")} className="type-support text-muted-foreground">
-            {crumbs.map((crumb, i) => <span key={crumb.href}><Link href={crumb.href} className="hover:text-foreground"><bdi>{crumb.name}</bdi></Link><span className={cn("px-1.5", i === crumbs.length - 1 && "max-sm:hidden")} aria-hidden>/</span></span>)}
+            {crumbs.map((crumb, i) => <span key={crumb.href}><Link href={crumb.href} className="py-[13px] hover:text-foreground"><bdi>{crumb.name}</bdi></Link><span className={cn("px-1.5", i === crumbs.length - 1 && "max-sm:hidden")} aria-hidden>/</span></span>)}
             {/* On a phone the name right below says it. */}
             <span className="text-foreground max-sm:hidden" aria-current="page"><bdi>{here}</bdi></span>
           </nav>
@@ -173,7 +218,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
             {/* A photo goes in `media` when the data has one. Until then the week's hours take its side, and without hours the map does. */}
             <StoreHero side={hasHours
               ? <Section title={t("hours")} className="max-lg:mt-5"><div className="mt-3"><HoursChart hours={store.openingHours} timezone={store.timezone} /></div></Section>
-              : map}>
+              : map || (beside && details && <div className="max-lg:mt-7">{details}</div>)}>
               <StoreHeading name={label} place={local ? undefined : street} gone={gone} />
               {!closed && <ListingStatus hours={store.openingHours} timezone={store.timezone} canAsk={!!(phone || website)} className="mt-4" />}
               <p className="mt-3 text-lg"><bdi dir="ltr">{address}</bdi></p>
@@ -184,38 +229,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
 
           {closed && nearbyStores}
 
-          {(hasArea || about) && (
-            <div className={cn("mt-14 grid gap-x-12 gap-y-12 lg:mt-20", hasArea && about ? "lg:grid-cols-2" : "max-w-prose")}>
-              {hasArea && (
-                <Section title={page("neighborhood")}>
-                  <p className="mt-3 max-w-prose text-pretty text-[1.0625rem] leading-relaxed">
-                    {income === null ? page("scoreNote") : home === null ? page("areaIncome", { income: rounded(income, 1000) }) : page("areaBoth", { income: rounded(income, 1000), home: rounded(home, 10_000) })}
-                  </p>
-                  <details className="group mt-1 max-w-prose">
-                    <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-[0.9375rem] font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current [&::-webkit-details-marker]:hidden">
-                      {page("areaFigures")}<ChevronDown className="size-4 transition-transform duration-base group-open:rotate-180" aria-hidden />
-                    </summary>
-                    <dl className="mt-2 text-[0.9375rem]">
-                      {figures.map(figure => <div key={figure.label} className="flex justify-between gap-6 border-t border-border py-2.5"><dt>{figure.label}</dt><dd className="tabular font-medium">{figure.value}</dd></div>)}
-                    </dl>
-                    <p className="type-support border-t border-border pt-3 text-muted-foreground">
-                      {page("areaSource", { distance: formatWholeMiles(CATCHMENT_RADIUS_MILES, locale) })} {income !== null && page("scoreNote")} <Link href="/how-we-score" className="underline underline-offset-2 hover:text-foreground">{t("howScoreStores")}</Link>
-                    </p>
-                  </details>
-                </Section>
-              )}
-              {about && (
-                <Section title={page("about")}>
-                  {(shopAndDonations || operator || departments.length > 0) && <p className="mt-3 max-w-prose text-pretty text-[1.0625rem] leading-relaxed">
-                    {departments.length > 0 && <>{page("sells", { items: new Intl.ListFormat(locale).format(departments) })} </>}
-                    {shopAndDonations && <>{page("services", { brand: brand!.name })} </>}
-                    {operator && page.rich("runBy", { operator, name: chunks => <bdi>{chunks}</bdi> })}
-                  </p>}
-                  {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 max-w-full items-center gap-1.5 text-[0.9375rem] font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current"><span className="sr-only">{t("website")}: </span><bdi dir="ltr" className="[overflow-wrap:anywhere]">{prettyDomain(website)}</bdi><ExternalLink className="size-4 shrink-0" aria-hidden /></a>}
-                </Section>
-              )}
-            </div>
-          )}
+          {details && !beside && <div className="mt-14 lg:mt-20">{details}</div>}
 
           {!closed && nearbyStores}
           {!gone && store.googlePlaceId && <GooglePanel placeId={store.googlePlaceId} className="mt-14 lg:mt-20" />}
@@ -224,7 +238,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
             <p>
               {hasHours && <>{store.hoursSource === "openstreetmap"
                 ? page.rich("sourceHoursMap", { link: chunks => <a className="underline underline-offset-2 hover:text-foreground" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{chunks}</a> })
-                : page("sourceHoursOperator")} </>}
+                : page("sourceHoursOperator")}{gap}</>}
               {date && (brand ? page("sourceLocator", { brand: brand.name, date }) : page("sourceWebsite", { date }))}
             </p>
             <div className="flex flex-wrap items-center gap-x-1"><span>{page("report")}</span><ReportListing storeId={store.id} storeName={store.name} /></div>
