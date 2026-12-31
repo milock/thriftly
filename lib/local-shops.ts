@@ -2,7 +2,7 @@
 export type ShopIdentity = {name: string; website?: string; region?: string};
 
 /** Groups with shops in several states, for data that covers too small an area to show it. */
-const CHAINS = /\b(goodwill|salvation army|savers|value village|unique thrift|buffalo exchange|plato'?s closet|once upon a child|clothes mentor|style encore|uptown cheapskate|kid to kid|crossroads trading|deseret industries|out of the closet|arc thrift|2nd ave(nue)? thrift|red white & blue thrift|(st\.?|saint) vincent de paul|habitat for humanity|amvets|cancer society|discovery shop|fashionphile|rhea lana'?s|navy marine corps|my sister'?s closet|half price books|play it again sports|music go round|gamestop|the realreal|2nd street)\b/i;
+const CHAINS = /\b(goodwill|salvation army|savers|value village|unique thrift|buffalo exchange|plato'?s closet|once upon a child|clothes mentor|style encore|uptown cheapskate|kid to kid|crossroads trading|deseret industries|out of the closet|arc thrift|2nd ave(nue)? thrift|red white & blue thrift|(st\.?|saint) vincent de paul|habitat for humanity|re-?store$|volunteers of america|voa thrift|boys and girls ranch|family thrift center|amvets|cancer society|discovery shop|fashionphile|rhea lana'?s|navy marine corps|my sister'?s closet|half price books|play it again sports|music go round|gamestop|the realreal|2nd street)\b/i;
 /** Sites many unrelated shops use as their web address. */
 const SHARED_SITES = /(^|\.)(facebook|instagram|ebay|etsy|google|linktr|square|wixsite|weebly|shopify|poshmark|depop|yelp|business)\./;
 /** A family with a few shops nearby is still local. */
