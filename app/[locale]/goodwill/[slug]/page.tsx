@@ -51,7 +51,7 @@ type Translator = Awaited<ReturnType<typeof getTranslations>>;
 function buildFaqs(c: City, stores: ScoredStore[], locale: string, t: Translator, ui: Translator) {
   // Counts and rankings of nothing answer nobody. The page says what is missing at the top.
   if (!stores.length) return [];
-  const top = stores.find(store => store.score.catchment.tractCount > 0 && Object.values(store.score.factors).some(factor => factor.value != null));
+  const top = stores.find(store => store.score.total !== null);
   // The first question people have, answered with the closest store that lists its hours.
   const known = nearestFirst(stores).find(store => parseHours(store.openingHours));
   const week = known && parseHours(known.openingHours);
@@ -66,7 +66,7 @@ function buildFaqs(c: City, stores: ScoredStore[], locale: string, t: Translator
   return [
     ...hours,
     {q: t("faqCountQ", {city: c.city}), a: t("faqCountA", {city: c.city, count: stores.length, radius: c.radiusMiles})},
-    {q: t("faqBestQ", {city: c.city}), a: top ? t("faqBestA", {place: [top.street, top.locality ?? c.city].filter(Boolean).join(", "), score: Math.round(top.score.total)}) : t("faqNoScore")},
+    {q: t("faqBestQ", {city: c.city}), a: top ? t("faqBestA", {place: [top.street, top.locality ?? c.city].filter(Boolean).join(", "), score: Math.round(top.score.total!)}) : t("faqNoScore")},
     {q: t("faqScoreQ", {city: c.city}), a: t("faqScoreA")},
   ];
 }
@@ -141,7 +141,7 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
     ],
   };
 
-  const generated = datasetGeneratedAt(["goodwill"]);
+  const generated = datasetGeneratedAt();
   const linkRow = "type-support inline-flex min-h-11 items-center gap-1.5 font-medium underline decoration-border underline-offset-4 hover:decoration-current";
 
   return (

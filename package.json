@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/build-site-stores.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -11,7 +12,6 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "audit:seo": "node scripts/audit-seo-build.mjs",
-    "build:cities": "tsx scripts/build-city-data.ts",
     "build:data": "tsx scripts/build-goodwill-data.ts",
     "typecheck": "tsc --noEmit"
   },

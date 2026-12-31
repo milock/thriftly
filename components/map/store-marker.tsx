@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { formatCount } from "@/lib/format";
-import { hasNeighborhoodBaseline } from "@/lib/scoring";
+import { shownScore } from "@/lib/score-view";
 import { storeLabel } from "@/lib/store-link";
 import { storeOpenNow } from "@/lib/store-status";
 import type { ScoredStore } from "@/lib/types";
@@ -35,15 +35,17 @@ export function StoreMarker({ store, number, placed, local, now, selected, expan
 }) {
   const t = useTranslations("ui");
   const directory = useTranslations("directory");
+  const thrift = useTranslations("thrift");
   const locale = useLocale();
   const open = now && storeOpenNow(store, now);
+  const score = shownScore(store.score);
   const numbered = placed.numbered || selected;
   const label = [
     `${formatCount(number, locale)}. ${storeLabel(store)}`,
     [store.street, store.neighborhood || store.locality].filter(Boolean).join(", "),
     local && directory("mapLocal"),
     open === null ? !store.openingHours && t("hoursNotListed") : t(open ? "open" : "closedNow"),
-    hasNeighborhoodBaseline(store.score) ? t("scoreAria", { score: Math.round(store.score.total) }) : t("notScored"),
+    score !== null && thrift("aria", { score }),
   ].filter(Boolean).join(". ").replace(/\.\. /g, ". ");
   return (
     <button

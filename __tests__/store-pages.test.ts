@@ -11,7 +11,7 @@ const LIVINGSTON = 'goodwill-258-livingston-street-brooklyn-ny';
 describe('store pages', () => {
   const pages = storesWithPages();
   const store = storeBySlug(LIVINGSTON)!;
-  it('covers every published store with hours, each at its own readable address', () => {
+  it('covers every published store with a street, each at its own readable address', () => {
     expect(pages.length).toBeGreaterThan(500);
     expect(pages).toHaveLength(allBundledStores().filter(hasStorePage).length);
     for (const page of pages) {
@@ -19,23 +19,20 @@ describe('store pages', () => {
       expect(storeBySlug(storeSlug(page))?.id).toBe(page.id);
     }
   });
-  it('links to no store without hours or a street', () => {
-    expect(storeHref({...store, openingHours: undefined}, 'en')).toBeNull();
+  it('links to no store without a street, and to none the last check did not find', () => {
+    expect(storeHref({...store, unlisted: true}, 'en')).toBeNull();
     expect(storeHref({...store, street: undefined}, 'en')).toBeNull();
     expect(storeHref(store, 'en')).toBe(`/stores/${LIVINGSTON}`);
     expect(storeHref(store, 'es')).toBe(`/es/stores/${LIVINGSTON}`);
   });
-  it('keeps a page without hours out of search results and the sitemap', () => {
-    const thin = allBundledStores().filter(other => other.street && !hasStorePage(other));
+  it('keeps a page with neither hours nor ratings out of search results and the sitemap', () => {
+    const thin = pages.filter(page => !page.openingHours), listed = new Set(sitemap().map(entry => entry.url));
     expect(thin.length).toBeGreaterThan(0);
-    const listed = new Set(sitemap().map(entry => entry.url));
-    for (const other of thin) {
-      const page = storeBySlug(storeSlug(other));
-      expect(page?.id).toBe(other.id);
-      expect(isIndexed(page!)).toBe(false);
-      expect(listed.has(`${SITE_URL}/stores/${storeSlug(other)}`)).toBe(false);
+    for (const page of thin) {
+      expect(isIndexed(page)).toBe(false);
+      expect(isIndexed({...page, reviewCount: 5})).toBe(true);
+      expect(listed.has(`${SITE_URL}/stores/${storeSlug(page)}`)).toBe(false);
     }
-    expect(pages.every(isIndexed)).toBe(true);
     for (const closed of closedStoresWithPages()) expect(isIndexed(closed)).toBe(closed.closure === 'temporary');
     expect(storeBySlug('no-such-store')).toBeUndefined();
   });
@@ -63,12 +60,12 @@ describe('store pages', () => {
   });
   it('lists the closest other shops first, never the store itself', () => {
     const nearby = storesNearby(store);
-    expect(nearby).toHaveLength(6);
+    expect(nearby).toHaveLength(9);
     expect(nearby.map(other => other.id)).not.toContain(store.id);
     expect(nearby.map(other => other.distanceMiles)).toEqual(nearby.map(other => other.distanceMiles).sort((a, b) => a - b));
   });
   it('links back to the city page that lists the store', () => {
-    expect(cityPageFor(store)?.slug).toBe('new-york-ny');
+    expect(cityPageFor(store)).toMatchObject({city: {slug: 'new-york-ny'}, base: 'goodwill'});
   });
   it('repeats only the services the operator lists', () => {
     expect(storeServices(store)).toEqual({retail: true, donations: true});
@@ -76,7 +73,7 @@ describe('store pages', () => {
   });
   it('lists each page once in the sitemap, in English', () => {
     const urls = sitemap().map(entry => entry.url).filter(url => url.includes('/stores/'));
-    expect(urls).toHaveLength(pages.length);
+    expect(urls).toHaveLength(pages.filter(isIndexed).length);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.every(url => url.startsWith(`${SITE_URL}/stores/`))).toBe(true);
   });

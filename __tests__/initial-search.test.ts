@@ -1,21 +1,22 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 vi.mock('server-only', () => ({}));
 const mocks = vi.hoisted(() => ({locate: vi.fn(), nearest: vi.fn()}));
-vi.mock('@/lib/locate', () => ({locateBundledStores: mocks.locate, nearestStore: mocks.nearest}));
+vi.mock('@/lib/locate', () => ({searchStores: mocks.locate, nearestStore: mocks.nearest}));
 import {prepareInitialSearch} from '@/lib/initial-search';
 import {parseInitialSearch, storeSearchKey} from '@/lib/search-query';
-import {computeGoodsScore} from '@/lib/scoring';
+import {testScore} from './helpers';
 import type {ScoredStore} from '@/lib/types';
-const store = (id: string): ScoredStore => ({id, name: 'Independent source name', brandId: 'goodwill', googlePlaceId: `ChIJ${id}`, location: {lat: 32.7, lon: -117.1}, address: '100 Source St', distanceMiles: 2, score: computeGoodsScore({medianHomeValue: 500000, medianHouseholdIncome: 70000, medianGrossRent: 1700, pctBachelorsPlus: 50, tractCount: 2, population: 1000})});
+const store = (id: string): ScoredStore => ({id, name: 'Independent source name', brandId: 'goodwill', googlePlaceId: `ChIJ${id}`, location: {lat: 32.7, lon: -117.1}, address: '100 Source St', distanceMiles: 2, score: testScore(70)});
 const query = {lat: '32.7157', lon: '-117.1611', radius: '15', label: 'San Diego'};
-beforeEach(() => {mocks.locate.mockReturnValue([store('first'), store('second'), store('third')]); mocks.nearest.mockReturnValue(null);});
+beforeEach(() => {mocks.locate.mockReturnValue({stores: [store('first'), store('second'), store('third')], total: 9}); mocks.nearest.mockReturnValue(null);});
 afterEach(() => {vi.clearAllMocks();});
 
 describe('request-time search initialization', () => {
   it('returns the bundled source listings unchanged', () => {
-    const sources = mocks.locate(); mocks.locate.mockClear();
+    const sources = mocks.locate().stores; mocks.locate.mockClear();
     const result = prepareInitialSearch({...query, sel: 'third'});
     expect(result.initialStores).toEqual(sources);
+    expect(result.initialTotal).toBe(9);
     expect(result.initialQuery?.filters.radiusMiles).toBe(15);
     expect(result.initialQuery?.selectedId).toBe('third');
   });
@@ -24,7 +25,7 @@ describe('request-time search initialization', () => {
     expect(mocks.locate).not.toHaveBeenCalled();
   });
   it('preserves a nearest-store hint for a genuinely empty confirmed area', () => {
-    mocks.locate.mockReturnValue([]);
+    mocks.locate.mockReturnValue({stores: [], total: 0});
     mocks.nearest.mockReturnValue({name: 'Nearest', location: {lat: 33, lon: -117}, distanceMiles: 30});
     expect(prepareInitialSearch(query).initialNearest?.name).toBe('Nearest');
   });

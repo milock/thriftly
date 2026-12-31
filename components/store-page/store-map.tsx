@@ -1,11 +1,11 @@
-import type { ListedStore } from "@/lib/enriched-store";
+import type { LatLng } from "@/lib/types";
 
 const W = 400, H = 300, SIDE = 34, TOP = 52, TYPE = 14.5;
-type Neighbor = Pick<ListedStore, "name" | "location"> & { local: boolean; miles: number };
+type Neighbor = { name: string; location: LatLng; local: boolean; miles: number };
 type Label = { x: number; y: number; anchor: "start" | "middle" | "end"; text: string; strong?: boolean };
 
 /** Fits the shop and its neighbors to the box and finds room for a few names and one ring. */
-function plan(center: ListedStore["location"], street: string, nearby: readonly Neighbor[]) {
+function plan(center: LatLng, street: string, nearby: readonly Neighbor[]) {
   const east = Math.cos(center.lat * Math.PI / 180) * 69.17;
   const at = nearby.map(({ location }) => [(location.lon - center.lon) * east, (center.lat - location.lat) * 69.05]);
   /** The scale and center that fit every shop, and a whole ring of this many miles. */
@@ -53,7 +53,7 @@ function plan(center: ListedStore["location"], street: string, nearby: readonly 
  * own coordinates. The lists further down say the same in words, so it is hidden from
  * screen readers. Needs two neighbors to be worth drawing.
  */
-export function StoreMap({ location, street, nearby }: { location: ListedStore["location"]; street: string; nearby: readonly Neighbor[] }) {
+export function StoreMap({ location, street, nearby }: { location: LatLng; street: string; nearby: readonly Neighbor[] }) {
   const { cx, cy, dots, r, labels } = plan(location, street.replace(/\s(ste|suite|unit|apt|bldg|#).*$/i, ""), nearby);
   return (
     <svg aria-hidden viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full">

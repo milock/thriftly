@@ -1,7 +1,6 @@
 import {test, expect} from './test';
 import {gotoClientSearch, blockStoreDetails, storesResponse, photonReverseResponse} from './fixtures';
 import {mockGoogleMaps} from './google-maps-fixture';
-import {computeVisitScore} from '../lib/visit-score';
 
 test.beforeEach(async ({page}) => {
   await page.route('**/api/stores**', r => r.fulfill({json: storesResponse}));
@@ -113,10 +112,6 @@ for (const layout of scoreLayouts) {
     const height = 667;
     await page.setViewportSize({width, height});
     await page.emulateMedia({colorScheme: layout.colorScheme});
-    // Published stores carry a Visit score breakdown, which adds its component table.
-    const scored = structuredClone(storesResponse);
-    for (const store of scored.stores) Object.assign(store.score, {visit: computeVisitScore({neighborhood: store.score.total, googleRatings: null, walkability: 12})});
-    await page.route('**/api/stores**', r => r.fulfill({json: scored}));
     await gotoClientSearch(page, `${layout.prefix}/search?lat=32.84&lon=-117.27&radius=8`);
     await expect(page.locator('html')).toHaveAttribute('dir', layout.direction);
     if (layout.colorScheme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);

@@ -10,3 +10,5 @@ git diff --quiet "$last" HEAD -- . \
   ':(exclude).github' ':(exclude)__tests__' ':(exclude)e2e' ':(exclude)docs' \
   ':(exclude)scripts' ':(exclude)services' ':(exclude)*.md' \
   ':(exclude)playwright.config.ts' ':(exclude)vitest.config.ts' ':(exclude)eslint.config.mjs' || exit 1
+# These two scripts make the store data during the build.
+git diff --quiet "$last" HEAD -- scripts/build-site-stores.ts scripts/listing-storage.mjs || exit 1

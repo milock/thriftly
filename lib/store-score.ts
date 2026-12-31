@@ -3,7 +3,7 @@ import type {Week} from '@/lib/hours';
 /**
  * The Thrift score, 0 to 100: shopper ratings, what reviews mention, opening hours and the range
  * of goods. Each part has its own 0 to 100 points and a fixed weight, and the parts add up to the
- * score. A part we know nothing about gets a typical shop's points. Not yet used by the site.
+ * score. A part we know nothing about gets a typical shop's points.
  */
 export const THRIFT_SCORE_MODEL = 'thrift-v1';
 export const PARTS = {

@@ -4,7 +4,9 @@
  *   node scripts/listing-storage.mjs pull            listings and earlier summaries
  *   node scripts/listing-storage.mjs push            summaries
  *   node scripts/listing-storage.mjs push-listings   listings, after a new pull
- * In GitHub Actions the job signs in by itself (permissions: id-token: write).
+ *   node scripts/listing-storage.mjs push-photos     the list of stores with a photo
+ * GitHub Actions (permissions: id-token: write) and Vercel builds sign in by themselves.
+ * A Vercel build can only pull.
  * Elsewhere set STORE_DATA_KEY_FILE to a file with a temporary upload key.
  */
 import {execFileSync} from 'node:child_process';
@@ -12,13 +14,14 @@ import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {gunzipSync, gzipSync} from 'node:zlib';
 
 const SERVICE = process.env.STORE_DATA_URL ?? 'https://thriftly-store-data-mikejlock-7959s-projects.vercel.app/api/link';
-const ROOT = '.cache/dataforseo', SUMMARIES = `${ROOT}/summaries.json`;
+const ROOT = '.cache/dataforseo', SUMMARIES = `${ROOT}/summaries.json`, PHOTOS = `${ROOT}/photos.json`;
 const PULLED = ['us.json', 'us-goodwill.json', 'looked-up.json', 'look-ups.json'];
 
 async function signIn() {
   if (process.env.STORE_DATA_KEY_FILE) return readFileSync(process.env.STORE_DATA_KEY_FILE, 'utf8').trim();
+  if (process.env.VERCEL_OIDC_TOKEN) return process.env.VERCEL_OIDC_TOKEN;
   const {ACTIONS_ID_TOKEN_REQUEST_URL: url, ACTIONS_ID_TOKEN_REQUEST_TOKEN: token} = process.env;
-  if (!url) throw new Error('Run this in GitHub Actions, or set STORE_DATA_KEY_FILE.');
+  if (!url) throw new Error('Run this in GitHub Actions or a Vercel build, or set STORE_DATA_KEY_FILE.');
   const reply = await fetch(`${url}&audience=thriftly-store-data`, {headers: {authorization: `Bearer ${token}`}});
   if (!reply.ok) throw new Error(`GitHub sign-in failed: ${reply.status}`);
   return (await reply.json()).value;
@@ -48,10 +51,14 @@ if (command === 'pull') {
   execFileSync('tar', ['-C', ROOT, '-xzf', '-', ...PULLED], {input: listings});
   const summaries = await download('summaries.json.gz');
   if (summaries) writeFileSync(SUMMARIES, gunzipSync(summaries));
+  const photos = await download('photos.json.gz');
+  if (photos) writeFileSync(PHOTOS, gunzipSync(photos));
   console.log(`Listings ready. ${summaries ? 'Earlier summaries found.' : 'No earlier summaries.'}`);
 } else if (command === 'push') {
   if (!existsSync(SUMMARIES)) throw new Error('No summaries to save.');
   await upload('summaries.json.gz', gzipSync(readFileSync(SUMMARIES)));
+} else if (command === 'push-photos') {
+  await upload('photos.json.gz', gzipSync(readFileSync(PHOTOS)));
 } else if (command === 'push-listings') {
   await upload('listings.tar.gz', execFileSync('tar', ['-C', ROOT, '-czf', '-', ...PULLED], {maxBuffer: 1e9}));
-} else throw new Error('Use pull, push or push-listings.');
+} else throw new Error('Use pull, push, push-listings or push-photos.');

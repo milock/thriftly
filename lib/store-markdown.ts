@@ -1,14 +1,14 @@
+import words from '@/messages/thrift/en.json';
 import {getBrand, storeBrandId} from '@/lib/brands';
-import {holidayDays} from '@/lib/enriched-store';
-import type {Example} from '@/lib/example-stores';
-import {directionsUrl, formatCurrency, formatDistance, formatPhone, safeWebsiteUrl} from '@/lib/format';
+import {directionsUrl, formatDistance, formatPhone, safeWebsiteUrl} from '@/lib/format';
 import {formatDayHours, parseHours} from '@/lib/hours';
-import {closure, fullAddress, shortName} from '@/lib/listed-store';
-import {tidyPlace} from '@/lib/store-name';
-import {combinedRating, googleReviewsUrl, type ReviewProfile} from '@/lib/review-profiles';
-import {hasNeighborhoodBaseline} from '@/lib/scoring';
+import {storeDetail} from '@/lib/locate';
+import {googleReviewsUrl} from '@/lib/review-profiles';
+import {scoreRows, shownScore} from '@/lib/score-view';
 import {SITE_URL} from '@/lib/seo';
+import {starCounts, topTopics, visitFacts} from '@/lib/store-facts';
 import {hasStorePage, storeLabel, storeSlug} from '@/lib/store-link';
+import {MIN_RATINGS} from '@/lib/store-score';
 import type {ScoredStore} from '@/lib/types';
 
 // The store page as plain Markdown, for AI tools. It states only what the page itself shows.
@@ -26,69 +26,49 @@ function hoursLines(spec: string | undefined, holidays: number[] = []): string[]
   return [...week.map((day, i) => `- ${DAYS[i]}: ${holidays.includes(i) ? 'not known, the last check fell on a holiday' : formatDayHours(day)}`), '\nThese are the usual hours for a week. They can differ on holidays.'];
 }
 
-/** A page of the stores the site lists today. */
 export function storeMarkdown(store: ScoredStore, nearby: ScoredStore[]): string {
-  const label = storeLabel(store), gone = store.closure === 'permanent';
+  const label = storeLabel(store), gone = store.closure === 'permanent', detail = storeDetail(store.id);
   const brandId = storeBrandId(store), brand = brandId ? getBrand(brandId) : undefined;
-  const street = tidyPlace(store.street), locality = tidyPlace(store.locality), address = [street, locality, [store.region, store.sourceTags?.['addr:postcode']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const website = safeWebsiteUrl(store.website), {factors} = store.score;
+  const address = [store.street, store.locality, [store.region, store.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const website = safeWebsiteUrl(store.website), text = gone ? undefined : detail.text;
+  const total = shownScore(store.score), stars = starCounts(detail), topics = topTopics(detail), {access, plan} = visitFacts(detail);
   return page([
-    `# ${plain([label, street, locality].filter(Boolean).join(', '))}`,
+    `# ${plain([label, store.street, store.locality].filter(Boolean).join(', '))}`,
     store.closure && `**This store is ${gone ? 'permanently' : 'temporarily'} closed.**`,
+    store.unlisted && `**${words.unlisted}**`,
+    text && plain(text.summary),
     [
       `- Address: ${plain(address)}`,
-      brand && `- Chain: ${plain(brand.name)}`,
+      brand ? `- Chain: ${plain(brand.name)}` : store.local && '- Local shop, not part of a chain',
+      store.category && `- Type: ${plain(store.category)}`,
       !gone && store.phone && `- Phone: ${formatPhone(store.phone)}`,
       !gone && website && `- Website: ${website}`,
       !store.closure && `- Directions: ${directionsUrl(store)}`,
       `- Location: ${store.location.lat}, ${store.location.lon}`,
       `- Web page: ${SITE_URL}/stores/${storeSlug(store)}`,
+      detail.sourceUpdatedAt && `- Last checked: ${detail.sourceUpdatedAt.slice(0, 10)}`,
     ].filter(Boolean).join('\n'),
-    !store.closure && section('Opening hours', hoursLines(store.openingHours)),
-    !store.closure && hasNeighborhoodBaseline(store.score) && section('Neighborhood', [
-      `- Median household income: ${formatCurrency(factors.medianHouseholdIncome.value)}`,
-      `- Median home value: ${formatCurrency(factors.medianHomeValue.value)}`,
+    !store.closure && section('Opening hours', hoursLines(store.openingHours, store.holidays)),
+    !gone && section('Good to know', [
+      ...text?.goodToKnow.map(item => `- ${plain(item.tip)}`) ?? [],
+      ...access.map(key => `- ${words[`access_${key}`]}`), ...plan.map(key => `- ${words[`plan_${key}`]}`),
     ]),
-    section('Thrift stores nearby', nearby.map(other => {
-      const text = plain([storeLabel(other), tidyPlace(other.street), tidyPlace(other.locality)].filter(Boolean).join(', '));
-      return `- ${hasStorePage(other) ? `[${text}](${SITE_URL}/stores/${storeSlug(other)}.md)` : text}${other.distanceMiles === undefined ? '' : `, ${formatDistance(other.distanceMiles)} away`}`;
-    })),
-  ]);
-}
-
-/** A page of the new listings database. */
-export function listedStoreMarkdown({store, local, timezone, text, reviewProfiles, nearby}: Example, url: string): string {
-  const closed = closure(store), gone = closed === 'for good';
-  const website = safeWebsiteUrl(store.website);
-  const profiles: ReviewProfile[] = reviewProfiles ?? (store.placeId && store.rating && store.reviewCount ? [{site: 'Google', url: googleReviewsUrl(store.placeId), rating: store.rating, count: store.reviewCount, checkedAt: store.sourceUpdatedAt?.slice(0, 10) ?? ''}] : []);
-  const overall = combinedRating(profiles);
-  const topics = Object.entries(store.reviewTopics ?? {}).filter(([, value]) => value >= 3).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const stars = Object.entries(store.ratingDistribution ?? {}), total = stars.reduce((sum, [, value]) => sum + value, 0);
-  return page([
-    `# ${plain([shortName(store), store.city].filter(Boolean).join(', '))}`,
-    closed && `**This store is ${gone ? 'permanently' : 'temporarily'} closed.**`,
-    !gone && text && plain(text.summary),
-    [
-      `- Address: ${plain(fullAddress(store))}`,
-      store.category && `- Type: ${plain(store.category)}${local ? ', independent local shop' : ''}`,
-      !gone && store.phone && `- Phone: ${formatPhone(store.phone)}`,
-      !gone && website && `- Website: ${website}`,
-      !closed && `- Directions: ${directionsUrl({location: store.location, address: store.address, googlePlaceId: store.placeId})}`,
-      `- Location: ${store.location.lat}, ${store.location.lon}`,
-      `- Web page: ${url}`,
-      store.sourceUpdatedAt && `- Last checked: ${store.sourceUpdatedAt.slice(0, 10)}`,
-    ].filter(Boolean).join('\n'),
-    !closed && section('Opening hours', hoursLines(store.openingHours, holidayDays(store.sourceUpdatedAt, timezone, store.openingHours))),
-    !gone && section('Good to know', text?.goodToKnow.map(item => `- ${plain(item.tip)}`) ?? []),
-    !gone && !!overall && section('Reviews', [
+    !gone && total !== null && section('Thrift score', [
+      `${total} out of 100. How it works: ${SITE_URL}/how-we-score\n`,
+      ...scoreRows(store.score).map(({key, points, most, known}) => `- ${words[`part_${key}`]}: ${points} of ${most}${known ? '' : ' (not known, counted as average)'}`),
+    ]),
+    !gone && !!store.rating && (store.reviewCount ?? 0) >= MIN_RATINGS && section('Reviews', [
       text?.reviews && `${plain(text.reviews)}\n`,
-      overall.count >= 5 && `- Overall: ${overall.rating.toFixed(1)} out of 5 from ${count(overall.count, 'review')}`,
-      ...profiles.map(({site, url: link, rating, count: reviews}) => `- [${site}](${link})${rating && reviews ? `: ${rating.toFixed(1)} from ${count(reviews, 'review')}` : ''}`),
-      total >= 5 && `- Stars given on Google: ${stars.sort(([a], [b]) => Number(b) - Number(a)).map(([star, value]) => `${count(Number(star), 'star')} ${value.toLocaleString('en-US')}`).join(', ')}`,
-      topics.length > 0 && `- Subjects in Google reviews: ${topics.map(([topic, value]) => `${plain(topic)} (${value})`).join(', ')}`,
+      `- Google: ${store.rating.toFixed(1)} out of 5 from ${count(store.reviewCount!, 'review')}`,
+      store.googlePlaceId && `- Read them: ${googleReviewsUrl(store.googlePlaceId)}`,
+      stars.length > 0 && `- Stars given: ${stars.map(([star, value]) => `${count(star, 'star')} ${value.toLocaleString('en-US')}`).join(', ')}`,
+      topics.length > 0 && `- What shoppers mention: ${topics.map(([topic, value]) => `${plain(topic)} (${value})`).join(', ')}`,
     ].filter(line => typeof line === 'string')),
-    section('Thrift stores nearby', nearby.map(other => `- ${plain([shortName(other), other.street].filter(Boolean).join(', '))}, ${formatDistance(other.miles)} away${other.local ? ', local shop' : ''}`)),
-    text && !gone && 'AI wrote the descriptions on this page from the store’s Google listing.',
+    section('Thrift stores nearby', nearby.map(other => {
+      const name = plain([storeLabel(other), other.street, other.locality].filter(Boolean).join(', '));
+      return `- ${hasStorePage(other) ? `[${name}](${SITE_URL}/stores/${storeSlug(other)}.md)` : name}, ${formatDistance(other.distanceMiles)} away${other.local ? ', local shop' : ''}`;
+    })),
+    text && 'AI wrote the descriptions on this page from the store’s Google listing.',
   ]);
 }
 

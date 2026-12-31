@@ -48,8 +48,10 @@ it('requires JSON and valid syntax', async () => {
   expect((await POST(new Request('http://localhost/api/enrich', {method:'POST',body:'{}'}))).status).toBe(415);
   expect((await POST(new Request('http://localhost/api/enrich', {method:'POST',headers:{'Content-Type':'application/json'},body:'{' }))).status).toBe(400);
 });
-it('bounds expensive live radius', async () => {
-  expect((await GET(new Request('http://localhost/api/stores?lat=32&lon=-117&radius=100&live=1'))).status).toBe(400);
+it('never sends more than one search area or 500 stores', async () => {
+  const {stores} = await (await GET(new Request('http://localhost/api/stores?lat=39&lon=-98&radius=100000'))).json();
+  expect(stores.length).toBeLessThanOrEqual(500);
+  expect(Math.max(...stores.map((store: {distanceMiles: number}) => store.distanceMiles))).toBeLessThanOrEqual(100);
 });
 it('serves ordinary searches from the dataset without upstream calls', async () => {
   const fetch = vi.spyOn(globalThis, 'fetch');
@@ -57,8 +59,7 @@ it('serves ordinary searches from the dataset without upstream calls', async () 
   const data = await r.json();
   expect(r.status).toBe(200);
   expect(data.stores.length).toBeGreaterThan(0);
-  // Mixed sources include independently reviewed shops with no publisher date.
-  expect(data.generatedAt).toBeNull();
+  expect(data.total).toBe(data.stores.length);
   expect(fetch).not.toHaveBeenCalled();
 });
 it('accepts the target Host behind a reverse proxy', async () => {

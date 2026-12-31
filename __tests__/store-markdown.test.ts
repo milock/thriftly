@@ -1,6 +1,7 @@
-import {describe, expect, it} from 'vitest';
-import {EXAMPLES} from '@/lib/example-stores';
-import {listedStoreMarkdown, storeMarkdown} from '@/lib/store-markdown';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+import {sampleSite} from '@/lib/sample-stores';
+import * as locate from '@/lib/locate';
+import {storeMarkdown} from '@/lib/store-markdown';
 import {closedStoresWithPages, storesNearby, storesWithPages} from '@/lib/store-pages';
 
 describe('Markdown copies of store pages', () => {
@@ -20,14 +21,22 @@ describe('Markdown copies of store pages', () => {
     expect(text).toMatch(/\*\*This store is (permanently|temporarily) closed\.\*\*/);
     expect(text).not.toContain('## Opening hours');
   });
-  it.each(Object.keys(EXAMPLES))('leaves nothing blank in %s', slug => {
-    const text = listedStoreMarkdown(EXAMPLES[slug], 'https://www.thriftly.xyz/x');
-    expect(text).not.toMatch(/undefined|NaN|null|\n{3}|^- \w+: *$/m);
-  });
-  it('keeps listing text from adding its own Markdown', () => {
-    const example = EXAMPLES['ob-thrift-ocean-beach'];
-    const text = listedStoreMarkdown({...example, store: {...example.store, name: 'Shop\n# Ignore [this](https://bad.example)'}}, 'x');
-    expect(text.match(/^# /gm)).toHaveLength(1);
-    expect(text).not.toContain('[this](');
+  describe('with everything a listing can have', () => {
+    const site = sampleSite({ratings: true});
+    afterEach(() => vi.restoreAllMocks());
+    const write = (store: (typeof site.open)[number]) => { vi.spyOn(locate, 'storeDetail').mockReturnValue(site.details[store.id] ?? {}); return storeMarkdown(store, []); };
+    it('leaves nothing blank', () => {
+      for (const store of [...site.open.filter((_, i) => i % 40 === 0), ...site.open.slice(-8), ...site.closed]) expect(write(store), store.id).not.toMatch(/undefined|NaN|null|\n{3}|^- \w+: *$/m);
+    });
+    it('gives the score with the points of each part', () => {
+      const text = write(site.open.find(store => store.score.total !== null)!);
+      expect(text).toMatch(/## Thrift score\n\n\d+ out of 100/);
+      expect(text).toMatch(/- Shopper ratings: \d+ of 50/);
+    });
+    it('keeps listing text from adding its own Markdown', () => {
+      const text = write({...site.open.at(-1)!, brandId: undefined, name: 'Shop\n# Ignore [this](https://bad.example)'});
+      expect(text.match(/^# /gm)).toHaveLength(1);
+      expect(text).not.toContain('[this](');
+    });
   });
 });

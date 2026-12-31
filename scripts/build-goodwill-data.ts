@@ -22,7 +22,7 @@ try {
   /* env already provided */
 }
 
-import type { Store, ScoredStore, TractCentroid, TractDemographics } from "../lib/types";
+import type { Store, SourceStore, TractCentroid, TractDemographics } from "../lib/types";
 import { parseOverpass, assertCurrentOverpass } from "../lib/overpass";
 import { fetchCountyDemographics } from "../lib/census";
 import { tractsWithinRadius, aggregateCatchment } from "../lib/catchment";
@@ -219,7 +219,7 @@ async function main() {
   };
   await Promise.all(Array.from({ length: 4 }, worker));
 
-  const scored: ScoredStore[] = stores.map((store, i) => {
+  const scored: SourceStore[] = stores.map((store, i) => {
     const weighted = perStoreTracts[i]
       .map((t) => {
         const demo = demoByGeoid.get(t.centroid.geoid);
@@ -235,7 +235,7 @@ async function main() {
 
   const scoredCount = scored.filter((s) => s.score.total > 0).length;
   const destination = join(process.cwd(), "data", "goodwill-us.json");
-  const previous = JSON.parse(readFileSync(destination, 'utf8')) as {stores: ScoredStore[]};
+  const previous = JSON.parse(readFileSync(destination, 'utf8')) as {stores: SourceStore[]};
   assertRefreshQuality({previousCount:previous.stores.length, count:scored.length,
     emptyStates:[], failedCounties, scoredCount,
     previousScoredCount:previous.stores.filter(s => s.score.total > 0).length,

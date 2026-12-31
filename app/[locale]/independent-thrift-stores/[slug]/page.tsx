@@ -32,7 +32,7 @@ export async function generateMetadata({params}:{params:Promise<{locale:string;s
 export default async function IndependentCity({params}:{params:Promise<{locale:string;slug:string}>}){
  const {locale,slug}=await params; setRequestLocale(locale);const {city,stores}=resolve(slug);
  const t=await getTranslations({locale,namespace:'directory'});const p=await getTranslations({locale,namespace:'pages'});const place=`${city.city}, ${city.state}`;
- const title=t('independentCityTitle',{place});const date=datasetGeneratedAt(['independent']);
+ const title=t('independentCityTitle',{place});const date=datasetGeneratedAt();
  const url=(path:string)=>SITE_URL+localizedPath(path,locale);
  const schema={'@context':'https://schema.org','@graph':[
   {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:p('home'),item:url('/')},{'@type':'ListItem',position:2,name:t('allTitle'),item:url('/thrift-stores')},{'@type':'ListItem',position:3,name:title,item:url(PATH)}]},

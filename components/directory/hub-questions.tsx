@@ -10,7 +10,7 @@ export function HubQuestions({ brand }: { brand?: StoreBrand }) {
   const ui = useTranslations("ui");
   const p = useTranslations("pages");
   const locale = useLocale();
-  const date = datasetGeneratedAt(brand ? [brand.id] : []);
+  const date = datasetGeneratedAt();
   return <Questions items={[
     { question: brand ? t("askAllBrand", { brand: brand.name }) : t("askAll"), answer: <><p>{t("coverageNote")}</p>{brand && <p><a href={brand.website} target="_blank" rel="noopener noreferrer">{t("officialLocator", { brand: brand.name })}</a></p>}</> },
     { question: t("askOpen"), answer: <p>{t("answerOpen")}</p> },

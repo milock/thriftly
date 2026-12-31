@@ -8,7 +8,6 @@ import { LocateFixed, Minus, Plus, Search } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { haversineMiles } from "@/lib/distance";
 import { hasGoogleMapsApiKey } from "@/lib/google-maps-loader";
-import { localShopTest } from "@/lib/local-shops";
 import { storeLabel } from "@/lib/store-link";
 import type { LatLng, ScoredStore } from "@/lib/types";
 import { useCurrentMinute } from "@/lib/use-current-minute";
@@ -121,10 +120,7 @@ function InteractiveMap({ center, radiusMiles, stores, selectedId, onSelect, onS
   const zoom = view?.camera.zoom ?? 11;
   const points = useMemo(() => stores.map(store => toWorld(store.location, zoom)), [stores, zoom]);
   const placed = useMemo(() => placeStores(points), [points]);
-  const local = useMemo(() => {
-    const test = localShopTest(stores);
-    return stores.map(store => store.operatorType === "independent" || (!store.brandId && store.operatorType !== "chain" && test(store)));
-  }, [stores]);
+  const local = useMemo(() => stores.map(store => !!store.local), [stores]);
   const selectedIndex = stores.findIndex(store => store.id === selectedId);
   const selected = selectedIndex < 0 ? undefined : stores[selectedIndex];
   const inView = (place: LatLng, camera = view?.camera, covered = 0) => {

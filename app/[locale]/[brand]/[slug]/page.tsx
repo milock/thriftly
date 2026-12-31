@@ -49,7 +49,7 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
   const t = await getTranslations({locale, namespace: 'directory'}); const p = await getTranslations({locale, namespace: 'pages'});
   const place = `${city.city}, ${city.state}`; const title = brand ? t('cityBrandTitle', {brand: brand.name, place}) : t('cityAllTitle', {place});
   const hubTitle = brand ? t('brandTitle', {brand: brand.name}) : t('allTitle');
-  const date = datasetGeneratedAt(brand ? [brand.id] : []);
+  const date = datasetGeneratedAt();
   const nearby = nearbyCities(city, brand ? [brand.id] : []);
   const representedBrands = BRANDS.filter(b => stores.some(store => matchesBrands(store, [b.id])));
   const url = (path: string) => SITE_URL + localizedPath(path, locale);

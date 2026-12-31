@@ -2,7 +2,8 @@ import {describe, expect, it} from 'vitest';
 import {parseBrandIds} from '@/lib/brands';
 import {applyFilters, DEFAULT_FILTERS, parseDepartments} from '@/lib/filters';
 import type {ScoredStore} from '@/lib/types';
-const store = (id: string, brandId?: ScoredStore['brandId']): ScoredStore => ({id, brandId, name: id, location: {lat: 0, lon: 0}, distanceMiles: 1, score: {total: 70, factors: {} as ScoredStore['score']['factors'], catchment: {tractCount: 0, population: 0}}});
+import {testScore} from './helpers';
+const store = (id: string, brandId?: ScoredStore['brandId']): ScoredStore => ({id, brandId, name: id, location: {lat: 0, lon: 0}, distanceMiles: 1, score: testScore(70)});
 describe('brand and department search', () => {
   const stores = [store('savers/1191', 'savers'), store('savers/other', 'savers'), store('legacy')];
   it('selects brands and treats legacy records as Goodwill', () => {

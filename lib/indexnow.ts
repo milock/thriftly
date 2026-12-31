@@ -6,7 +6,7 @@ import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {SITE_URL} from '@/lib/seo';
 import {locales, localizedPath} from '@/i18n/routing';
 import {losAngelesOutlets} from '@/lib/outlets';
-import {storesWithPages} from '@/lib/store-pages';
+import {isIndexed, storesWithPages} from '@/lib/store-pages';
 import {storeSlug} from '@/lib/store-link';
 import type {ScoredStore} from '@/lib/types';
 
@@ -27,7 +27,7 @@ function storeDigest(store: ScoredStore): string {
     store.location.lat, store.location.lon, store.address ?? null, store.street ?? null,
     store.neighborhood ?? null, store.locality ?? null, store.region ?? null,
     store.openingHours ?? null, store.facilityType ?? null, store.website ?? null, store.phone ?? null,
-    store.sourceTags?.['addr:postcode'] ?? null, store.sourceTags?.store_categories ?? null,
+    store.zip ?? null, store.sourceTags?.store_categories ?? null,
     store.score?.total == null ? null : Math.round(store.score.total),
   ]);
 }
@@ -76,7 +76,7 @@ export function pageFingerprints(): Record<string, string> {
   for (const state of STATES) out[`/goodwill/state/${state.slug}`] = hash(goodwillCitiesByState.get(state.code) ?? []);
   const outlets = losAngelesOutlets();
   if (outlets.length) out['/goodwill/los-angeles-ca/outlets'] = hash(outlets.map(storeDigest));
-  for (const store of storesWithPages()) out[`/stores/${storeSlug(store)}`] = hash([storeDigest(store)]);
+  for (const store of storesWithPages().filter(isIndexed)) out[`/stores/${storeSlug(store)}`] = hash([storeDigest(store)]);
   return out;
 }
 
@@ -86,9 +86,9 @@ export function changedPaths(before: Record<string, string>, after: Record<strin
   return [...paths].filter(path => before[path] !== after[path]).sort();
 }
 
-/** Every locale's absolute URL for each path. */
+/** Every locale's absolute URL for each path. Store pages go in once, in English, as in the sitemap: their hreflang links lead to the rest. */
 export function localizedUrls(paths: readonly string[]): string[] {
-  return locales.flatMap(locale => paths.map(path => SITE_URL + localizedPath(path, locale)));
+  return locales.flatMap(locale => paths.filter(path => locale === 'en' || !path.startsWith('/stores/')).map(path => SITE_URL + localizedPath(path, locale)));
 }
 
 export function indexNowBatches(urls: readonly string[]): {host: string; key: string; keyLocation: string; urlList: string[]}[] {

@@ -103,13 +103,17 @@ export function matcher(listings: readonly ListedStore[], lookedUp: ReadonlyMap<
   };
 }
 
+/** The same for every listing of one shop. */
+export function duplicateKey(listing: ListedStore): string {
+  const street = streetKey(listing.street);
+  return street ? `${street}|${listing.zip ?? listing.city}|${brand(listing.name) ?? listing.name}` : listing.cid;
+}
+
 /** One shop can hold several listings. The one with the most ratings stands for all of them. */
 export function mergeDuplicates(listings: readonly ListedStore[]): ListedStore[] {
   const best = new Map<string, ListedStore>();
   for (const listing of listings) {
-    const street = streetKey(listing.street);
-    const key = street ? `${street}|${listing.zip ?? listing.city}|${brand(listing.name) ?? listing.name}` : listing.cid;
-    const held = best.get(key);
+    const key = duplicateKey(listing), held = best.get(key);
     if (!held || (listing.reviewCount ?? 0) > (held.reviewCount ?? 0)) best.set(key, listing);
   }
   return [...best.values()];

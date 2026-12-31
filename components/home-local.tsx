@@ -5,14 +5,14 @@ import { DayBar } from "@/components/day-bar";
 import { buttonVariants } from "@/components/ui/button";
 import { directionsUrl, formatCount } from "@/lib/format";
 import { storeHref } from "@/lib/store-link";
-import type { LatLng, Store } from "@/lib/types";
+import type { LatLng, ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** A city's local shops, numbered on a map that also shows every chain store around them. */
 export function HomeLocal({ shops, around, center, centerName, label, children }: {
-  shops: readonly Store[];
+  shops: readonly ScoredStore[];
   /** Every store near the center, the local shops included. */
-  around: readonly Store[];
+  around: readonly ScoredStore[];
   center: LatLng;
   centerName: string;
   label: string;
