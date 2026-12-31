@@ -1,15 +1,10 @@
 "use client";
 
-import { ListChecks } from "lucide-react";
-import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Store } from "@/lib/types";
 import { evidenceForStore } from "@/lib/store-evidence";
 import { hasOnlineVerification } from "@/lib/independent-stores";
 import { formatSourceDate, safeWebsiteUrl } from "@/lib/format";
-import { InfoDisclosure } from "@/components/info-disclosure";
-import { ReportListing } from "@/components/report-listing";
-import { StoreReviewsLink } from "@/components/store-reviews-link";
 import evidenceTranslations from "@/data/store-evidence-translations.json";
 
 const translatedEvidence: Record<string, Record<string, {value?: string; caveat?: string}>> = evidenceTranslations;
@@ -63,23 +58,5 @@ export function ListingEvidence({store}: {store: Store}) {
       return <div key={e.id}><p>{t(e.field)}: <bdi>{e.category === "practical" && (e.comparison === "greater_than" ? "> " : e.comparison === "approximately" ? "≈ " : "")}{value}{e.category === "practical" && e.unit === "sq_ft" ? " ft²" : ""}</bdi></p>{e.caveat && <p className="text-muted-foreground">{translated?.caveat ?? e.caveat}</p>}</div>;
     })}
     {sources.map(e => <p key={e.source.url} className="text-muted-foreground"><a href={safeWebsiteUrl(e.source.url) ?? undefined} target="_blank" rel="noopener noreferrer" className={LINK}>{e.source.name}</a> · {t("official")} · {t("checked")}: {date(e.observedAt, locale, store.timezone) ?? t("unknown")}</p>)}
-  </div>;
-}
-
-/** Evidence is source-attributed. An import date never becomes a verified badge. */
-export function ListingDetails({store, actions}: {store: Store; actions?: ReactNode}) {
-  const t = useTranslations("listing");
-  return <div className="text-xs leading-relaxed text-muted-foreground">
-    <div className="flex flex-wrap items-center gap-x-1">
-      {actions}
-      <InfoDisclosure label={t("listingInfo")}>
-        <ListingSource store={store} />
-      </InfoDisclosure>
-      {evidenceForStore(store).length > 0 && <InfoDisclosure label={t("details")} icon={<ListChecks className="size-4" aria-hidden />}>
-        <ListingEvidence store={store} />
-      </InfoDisclosure>}
-      <ReportListing storeId={store.id} storeName={store.name} />
-    </div>
-    <StoreReviewsLink store={store} />
   </div>;
 }

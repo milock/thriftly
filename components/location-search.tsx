@@ -8,6 +8,7 @@ import { Search, LocateFixed, LoaderCircle, MapPin } from "lucide-react";
 import type { LatLng } from "@/lib/types";
 import { suggestPlaces, geocodeAddress, type PlaceSuggestion } from "@/lib/geocode-client";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 
 type Suggestion = PlaceSuggestion;
@@ -17,9 +18,11 @@ interface Props {
   /** Current map center; biases typeahead + geocoding toward the user's area. */
   bias?: LatLng;
   className?: string;
+  /** Spell "Use my location" out after the search button, instead of an icon in the field. */
+  labelled?: boolean;
 }
 
-export function LocationSearch({ onLocate, bias, className }: Props) {
+export function LocationSearch({ onLocate, bias, className, labelled }: Props) {
   const t = useTranslations("ui");
   const listId = useId();
   const [error, setError] = useState<string | null>(null);
@@ -126,6 +129,8 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
     );
   }
 
+  const locateIcon = locating ? <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden /> : <LocateFixed className="size-4 shrink-0" aria-hidden />;
+
   return (
     <form onSubmit={onSubmit} className={`relative flex items-center gap-2 ${className ?? ""}`}>
       <div className="relative min-w-0 flex-1">
@@ -137,6 +142,7 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
           onChange={(e) => {
             const value = e.target.value;
             setQuery(value);
+            setError(null);
             const usable = value.trim().length >= 3;
             setLoading(usable);
             setOpen(usable);
@@ -154,11 +160,9 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
           aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
           autoComplete="off"
           enterKeyHint="search"
-          className="h-11 ps-9 pe-11 text-base text-ellipsis"
+          className={cn("h-11 ps-9 text-base text-ellipsis", !labelled && "pe-11")}
         />
-        <button type="button" onClick={useMyLocation} disabled={locating} title={t("myLocation")} aria-label={t("myLocation")} className="press absolute end-0 top-0 grid size-11 place-items-center rounded-lg text-muted-foreground hover:text-foreground">
-          {locating ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-        </button>
+        {!labelled && <button type="button" onClick={useMyLocation} disabled={locating} title={t("myLocation")} aria-label={t("myLocation")} className="press absolute end-0 top-0 grid size-11 place-items-center rounded-lg text-muted-foreground hover:text-foreground">{locateIcon}</button>}
         {open && query.trim().length >= 3 && (
           <ul id={listId} role="listbox" aria-label={t("searchAddress")} className="surface-raised absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[min(20rem,50dvh)] overflow-y-auto p-1 text-[0.9375rem] leading-snug animate-in fade-in-0 duration-fast ease-out">
             {suggestions.length > 0 ? suggestions.map((s, i) => (
@@ -169,7 +173,7 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
                 className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start ${i === active ? "bg-accent" : ""}`}
               >
                 <MapPin aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 break-words">{s.label}</span>
+                <bdi dir="ltr" className="min-w-0 break-words">{s.label}</bdi>
               </li>
             )) : <li className="flex min-h-11 items-center px-2.5 text-muted-foreground">{loading ? t("searching") : t("noMatches")}</li>}
           </ul>
@@ -178,6 +182,7 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
       <Button type="submit" aria-label={t("search")} disabled={busy} className="max-sm:w-11 max-sm:px-0">
         {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : <><Search className="sm:hidden" aria-hidden /><span className="max-sm:hidden">{t("search")}</span></>}
       </Button>
+      {labelled && <button type="button" onClick={useMyLocation} disabled={locating} className="press inline-flex min-h-11 max-w-full items-center gap-2 rounded-lg px-2 text-start text-[0.9375rem] font-medium hover:bg-accent disabled:opacity-60">{locateIcon}{t("myLocation")}</button>}
       {error && <p role="alert" className="surface-raised absolute inset-x-0 top-full z-50 mt-1.5 p-3 text-[0.9375rem]">{error}</p>}
     </form>
   );

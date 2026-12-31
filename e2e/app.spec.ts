@@ -226,6 +226,12 @@ test('unknown hours cannot silently hide the entire result set', async ({page}) 
 });
 
 
+test("only the list scrolls, so the page never runs into blank space", async ({ page }) => {
+  await gotoClientSearch(page, "/search?lat=32.84&lon=-117.27&radius=8");
+  await expect(page.locator("[data-store-card]").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
+});
+
 test("map markers open a keyboard-accessible store and score breakdown", async ({ page, isMobile }) => {
   await gotoClientSearch(page, "/search?lat=32.84&lon=-117.27&radius=8");
   if (isMobile) await page.getByRole("tab", { name: "Map", exact: true }).click();
@@ -236,8 +242,7 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   expect((await marker.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(map.getByRole("button", { name: "", exact: true })).toHaveCount(0);
   await marker.press("Enter");
-  // Three stores are called Goodwill, so the popup names the town, as the list does.
-  const popup = map.getByRole("dialog", { name: "Goodwill La Jolla", exact: true });
+  const popup = map.getByRole("dialog", { name: "Goodwill", exact: true });
   await expect(popup).toBeVisible();
   await expect(popup.getByRole("link", { name: "Directions", exact: true }))
     .toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/dir\//);

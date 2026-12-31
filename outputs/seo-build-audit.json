@@ -1,5 +1,5 @@
 {
-  "buildId": "QIbtks6vOzX4ZtDgORoYq",
+  "buildId": "CaeOWDY7ChCFub_Yodt39",
   "scope": "Static sitemap URLs use local prerender HTML and manifest initialStatus. Recognized dynamic sitemap routes use live HTTP status and HTML from the explicitly configured SEO_AUDIT_ORIGIN. Both receive identical metadata, locale, indexability, structured-data and link checks. Internal targets absent from the sitemap are verified only against the prerender manifest.",
   "sitemapUrls": 8553,
   "uniqueUrls": 8553,
@@ -7,10 +7,10 @@
   "staticHtmlPagesChecked": 8546,
   "liveHtmlPagesChecked": 0,
   "liveOrigin": null,
-  "internalLinksChecked": 270358,
+  "internalLinksChecked": 308263,
   "counts": {
     "dynamic_origin_required": 7,
-    "internal_target_unverified": 20810
+    "internal_target_unverified": 20817
   },
   "findings": [
     {
@@ -37459,6 +37459,11 @@
       "detail": "/search"
     },
     {
+      "path": "/goodwill/los-angeles-ca/outlets",
+      "code": "internal_target_unverified",
+      "detail": "/search"
+    },
+    {
       "path": "/es/thrift-stores/birmingham-al",
       "code": "internal_target_unverified",
       "detail": "/es/search"
@@ -47875,6 +47880,11 @@
     },
     {
       "path": "/es/savers/washington-dc",
+      "code": "internal_target_unverified",
+      "detail": "/es/search"
+    },
+    {
+      "path": "/es/goodwill/los-angeles-ca/outlets",
       "code": "internal_target_unverified",
       "detail": "/es/search"
     },
@@ -58309,6 +58319,11 @@
       "detail": "/zh-Hans/search"
     },
     {
+      "path": "/zh-Hans/goodwill/los-angeles-ca/outlets",
+      "code": "internal_target_unverified",
+      "detail": "/zh-Hans/search"
+    },
+    {
       "path": "/zh-Hant/thrift-stores/birmingham-al",
       "code": "internal_target_unverified",
       "detail": "/zh-Hant/search"
@@ -68725,6 +68740,11 @@
     },
     {
       "path": "/zh-Hant/savers/washington-dc",
+      "code": "internal_target_unverified",
+      "detail": "/zh-Hant/search"
+    },
+    {
+      "path": "/zh-Hant/goodwill/los-angeles-ca/outlets",
       "code": "internal_target_unverified",
       "detail": "/zh-Hant/search"
     },
@@ -79159,6 +79179,11 @@
       "detail": "/tl/search"
     },
     {
+      "path": "/tl/goodwill/los-angeles-ca/outlets",
+      "code": "internal_target_unverified",
+      "detail": "/tl/search"
+    },
+    {
       "path": "/vi/thrift-stores/birmingham-al",
       "code": "internal_target_unverified",
       "detail": "/vi/search"
@@ -89584,6 +89609,11 @@
       "detail": "/vi/search"
     },
     {
+      "path": "/vi/goodwill/los-angeles-ca/outlets",
+      "code": "internal_target_unverified",
+      "detail": "/vi/search"
+    },
+    {
       "path": "/ar/thrift-stores/birmingham-al",
       "code": "internal_target_unverified",
       "detail": "/ar/search"
@@ -100000,6 +100030,11 @@
     },
     {
       "path": "/ar/savers/washington-dc",
+      "code": "internal_target_unverified",
+      "detail": "/ar/search"
+    },
+    {
+      "path": "/ar/goodwill/los-angeles-ca/outlets",
       "code": "internal_target_unverified",
       "detail": "/ar/search"
     },
