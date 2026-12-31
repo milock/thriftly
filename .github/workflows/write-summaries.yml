@@ -52,13 +52,13 @@ jobs:
       - name: Build the store database
         run: node --import tsx scripts/build-store-database.ts --in us,us-goodwill,looked-up
       - name: Write summaries
-        run: node --import tsx scripts/enrich-stores.ts --in .cache/dataforseo/database/stores.json --out .cache/dataforseo/summaries.json --limit "$LIMIT" --max-usd "$MAX_USD" --also "$ALSO" $MODE
+        run: node --import tsx scripts/enrich-stores.ts --in .cache/dataforseo/database/stores.json --out .cache/dataforseo/summaries.json --limit "$LIMIT" --max-usd "$MAX_USD" --also "$ALSO" --show $MODE
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           LIMIT: ${{ inputs.limit || '50' }}
           MAX_USD: ${{ inputs.max_usd || '1' }}
           ALSO: ${{ inputs.also || '11771693759826416979,8267809999099541591' }}
-          MODE: ${{ inputs.batch && '--batch --wait-minutes 300' || '--show' }}
+          MODE: ${{ (inputs.batch || github.event_name == 'push') && '--batch --wait-minutes 300' || '' }}
       - name: Save summaries to private storage
         if: always()
         run: test ! -f .cache/dataforseo/summaries.json || node scripts/listing-storage.mjs push

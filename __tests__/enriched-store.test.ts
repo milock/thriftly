@@ -10,7 +10,7 @@ const store: ListedStore = {
 const facts = storeFacts(store);
 const good: Enrichment = {
   summary: 'A large secondhand shop in San Diego that puts out more than 10,000 items a day, from clothing to things for the home. Reviewers often describe the staff as helpful, and payment is in cash.',
-  reviews: 'Most ratings are 5 stars. Reviewers often mention helpful staff, and some mention that it takes cash only.', goodToKnow: [{tip: 'Bring cash.', facts: ['owner', 'topic2']}],
+  reviews: 'Reviewers often mention helpful staff, and some mention that it takes cash only.', goodToKnow: [{tip: 'Bring cash.', facts: ['owner', 'topic2']}],
   ownerSays: 'open', searchDescription: 'A large San Diego thrift store with new items every day, helpful staff and cash-only checkout.',
 };
 

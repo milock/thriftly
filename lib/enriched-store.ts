@@ -15,7 +15,7 @@ export type ListedStore = {
 
 export const EnrichmentSchema = z.object({
   summary: z.string().describe('One to three sentences, 10 to 50 words. The first sentence has the fact that sets the store apart.'),
-  reviews: z.string().describe('What the reviews show, in one or two sentences, 12 to 40 words. Empty when the facts have no "stars" or no "topic" facts.'),
+  reviews: z.string().describe('What the reviews show, in one or two sentences, 10 to 35 words. Empty when the facts have no "stars" or no "topic" facts.'),
   goodToKnow: z.array(z.object({
     tip: z.string().describe('One short sentence a visitor can act on.'),
     facts: z.array(z.string()).describe('IDs of the facts this comes from.'),
@@ -106,6 +106,8 @@ export function enrichmentProblems(text: Enrichment, facts: Record<string, strin
   if (!reviewed && length) problems.push('There are not enough reviews to sum up. Leave "reviews" empty.');
   if (reviewed && (length < 8 || length > 50)) problems.push(`"reviews" is ${length} words.`);
   if (OPINION.test(text.reviews)) problems.push(`Says what reviewers felt, which the facts do not show: ${text.reviews}`);
+  if (/^(the|this) (store|shop)\b/i.test(text.summary)) problems.push('The summary starts with "The store". Start with the fact itself.');
+  if (/most ratings are 5/i.test(text.reviews)) problems.push('Says that most ratings are 5 stars, which the page already shows.');
   const count = text.summary.trim().split(/\s+/).length;
   if (count < 8 || count > 60) problems.push(`Summary is ${count} words.`);
   if (text.searchDescription.length > 170) problems.push(`Search description is ${text.searchDescription.length} characters.`);

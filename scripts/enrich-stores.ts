@@ -45,17 +45,23 @@ What the page already shows
 Summary
 - Find the one fact that is true of this store and untrue of most thrift stores. Examples are a specialty, the size, who runs it, what the money pays for, or how it sets prices.
 - Put that fact in the first sentence.
-- Do not start with the store's name, its city, "This store", "Located in" or "A thrift store".
+- Start with the fact itself, not with "The store", "This store", "Its owner", the store's name or its city. A sentence without a verb is fine for the first one.
+  - Good: "Gently used building materials, furniture and appliances. Profits help build affordable homes in Douglas County."
+  - Good: "Vintage clothing from the 1980s and '90s, mostly T-shirts, hats and jackets."
+  - Good: "A nonprofit cat rescue runs this shop, and all proceeds go to its cats."
+  - Bad: "The store is a consignment shop that sells clothes, housewares and jewelry."
+- Do not say that a consignment shop is a consignment shop, or that a thrift store sells used goods, unless you also say what is different here.
 - Name four kinds of goods at most. Choose the most specific ones.
 - Write 20 to 50 words. If no fact sets the store apart, write one sentence of 10 to 20 words about what it sells. Then stop.
 
 Reviews
 - Say what the reviews show as a whole. Use only the "stars" fact and the "topic" facts.
-- Group related topics into two or three subjects. Example: "Reviewers mention the prices and the clothing most often. Some mention long lines."
-- You may say how ratings are split, such as "Most ratings are 5 stars". Do not repeat the average rating or the number of ratings.
+- Group related topics into two or three subjects. Put the most specific or most useful subject first. Example: "Long lines and prices come up most often. Some reviewers also mention the jewelry counter."
+- Vary how you begin. Leave out topics that mean nothing alone, such as "team", "place" or "children".
+- The page shows the star rating and a chart of the stars. Do not write "Most ratings are 5 stars".
 - You do not have the review text. Do not say what reviewers loved, praised, disliked or complained about.
-- If the 1 and 2 star share is 20% or more, say so.
-- Write 12 to 40 words. If there is no "stars" fact or no "topic" fact, return an empty text.
+- If the 1 and 2 star share is 20% or more, say so in plain words, such as "About one in four ratings is 1 or 2 stars." Otherwise do not mention stars.
+- Write 10 to 35 words. If there is no "stars" fact or no "topic" fact, return an empty text.
 
 Tips
 - Give a tip only if it changes what a visitor brings, when they go or whether they go. Examples are cash only, no fitting rooms, appointments, long lines and no returns.
@@ -74,9 +80,9 @@ Search description
 - Do not start with the store's name. The title already shows it.
 
 Style
-- Write one idea in each sentence. Use 20 words or fewer in each sentence.
+- Use 20 words or fewer in each sentence. Mix short and longer sentences.
 - Use the active voice, common words and sentence case.
-- Always call it "the store". Do not change to "shop" or "location".
+- Call it "the store" or "this shop". Do not write "this location".
 - Do not use semicolons or exclamation marks.
 - Do not use words that praise without a fact, such as "great finds", "gems", "unique items", "wide variety", "good selection" or "something for everyone".
 
@@ -226,9 +232,9 @@ async function main() {
     (again.length ? await direct(again) : []).forEach(reject);
   }
   save();
-  if (process.argv.includes('--show')) for (const {store} of jobs) {
+  if (process.argv.includes('--show') && jobs.length <= 100) for (const {store} of jobs) {
     const text = output.stores[store.cid]?.text;
-    console.log(`\n${store.name}, ${store.city}\n${text ? [text.summary, text.reviews && `Reviews: ${text.reviews}`, ...text.goodToKnow.map(item => `- ${item.tip}`), text.ownerSays !== 'open' && `Owner says: ${text.ownerSays}`, `Search: ${text.searchDescription}`].filter(Boolean).join('\n') : `Left out: ${(output.rejected[store.cid]?.problems ?? ['not reached']).join(' ')}`}`);
+    console.log(`\n${store.name}, ${store.city}\n${text ? [text.summary, text.reviews && `Reviews: ${text.reviews}`, ...text.goodToKnow.map(item => `- ${item.tip}`), text.ownerSays && text.ownerSays !== 'open' && `Owner says: ${text.ownerSays}`, `Search: ${text.searchDescription}`].filter(Boolean).join('\n') : `Left out: ${(output.rejected[store.cid]?.problems ?? ['not reached']).join(' ')}`}`);
   }
   console.log(JSON.stringify({path, asked: jobs.length, retried, rejected: Object.keys(output.rejected).length, saved: Object.keys(output.stores).length, spentUsd: +spent.toFixed(6), tokens}));
 }
