@@ -6,7 +6,7 @@ test.beforeEach(async ({page}) => { await blockStoreDetails(page); });
 test('city metadata, disclosed source date and methodology are aligned',async({page})=>{
   await page.route('**/api/enrich**',r=>r.fulfill({json:{enriched:{}}}));
   await page.goto('/goodwill/los-angeles-ca');
-  await expect(page).toHaveTitle(/^Goodwill near Los Angeles, CA: \d+ locations, (hours|phone numbers) & directions \| Thriftly$/);
+  await expect(page).toHaveTitle(/^Goodwill near Los Angeles, CA: \d+ stores, (hours|phone) & directions$/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://www.thriftly.xyz/goodwill/los-angeles-ca');
   await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content',/Los Angeles/);
   await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content','https://www.thriftly.xyz/goodwill/los-angeles-ca');
@@ -45,9 +45,27 @@ test('methodology exposes scoring weights and limits',async({page})=>{
 });
 test('sitemap has no deploy-time dates and unknown cities are real 404s',async({request})=>{
   const r=await request.get('/sitemap.xml');const xml=await r.text();
-  expect(r.status()).toBe(200);expect(xml).not.toContain('<lastmod>');
+  expect(r.status()).toBe(200);
+  // Dates come from a list kept with the store data, so a build never adds a new one.
+  const today=new Date().toISOString().slice(0,10);
+  const dates=[...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(match=>match[1]);
+  expect(dates.every(date=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<=today)).toBe(true);
+  const index=await request.get('/sitemap-index.xml');expect(index.status()).toBe(200);
+  const files=[...(await index.text()).matchAll(/<loc>https:\/\/www\.thriftly\.xyz([^<]+)<\/loc>/g)].map(match=>match[1]);
+  const listed:string[]=[];
+  for(const file of files){const part=await request.get(file);expect(part.status(),file).toBe(200);listed.push(...[...(await part.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]));}
+  expect(listed.sort()).toEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]).sort());
   expect(xml).toContain('https://www.thriftly.xyz/how-we-score');
   const txt=await request.get('/sitemap.txt');expect(txt.status()).toBe(200);expect(txt.headers()['content-type']).toContain('text/plain');
   expect((await txt.text()).split('\n')).toContain('https://www.thriftly.xyz/how-we-score');
   expect((await request.get('/goodwill/unknown-city-zz')).status()).toBe(404);
+});
+test('every kind of page has a share image that loads',async({page,request})=>{
+  for(const path of ['/','/ar','/savers','/goodwill/state/florida','/zh-Hans/goodwill/los-angeles-ca']){
+    await page.goto(path);
+    const src=await page.locator('meta[property="og:image"]').getAttribute('content');
+    const image=await request.get(new URL(src!).pathname);
+    expect(image.status(),src!).toBe(200);expect(image.headers()['content-type']).toBe('image/png');
+  }
+  expect((await request.get('/og/en/goodwill/unknown-city-zz.png')).status()).toBe(404);
 });

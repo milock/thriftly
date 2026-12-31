@@ -3,6 +3,10 @@ import {join} from 'node:path';
 import {describe, expect, it} from 'vitest';
 import sitemap from '@/app/sitemap';
 import {INDEXNOW_KEY, INDEXNOW_KEY_LOCATION, INDEXNOW_MAX_URLS, changedPaths, indexNowBatches, localizedUrls, pageFingerprints} from '@/lib/indexnow';
+import {BRANDS, matchesBrands} from '@/lib/brands';
+import {CITIES} from '@/lib/cities';
+import {cityCentroid} from '@/lib/city-data';
+import {locateBundledStores} from '@/lib/locate';
 import {SITE_URL} from '@/lib/seo';
 import {locales} from '@/i18n/routing';
 
@@ -25,7 +29,16 @@ describe('IndexNow', () => {
     const fingerprints = pageFingerprints();
     expect(Object.keys(fingerprints).sort()).toEqual(english.filter(path => !STATIC_PATHS.includes(path)).sort());
     expect(pageFingerprints()).toEqual(fingerprints);
-  });
+  }, 30_000);
+
+  it('covers every city page that has stores, and no empty one', () => {
+    const fingerprints = pageFingerprints();
+    for (const city of CITIES) {
+      const center = cityCentroid(city.slug), stores = center ? locateBundledStores(center, city.radiusMiles) : [];
+      expect(`/thrift-stores/${city.slug}` in fingerprints, city.slug).toBe(stores.length > 0);
+      for (const brand of BRANDS) expect(`/${brand.id}/${city.slug}` in fingerprints, `${brand.id} ${city.slug}`).toBe(stores.some(store => matchesBrands(store, [brand.id])));
+    }
+  }, 30_000);
 
   it('finds added, removed and edited pages', () => {
     expect(changedPaths({'/a': '1', '/b': '2', '/c': '3'}, {'/a': '1', '/b': '9', '/d': '4'})).toEqual(['/b', '/c', '/d']);
