@@ -14,18 +14,19 @@ export type ListedStore = {
 };
 
 export const EnrichmentSchema = z.object({
-  summary: z.string().describe('Two or three plain sentences, 35 to 65 words: what the shop sells and what a visit is like.'),
-  bestFor: z.array(z.object({
-    label: z.string().describe('Two to five words, such as "Clothing at low prices".'),
-    facts: z.array(z.string()).describe('IDs of the facts this comes from.'),
-  })).describe('Up to four reasons to pick this shop.'),
+  summary: z.string().describe('One to three sentences, 10 to 50 words. The first sentence has the fact that sets the store apart.'),
+  reviews: z.string().describe('What the reviews show, in one or two sentences, 12 to 40 words. Empty when the facts have no "stars" or no "topic" facts.'),
   goodToKnow: z.array(z.object({
     tip: z.string().describe('One short sentence a visitor can act on.'),
     facts: z.array(z.string()).describe('IDs of the facts this comes from.'),
-  })).describe('Up to four practical points, the most useful first.'),
+  })).describe('Zero to four tips, the most useful first. Often empty.'),
+  ownerSays: z.enum(['open', 'closed', 'moved']).describe('"closed" or "moved" only when the "owner" fact says this store closed for good or moved. Otherwise "open".'),
   searchDescription: z.string().describe('One sentence of 110 to 155 characters for a search result.'),
 });
 export type Enrichment = z.infer<typeof EnrichmentSchema>;
+
+/** Fewer ratings than this say too little to sum up. */
+const MIN_RATINGS = 10;
 
 const words = (value: string) => value.replace(/^(has|is|sells|offers|pay|requires)_/, '').replace(/_/g, ' ');
 
@@ -58,6 +59,9 @@ export function storeFacts(store: ListedStore): Record<string, string> {
   if (kinds.length) facts.categories = kinds.join(', ');
   if (store.description) facts.owner = store.description;
   if (store.rating && store.reviewCount) facts.rating = `${store.rating} out of 5 from ${store.reviewCount} ratings`;
+  const stars = store.ratingDistribution ?? {};
+  const rated = Object.values(stars).reduce((sum, count) => sum + count, 0);
+  if (rated >= MIN_RATINGS) facts.stars = `${Math.round(100 * (stars['5'] ?? 0) / rated)}% of ratings are 5 stars, ${Math.round(100 * ((stars['1'] ?? 0) + (stars['2'] ?? 0)) / rated)}% are 1 or 2 stars`;
   Object.entries(store.reviewTopics ?? {}).sort((a, b) => b[1] - a[1]).forEach(([topic, count], i) => {
     facts[`topic${i + 1}`] = `${count} reviews mention "${topic}"`;
   });
@@ -71,25 +75,39 @@ const numbers = (text: string) => (text.match(NUMBER) ?? []).map(value => value.
 const HYPE = /\b(treasure|hidden gem|must[- ]visit|unbeatable|nestled|haven|paradise|perfect|ultimate|vibrant|boasts?)\b/i;
 const HOURS = /\b(\d{1,2}(:\d\d)?\s*(a\.?m|p\.?m)|open (daily|every day|until|from)|24\/7|(mon|tues|wednes|thurs|fri|satur|sun)days?)\b/i;
 
+/** The facts count mentions. They never say what reviewers felt. */
+const OPINION = /\b(love|loved|praise|praised|rave|enjoy|enjoyed|appreciate|appreciated|complain|complained|dislike|disliked|happy with|unhappy)\b/i;
+
+/** Talk about the data itself, which means nothing to a visitor. */
+const ABOUT_DATA = /\b(the facts|these facts|the listing|its listing|listed as|this page|the page|topics?|the owner (fact|line|text)|(do|does) not (say|show|list|describe|yet)|no detail)\b/i;
+const CONTACT = /\d{3}[-. )]+\d{4}|https?:|www\.|@/;
+
 /** Reasons to reject what the model wrote. Empty means it can be shown. */
 export function enrichmentProblems(text: Enrichment, facts: Record<string, string>): string[] {
   const problems: string[] = [];
   const all = Object.values(facts).join(' ');
   const known = new Set(numbers(all));
-  const lines = [text.summary, text.searchDescription, ...text.bestFor.map(x => x.label), ...text.goodToKnow.map(x => x.tip)];
+  const lines = [text.summary, text.searchDescription, text.reviews, ...text.goodToKnow.map(x => x.tip)];
   for (const line of lines) {
     for (const value of numbers(line)) if (!known.has(value)) problems.push(`"${value}" is not in the facts: ${line}`);
-    if (HYPE.test(line)) problems.push(`Sales language: ${line}`);
+    // A store may have such a word in its own name.
+    if (HYPE.test(line.replaceAll(facts.name, ''))) problems.push(`Sales language: ${line}`);
+    if (ABOUT_DATA.test(line)) problems.push(`Talks about the data instead of the store: ${line}`);
+    if (CONTACT.test(line)) problems.push(`Gives contact details, which the page shows itself: ${line}`);
     if (HOURS.test(line)) problems.push(`States hours, which go stale: ${line}`);
   }
-  for (const item of [...text.bestFor, ...text.goodToKnow]) {
-    const line = 'tip' in item ? item.tip : item.label;
+  for (const item of text.goodToKnow) {
+    const line = item.tip;
     if (!item.facts.length) problems.push(`No fact given for: ${line}`);
     for (const id of item.facts) if (!(id in facts)) problems.push(`Unknown fact "${id}" for: ${line}`);
   }
-  if (text.bestFor.length > 4 || text.goodToKnow.length > 4) problems.push('Too many points.');
+  if (text.goodToKnow.length > 4) problems.push('Too many points.');
+  const reviewed = 'stars' in facts && 'topic1' in facts, length = text.reviews.trim().split(/\s+/).filter(Boolean).length;
+  if (!reviewed && length) problems.push('There are not enough reviews to sum up. Leave "reviews" empty.');
+  if (reviewed && (length < 8 || length > 50)) problems.push(`"reviews" is ${length} words.`);
+  if (OPINION.test(text.reviews)) problems.push(`Says what reviewers felt, which the facts do not show: ${text.reviews}`);
   const count = text.summary.trim().split(/\s+/).length;
-  if (count < 20 || count > 80) problems.push(`Summary is ${count} words.`);
+  if (count < 8 || count > 60) problems.push(`Summary is ${count} words.`);
   if (text.searchDescription.length > 170) problems.push(`Search description is ${text.searchDescription.length} characters.`);
   return problems;
 }

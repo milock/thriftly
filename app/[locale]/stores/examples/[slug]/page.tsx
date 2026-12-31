@@ -228,6 +228,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
             <section id="ratings" className="mt-14 scroll-mt-20 lg:mt-20">
               <h2 className="text-2xl font-semibold tracking-tight">Reviews</h2>
               {overall && showRatings && <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-2"><span className="tabular text-6xl font-semibold leading-none tracking-[-0.04em]">{overall.rating.toFixed(1)}</span><span className="text-[1.0625rem]">out of 5, from {plural(overall.count, "review")}</span></p>}
+              {text?.reviews && <p className="mt-5 max-w-prose text-pretty text-[1.0625rem] leading-relaxed">{text.reviews}</p>}
               <div className="mt-2"><ReviewProfiles profiles={profiles} name={name} /></div>
               {(topics.length > 0 || total >= 5) && <div className={cn("mt-8 grid items-start gap-x-16 gap-y-10", topics.length > 0 && total >= 5 ? "lg:grid-cols-2" : "max-w-prose")}>
                 {topics.length > 0 && <div>
@@ -245,7 +246,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
 
           {!closed && nearbyShops}
           {city && <p className={others.length + locals.length > 0 ? "mt-5" : "mt-12"}><a href={city.href} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4">All independent thrift stores in {store.city}</a></p>}
-          {store.sourceUpdatedAt && <p className="mt-10 max-w-prose text-[0.8125rem] leading-relaxed text-muted-foreground">This page uses the store’s Google listing, checked {new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${store.sourceUpdatedAt.slice(0, 10)}T00:00:00Z`))}.{text ? " AI wrote “What to expect” from that listing." : ""}{overall && !gone && overall.sites.length > 1 ? ` The rating combines ${list(overall.sites)}, and every review counts the same.` : ""}</p>}
+          {store.sourceUpdatedAt && <p className="mt-10 max-w-prose text-[0.8125rem] leading-relaxed text-muted-foreground">This page uses the store’s Google listing, checked {new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${store.sourceUpdatedAt.slice(0, 10)}T00:00:00Z`))}.{text ? " AI wrote the descriptions from that listing." : ""}{overall && !gone && overall.sites.length > 1 ? ` The rating combines ${list(overall.sites)}, and every review counts the same.` : ""}</p>}
         </article>
       </main>
       <CityFooter />
