@@ -12,6 +12,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { LocationSearch } from "@/components/location-search";
 import { MapBoundary } from "@/components/map/map-boundary";
 import { Methodology } from "@/components/methodology";
+import { StartMap } from "@/components/start-map";
 import { StoreList } from "@/components/store-list";
 import { resolveSelectedStoreId } from "@/components/store-selection";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -74,11 +75,9 @@ interface Props {
   initialNearest?: NearestHint | null;
   /** Places to start from while there is no location. */
   cities?: { name: string; href: string }[];
-  /** The country, one dot for each store, beside those places. */
-  picture?: ReactNode;
 }
 
-export default function SearchPage({ initialStores = [], initialQuery = null, initialNearest = null, cities = [], picture }: Props) {
+export default function SearchPage({ initialStores = [], initialQuery = null, initialNearest = null, cities = [] }: Props) {
   const t = useTranslations("ui");
   const d = useTranslations("directory");
   const l = useTranslations("listing");
@@ -401,7 +400,7 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
         {center && <div className="search-mobile-location site-gutter pb-2.5 lg:max-w-xl lg:flex-1 lg:p-0"><LocationSearch onLocate={relocate} bias={center} /></div>}
       </header>
 
-      {!center ? <Start locating={locating} cities={cities} picture={picture} onLocate={relocate} /> : (
+      {!center ? <Start locating={locating} cities={cities} onLocate={relocate} /> : (
         <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none lg:grid lg:grid-cols-[clamp(26rem,36vw,34rem)_1fr] lg:grid-rows-[minmax(0,1fr)]">
           <div ref={side} onScroll={onScroll} className={cn("group/side scroll-thin min-h-0 max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:[@media(min-height:600px)]:scroll-pt-14 lg:flex lg:flex-col lg:border-e",
             onMap ? "max-lg:max-h-1/2 max-lg:shrink-0 max-lg:[@media(max-height:500px)]:flex max-lg:[@media(max-height:500px)]:items-center max-lg:[@media(max-height:500px)]:*:min-w-0" : "max-lg:flex-1")}>
@@ -434,7 +433,7 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
 }
 
 /** Before there is a place to search: one question, some places to begin, and where the stores are. */
-function Start({ locating, cities, picture, onLocate }: { locating: boolean; cities: { name: string; href: string }[]; picture?: ReactNode; onLocate: (place: LatLng) => void }) {
+function Start({ locating, cities, onLocate }: { locating: boolean; cities: { name: string; href: string }[]; onLocate: (place: LatLng) => void }) {
   const t = useTranslations("ui");
   return (
     <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
@@ -448,7 +447,7 @@ function Start({ locating, cities, picture, onLocate }: { locating: boolean; cit
             {cities.map(({ name, href }) => <li key={href} className="border-t"><Link href={href} className="press flex min-h-12 items-center font-medium underline decoration-transparent underline-offset-4 hover:decoration-current"><bdi>{name}</bdi></Link></li>)}
           </ul>
         </div>
-        {picture}
+        <StartMap />
       </div>
     </main>
   );

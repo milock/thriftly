@@ -120,6 +120,7 @@ test("without a location the page asks for one and offers cities", async ({ page
   await context.clearPermissions();
   await page.goto("/search");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Where do you want to look?");
+  await expect(page.getByRole("img", { name: /Map of the United States/ })).toBeVisible();
   await page.getByRole("link", { name: "San Diego, CA", exact: true }).click();
   await expect(page.locator("[data-store-card]").first()).toBeVisible();
 });
