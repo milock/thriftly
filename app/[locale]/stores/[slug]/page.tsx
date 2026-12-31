@@ -39,6 +39,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug, locale } = await params;
   const store = storeBySlug(slug);
+  setRequestLocale(locale);
   if (!store) notFound();
   const t = await getTranslations({ locale, namespace: "store" });
   const hours = parseHours(store.openingHours) !== null, phone = !!store.phone;
@@ -57,8 +58,8 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function StorePage({ params }: { params: Promise<Params> }) {
   const { slug, locale } = await params;
   const store = storeBySlug(slug);
-  if (!store) notFound();
   setRequestLocale(locale);
+  if (!store) notFound();
   const t = await getTranslations({ locale, namespace: "ui" });
   const pages = await getTranslations({ locale, namespace: "pages" });
   const directory = await getTranslations({ locale, namespace: "directory" });

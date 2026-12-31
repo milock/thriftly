@@ -28,11 +28,11 @@ function resolve(slug:string){
  return {city,center,stores};
 }
 export async function generateMetadata({params}:{params:Promise<{locale:string;slug:string}>}):Promise<Metadata>{
- const {locale,slug}=await params;const {city,stores}=resolve(slug);const t=await getTranslations({locale,namespace:'directory'});const place=`${city.city}, ${city.state}`;
+ const {locale,slug}=await params; setRequestLocale(locale);const {city,stores}=resolve(slug);const t=await getTranslations({locale,namespace:'directory'});const place=`${city.city}, ${city.state}`;
  return pageMetadata(t('independentCityTitle',{place}),stores.length?t('independentCityDescription',{count:stores.length,radius:city.radiusMiles,place}):t('cityEmptyDescription',{place}),PATH,stores.length>0,locale);
 }
 export default async function IndependentCity({params}:{params:Promise<{locale:string;slug:string}>}){
- const {locale,slug}=await params;const {city,center,stores}=resolve(slug);setRequestLocale(locale);
+ const {locale,slug}=await params; setRequestLocale(locale);const {city,center,stores}=resolve(slug);
  const t=await getTranslations({locale,namespace:'directory'});const p=await getTranslations({locale,namespace:'pages'});const place=`${city.city}, ${city.state}`;
  const title=t('independentCityTitle',{place});const date=datasetGeneratedAt(['independent']);
  const url=(path:string)=>SITE_URL+localizedPath(path,locale);

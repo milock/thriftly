@@ -55,6 +55,7 @@ const cityList = (store: ListedStore) => store.city === "San Diego" && toStateAb
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug, locale } = await params;
   const example = EXAMPLES[slug];
+  setRequestLocale(locale);
   if (!example) notFound();
   return pageMetadata(pageTitle(example), example.text?.searchDescription ?? plainDescription(example), `/stores/examples/${slug}`, false, locale, `/stores/examples/${slug}.md`);
 }
@@ -81,8 +82,8 @@ function Bars({ rows, label }: { rows: { name: string; value: number; text: stri
 export default async function ExampleStorePage({ params }: { params: Promise<Params> }) {
   const { slug, locale } = await params;
   const example = EXAMPLES[slug];
-  if (!example) notFound();
   setRequestLocale(locale);
+  if (!example) notFound();
   const { store, local, timezone, text, nearby } = example;
   const t = await getTranslations({ locale, namespace: "ui" });
   const page = await getTranslations({ locale, namespace: "store" });

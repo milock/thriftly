@@ -37,7 +37,7 @@ function resolve(id: string, slug: string) {
   return {brand, city, center, stores};
 }
 export async function generateMetadata({params}: {params: Promise<{locale: string; brand: string; slug: string}>}): Promise<Metadata> {
-  const {locale, brand: id, slug} = await params; const {brand, city, stores} = resolve(id, slug);
+  const {locale, brand: id, slug} = await params; setRequestLocale(locale); const {brand, city, stores} = resolve(id, slug);
   const t = await getTranslations({locale, namespace: 'directory'}); const place = `${city.city}, ${city.state}`;
   const count = stores.length; const hours = mostShowHours(stores);
   const title = !count ? (brand ? t('cityBrandTitle', {brand: brand.name, place}) : t('cityAllTitle', {place}))
@@ -46,7 +46,7 @@ export async function generateMetadata({params}: {params: Promise<{locale: strin
   return pageMetadata(title, desc, `/${id}/${slug}`, stores.length > 0, locale);
 }
 export default async function DirectoryCity({params}: {params: Promise<{locale: string; brand: string; slug: string}>}) {
-  const {locale, brand: id, slug} = await params; const {brand, city, center, stores} = resolve(id, slug); setRequestLocale(locale);
+  const {locale, brand: id, slug} = await params; setRequestLocale(locale); const {brand, city, center, stores} = resolve(id, slug);
   const t = await getTranslations({locale, namespace: 'directory'}); const p = await getTranslations({locale, namespace: 'pages'});
   const place = `${city.city}, ${city.state}`; const title = brand ? t('cityBrandTitle', {brand: brand.name, place}) : t('cityAllTitle', {place});
   const hubTitle = brand ? t('brandTitle', {brand: brand.name}) : t('allTitle');

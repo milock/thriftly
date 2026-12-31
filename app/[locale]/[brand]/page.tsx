@@ -17,14 +17,14 @@ export function generateStaticParams() { return ['thrift-stores', ...BRANDS.filt
 function resolve(id: string) { if (id === 'thrift-stores') return undefined; const brand = getBrand(id); if (!brand || id === 'goodwill') notFound(); return brand; }
 
 export async function generateMetadata({params}: {params: Promise<{locale: string; brand: string}>}): Promise<Metadata> {
-  const {locale, brand: id} = await params; const brand = resolve(id);
+  const {locale, brand: id} = await params; setRequestLocale(locale); const brand = resolve(id);
   const t = await getTranslations({locale, namespace: 'directory'});
   const count = hubStores(id).length;
   return pageMetadata(brand ? t('brandMeta', {brand: brand.name, count}) : t('allMeta', {count}), brand ? t('brandDescription', {brand: brand.name}) : t('allDescription'), `/${id}`, true, locale);
 }
 
 export default async function DirectoryHub({params}: {params: Promise<{locale: string; brand: string}>}) {
-  const {locale, brand: id} = await params; const brand = resolve(id); setRequestLocale(locale);
+  const {locale, brand: id} = await params; setRequestLocale(locale); const brand = resolve(id);
   const t = await getTranslations({locale, namespace: 'directory'}); const p = await getTranslations({locale, namespace: 'pages'});
   const title = brand ? t('brandTitle', {brand: brand.name}) : t('allTitle');
   const states = hubStates(id, locale);

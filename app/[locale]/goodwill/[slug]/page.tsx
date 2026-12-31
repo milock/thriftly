@@ -88,8 +88,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug, locale } = await params;
   const c = getCity(slug);
-  if (!c) notFound();
   setRequestLocale(locale);
+  if (!c) notFound();
   const t = await getTranslations({locale, namespace: "pages"});
   const {stores} = await getCityResult(c);
   const hours = mostShowHours(stores);
@@ -106,8 +106,8 @@ export async function generateMetadata({
 export default async function CityPage({ params }: { params: Promise<{ slug: string; locale: string }> }) {
   const { slug, locale } = await params;
   const c = getCity(slug);
-  if (!c) notFound();
   setRequestLocale(locale);
+  if (!c) notFound();
   const t = await getTranslations({locale, namespace: "pages"});
 
   const { stores, lat, lon } = await getCityResult(c);

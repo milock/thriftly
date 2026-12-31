@@ -112,7 +112,7 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
           <Crumbs steps={[["/", t("home")], ["/goodwill", t("hubShort")]]} here={s.name} />
           <LinkedMap className="mt-4 grid grid-cols-1 items-start gap-x-12 gap-y-8 lg:grid-cols-2">
             <div className="min-w-0">
-              <h1 className="type-page">{t("stateTitle", {place: s.name})}</h1>
+              <h1 className="type-page wrap-break-word">{t("stateTitle", {place: s.name})}</h1>
               <p className="type-body mt-3 max-w-[60ch] text-muted-foreground">
                 {inside.length ? d("stateLead", { n: stores.length, count: n(stores.length) }) : d("stateOutside", { n: stores.length, count: n(stores.length), place: s.name, city: cities[0]?.city.city ?? s.name, miles })}
                 {" "}{known ? d("stateKnown", { n: known, known: n(known) }) : d("stateUnknown")}

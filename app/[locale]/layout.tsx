@@ -21,7 +21,9 @@ export const viewport: Viewport = {
 };
 export async function generateMetadata({params}:{params:Promise<{locale:string}>}):Promise<Metadata> {
   const {locale}=await params;
-  if(!isLocale(locale)) { setRequestLocale('en'); notFound(); }
+  // Also for the not-found page, which cannot read the language of a prerendered address itself.
+  setRequestLocale(isLocale(locale) ? locale : 'en');
+  if(!isLocale(locale)) notFound();
   const t=await getTranslations({locale,namespace:'pages'});
   // The home page has no title of its own, so it shows this one.
   const {title,...home}=pageMetadata(t('meta.homeTitle'),t('meta.homeDescription'),'/',true,locale) as Metadata & {title:{absolute:string}};
