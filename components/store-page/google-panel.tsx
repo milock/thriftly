@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink } from "lucide-react";
 import { hasGoogleMapsApiKey, loadGooglePlaces, onGoogleMapsAuthFailure } from "@/lib/google-maps-loader";
+import { cn } from "@/lib/utils";
 
 type PanelState = "waiting" | "loading" | "ready" | "unavailable";
 
@@ -16,11 +16,13 @@ const CONTENT = [
 /**
  * Google's own live panel for a confirmed place: photos, rating, hours, busy times and
  * reviews. Google renders it in the browser, and nothing from it is read, copied or kept.
+ * The page keeps no place for it: the section, heading included, exists once Google has
+ * answered. It loads well before the visitor reaches it, so nothing they are reading moves.
  *
- * Each load counts toward the monthly allowance, so the panel waits until it is on screen
+ * Each load counts toward the monthly allowance, so the panel waits until it is a screen away
  * and the visitor has done something. Scrapers that only render the page never load it.
  */
-export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: string }) {
+export function GooglePanel({ placeId, className }: { placeId: string; className?: string }) {
   const t = useTranslations("store");
   const locale = useLocale();
   const section = useRef<HTMLDivElement>(null);
@@ -75,7 +77,7 @@ export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: st
     const observer = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
       void start();
-    }, { rootMargin: "200px 0px" });
+    }, { rootMargin: "800px 0px" });
     observer.observe(element);
     gestures.forEach(name => window.addEventListener(name, onGesture, { passive: true }));
     const stopAuth = onGoogleMapsAuthFailure(fail);
@@ -88,27 +90,12 @@ export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: st
     };
   }, [locale, placeId]);
 
+  if (state === "unavailable") return null;
   return (
-    <div ref={section} data-google-panel={state} className="relative">
+    <section ref={section} data-google-panel={state} aria-label={state === "ready" ? t("googleLabel") : undefined} className={cn("relative", state === "ready" && className)}>
+      {state === "ready" && <h2 className="mb-4 text-2xl font-semibold tracking-tight">{t("googleLabel")}</h2>}
       {/* Google measures the panel while it loads, so it is kept out of sight, not removed. */}
-      <div ref={host} className={`google-place-panel ${state === "ready" ? "" : "invisible absolute inset-x-0 top-0 h-0 overflow-hidden"}`} />
-      {state !== "ready" && (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          {state !== "unavailable" && (
-            <div className={`grid h-44 grid-cols-3 grid-rows-2 gap-1 ${state === "loading" ? "animate-pulse motion-reduce:animate-none" : ""}`} aria-hidden>
-              <span className="col-span-2 row-span-2 bg-muted" /><span className="bg-muted" /><span className="bg-muted" />
-            </div>
-          )}
-          <div className="p-5">
-            <p role="status" className="text-sm leading-relaxed text-muted-foreground">
-              {t(state === "unavailable" ? "googleElsewhere" : "googleLoading")}
-            </p>
-            <a data-store-reviews href={mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
-              {t("googleLink")}<ExternalLink className="size-3.5" aria-hidden />
-            </a>
-          </div>
-        </div>
-      )}
-    </div>
+      <div ref={host} className={`google-place-panel ${state === "ready" ? "max-w-2xl" : "invisible absolute inset-x-0 top-0 h-0 overflow-hidden"}`} />
+    </section>
   );
 }

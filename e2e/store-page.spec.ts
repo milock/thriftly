@@ -28,10 +28,11 @@ test('a store page answers open, where and how to get there', async ({page}) => 
   await mockPlaces(page, 'gmp-load');
   await page.clock.setFixedTime(new Date('2026-12-29T15:00:00Z'));
   await page.goto(path);
-  await expect(page.getByRole('heading', {level: 1})).toHaveText(/Goodwill\s*258 Livingston Street/);
+  await expect(page.getByRole('heading', {level: 1})).toHaveText(/Goodwill\s*Livingston Street/);
   await expect(page.locator('[data-open-status="open"]')).toHaveText('Open until 9 PM');
   await expect(page.getByRole('link', {name: 'Directions', exact: true})).toHaveAttribute('href', /destination_place_id=/);
   await expect(page.locator('[data-store-phone]').first()).toHaveAttribute('href', 'tel:+17189239037');
+  await expect(page.getByRole('main')).toContainText('258 Livingston Street, Brooklyn, NY 11201');
   const today = page.locator('[data-hours-chart] tr[aria-current="date"]');
   await expect(today).toContainText('Tue');
   await expect(today).toContainText('9 AM–9 PM');
@@ -55,14 +56,45 @@ test('Google is contacted only after the visitor does something', async ({page})
   await expect(panel.locator('gmp-place-attribution')).toHaveCount(1);
 });
 
-test('without Google the page still links to its photos and reviews', async ({page}) => {
-  await mockPlaces(page, 'gmp-error');
+test('without Google the page shows no trace of a panel', async ({page}) => {
+  const requests = await mockPlaces(page, 'gmp-error');
   await page.goto(path);
   const panel = page.locator('[data-google-panel]');
+  await expect(panel).toHaveAttribute('data-google-panel', 'waiting');
+  expect((await panel.boundingBox())?.height).toBe(0);
   await panel.scrollIntoViewIfNeeded();
   await page.keyboard.press('Shift');
-  await expect(panel).toHaveAttribute('data-google-panel', 'unavailable');
-  await expect(panel.getByRole('link', {name: /see them on google maps/i})).toHaveAttribute('href', /query_place_id=/);
+  await expect(panel).toHaveCount(0);
+  expect(requests).toHaveLength(1);
+  await expect(page.getByRole('heading', {name: /google/i})).toHaveCount(0);
+});
+
+test('the next opening is not promised when it falls on a holiday', async ({page}) => {
+  await mockPlaces(page, 'gmp-error');
+  await page.clock.setFixedTime(new Date('2026-12-31T03:00:00Z'));
+  await page.goto(path);
+  await expect(page.locator('h1 ~ [data-open-status="closed"]')).toHaveText('Closed now');
+});
+
+test('a store without listed hours has a page that search engines skip', async ({page, request}) => {
+  await mockPlaces(page, 'gmp-error');
+  const thin = '/stores/goodwill-3214-wilbarger-st-vernon-tx';
+  await page.goto(thin);
+  await expect(page.getByRole('heading', {level: 1})).toHaveText(/Goodwill\s*Wilbarger St/);
+  await expect(page.getByText('Hours not listed', {exact: false}).first()).toBeVisible();
+  await expect(page.locator('[data-hours-chart]')).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^noindex/);
+  expect((await request.get(`${thin}.md`)).headers()['x-robots-tag']).toContain('noindex');
+});
+
+test('the neighborhood sentence opens into its figures by keyboard', async ({page}) => {
+  await mockPlaces(page, 'gmp-error');
+  await page.goto(path);
+  const summary = page.getByText('Census figures and Visit score');
+  const rent = page.locator('details dt').first();
+  await expect(rent).toBeHidden();
+  await summary.press('Enter');
+  await expect(rent).toBeVisible();
 });
 
 test('only store pages may reach Google’s place service, in every language', async ({request}) => {
@@ -81,7 +113,7 @@ test('a city page leads to the store page with a full page load', async ({page})
   const response = page.waitForResponse(reply => new URL(reply.url()).pathname === path && reply.request().isNavigationRequest());
   await page.locator(`a[data-store-page][href="${path}"]`).click();
   expect((await response).headers()['content-security-policy']).toContain('https://places.googleapis.com');
-  await expect(page.getByRole('heading', {level: 1})).toHaveText(/Goodwill\s*258 Livingston Street/);
+  await expect(page.getByRole('heading', {level: 1})).toHaveText(/Goodwill\s*Livingston Street/);
 });
 
 test('store pages speak the visitor’s language', async ({page}) => {

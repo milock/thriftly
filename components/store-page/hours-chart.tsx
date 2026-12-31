@@ -13,24 +13,24 @@ const fullDay = (day: number, locale: string) => new Intl.DateTimeFormat(locale,
 /**
  * The week drawn on one shared clock, so a short Sunday or a closed Wednesday shows at a
  * glance. Today's row is marked, with a line at the current time at the store.
+ * Today turns green only while the shop is open.
  *
  * Pages from the listings database pass `holidays`, the days whose hours were read in a
- * holiday week. There the text is larger and today turns green only while the shop is open.
+ * holiday week, which say nothing about today.
  */
-export function HoursChart({ hours, timezone, holidays }: { hours?: string; timezone?: string; holidays?: number[] }) {
+export function HoursChart({ hours, timezone, holidays = [] }: { hours?: string; timezone?: string; holidays?: number[] }) {
   const t = useTranslations("ui");
   const locale = useLocale();
   const now = useCurrentMinute();
   const week = parseHours(hours);
   if (!week) return null;
   const clock = now ? storeClock(now, timezone) : null;
-  const listing = !!holidays;
-  const confirmed = !!now && !!clock && !holidayHoursLikely(now, timezone) && !holidays?.includes(clock.day);
+  const confirmed = !!now && !!clock && !holidayHoursLikely(now, timezone) && !holidays.includes(clock.day);
   const scale = weekScale(week);
   const at = (minutes: number) => `${position(minutes, scale)}%`;
   const names = t("weekdaysShort").split(" ");
   return (
-    <table className={cn("w-full border-collapse", listing ? "text-[0.9375rem]" : "text-sm")} data-hours-chart>
+    <table className={"w-full border-collapse text-[0.9375rem]"} data-hours-chart>
       <caption className="sr-only">{t("weeklyHours")}</caption>
       <tbody>
         {week.map((intervals, day) => {
@@ -39,16 +39,16 @@ export function HoursChart({ hours, timezone, holidays }: { hours?: string; time
             : intervals[0][0] === 0 && intervals[0][1] === 1440 ? [t("allDay")]
             : intervals.map(([start, end]) => `${clockTime(start, locale)}–${clockTime(end, locale)}`);
           return (
-            <tr key={day} aria-current={today ? "date" : undefined} className={today ? "font-semibold" : listing ? undefined : "text-muted-foreground"}>
-              <th scope="row" className={cn("py-2 pe-3 text-start", listing ? "w-12 [font-weight:inherit]" : "w-11 font-[inherit]")}>
+            <tr key={day} aria-current={today ? "date" : undefined} className={today ? "font-semibold" : undefined}>
+              <th scope="row" className={"w-12 py-2 pe-3 text-start [font-weight:inherit]"}>
                 <span aria-hidden>{names[day]}</span><span className="sr-only">{fullDay(day, locale)}{today ? `, ${t("today")}` : ""}</span>
               </th>
               <td className="py-2" aria-hidden>
-                <div className={cn("relative h-2 rounded-full", listing ? "bg-foreground/[0.07]" : "bg-muted")}>
+                <div className={"relative h-2 rounded-full bg-foreground/[0.07]"}>
                   {intervals.map(([start, end]) => (
-                    <span key={start} className={cn("absolute inset-y-0 rounded-full", !today ? "bg-foreground/25" : listing ? "bg-foreground/60" : "bg-brand")} style={{ insetInlineStart: at(start), width: `${position(end, scale) - position(start, scale)}%` }}>
+                    <span key={start} className={cn("absolute inset-y-0 rounded-full", today ? "bg-foreground/60" : "bg-foreground/25")} style={{ insetInlineStart: at(start), width: `${position(end, scale) - position(start, scale)}%` }}>
                       {/* Green fills the bar once, from opening time, when the browser finds the shop open. */}
-                      {listing && today && confirmed && clock.minutes >= start && clock.minutes < end && <span className="absolute inset-0 origin-left rounded-full bg-brand transition-transform duration-[360ms] ease-out starting:scale-x-0 motion-reduce:transition-none" />}
+                      {today && confirmed && clock.minutes >= start && clock.minutes < end && <span className="absolute inset-0 origin-left rounded-full rtl:origin-right bg-brand transition-transform duration-[360ms] ease-out starting:scale-x-0 motion-reduce:transition-none" />}
                     </span>
                   ))}
                   {today && clock && clock.minutes >= scale.from && clock.minutes <= scale.to && (
@@ -58,7 +58,7 @@ export function HoursChart({ hours, timezone, holidays }: { hours?: string; time
               </td>
               <td className="tabular w-px whitespace-nowrap py-2 ps-4 text-end">
                 {/* The hidden bold copy holds the width, so the bars stay still when today turns bold. */}
-                {listing ? lines.map(line => <span key={line} data-text={line} className="block after:invisible after:block after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)]">{line}</span>) : lines.join(", ")}
+                {lines.map(line => <span key={line} data-text={line} className="block after:invisible after:block after:h-0 after:overflow-hidden after:font-semibold after:content-[attr(data-text)]">{line}</span>)}
               </td>
             </tr>
           );
