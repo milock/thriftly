@@ -122,7 +122,9 @@ If the weekly refresh fails, the last good data stays in place. Read the failed 
 
 ## Releases
 
-Vercel publishes every change that reaches `main`. `scripts/skip-build.sh` skips the build when only tests, documents, scripts or workflows changed.
+Vercel publishes every change that reaches `main`. `scripts/skip-build.sh` skips the build when only tests, documents, scripts or workflows changed, and for Dependabot branches.
+
+Dependabot opens one combined pull request a month for routine updates. Security fixes come separately, as soon as they are published.
 
 ## Privacy and security
 
