@@ -37,7 +37,6 @@
   "levelZero": "Level 0",
   "levelFull": "Level 100",
   "share": "Weight",
-  "scaleShares": "These weights are for the four Census measures among themselves. Together they make up {census} of the score, and walkability makes up {walkability}.",
   "areaTitle": "What counts as the neighborhood",
   "areaBody": "We use Census tracts whose center points lie within {radius} miles of the store. Each measure is an average in which tracts with more people, and tracts closer to the store, count for more. It is an approximation from a map, not a study of who gives to that store.",
   "missingTitle": "When something is missing",

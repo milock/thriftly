@@ -46,7 +46,7 @@ test('methodology exposes scoring weights and limits',async({page})=>{
   await expect(example.getByRole('row')).toHaveCount(7);
   // The weights and the sources are one tap away.
   await page.getByText('How a measure becomes a level').click();
-  await expect(page.getByRole('cell',{name:'40%',exact:true})).toBeVisible();
+  await expect(page.getByRole('cell',{name:'38%',exact:true})).toBeVisible();
   await page.getByText('Sources and dates',{exact:true}).click();
   await expect(page.getByText(/2022 American Community Survey/)).toBeVisible();
 });
@@ -61,11 +61,14 @@ test('sitemap has no deploy-time dates and unknown cities are real 404s',async({
 test('unknown addresses offer a store search in the visitor’s language',async({page})=>{
   const warnings:string[]=[];
   page.on('console',message=>{if(message.text().includes('script tag'))warnings.push(message.text());});
-  for(const [path,title,search] of [['/a/b/c','There is no page at this address.','Search by ZIP code or address'],['/ar/a/b/c','لا توجد صفحة على هذا العنوان.','البحث بالرمز البريدي أو العنوان']]){
+  for(const [path,tab,title,search] of [['/a/b/c','Page not found | Thriftly','There is no page at this address.','Search by ZIP code or address'],['/ar/a/b/c','الصفحة غير موجودة | Thriftly','لا توجد صفحة على هذا العنوان.','البحث بالرمز البريدي أو العنوان']]){
     expect((await page.goto(path))!.status()).toBe(404);
     await expect(page.getByRole('heading',{level:1})).toHaveText(title);
     await expect(page.getByRole('combobox',{name:search})).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('dir',path.startsWith('/ar')?'rtl':'ltr');
+    // Once drawn in the browser, the page must not pass for the home page.
+    await expect(page).toHaveTitle(tab);
+    await expect(page.locator('link[rel="canonical"], link[hreflang]')).toHaveCount(0);
   }
   expect(warnings).toEqual([]);
 });

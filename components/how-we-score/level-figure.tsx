@@ -22,7 +22,8 @@ export function LevelFigure({parts, total, label, number}: {
             <div className="absolute inset-x-0 bottom-0" style={{height: `${part.level}%`, backgroundColor: color}} />
           </div>
         ))}
-        <div className="absolute -end-2 start-0 border-t-2 border-foreground" style={{bottom: `calc(${total}% - 1px)`}} />
+        {/* Edged in the card's color, so the line stands clear of any score color in both themes. */}
+        <div className="absolute -end-2 start-0 h-0.5 bg-foreground shadow-[0_0_0_2px_var(--surface)]" style={{bottom: `calc(${total}% - 1px)`}} />
       </div>
       <div className="relative w-9">
         <span className="absolute start-1 translate-y-1/2 type-section leading-none text-foreground" style={{bottom: `${total}%`}}>{number(Math.round(total))}</span>

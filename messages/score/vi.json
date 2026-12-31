@@ -37,7 +37,6 @@
   "levelZero": "Mức 0",
   "levelFull": "Mức 100",
   "share": "Trọng số",
-  "scaleShares": "Các trọng số này là tỷ lệ giữa bốn chỉ số điều tra dân số với nhau. Cộng lại, chúng chiếm {census} số điểm, còn khả năng đi bộ chiếm {walkability}.",
   "areaTitle": "Khu dân cư được tính đến đâu",
   "areaBody": "Chúng tôi dùng các khu điều tra dân số có tâm cách cửa hàng không quá {radius} dặm. Mỗi chỉ số là một giá trị trung bình, trong đó khu đông dân hơn và gần cửa hàng hơn được tính nhiều hơn. Đây là ước tính dựa trên bản đồ, không phải nghiên cứu về người quyên góp cho cửa hàng đó.",
   "missingTitle": "Khi thiếu dữ liệu",

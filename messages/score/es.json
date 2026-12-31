@@ -37,7 +37,6 @@
   "levelZero": "Nivel 0",
   "levelFull": "Nivel 100",
   "share": "Peso",
-  "scaleShares": "Estos pesos son los de los cuatro indicadores censales entre sí. Juntos forman el {census} de la puntuación, y la facilidad para caminar, el {walkability}.",
   "areaTitle": "Qué se considera el vecindario",
   "areaBody": "Usamos los sectores censales cuyo punto central está a menos de {radius} millas de la tienda. Cada indicador es un promedio en el que cuentan más los sectores con más habitantes y los más cercanos a la tienda. Es una aproximación hecha sobre un mapa, no un estudio de quién dona a esa tienda.",
   "missingTitle": "Cuando falta algún dato",
