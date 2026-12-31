@@ -171,6 +171,13 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   await popup.getByRole("button", { name: "Close", exact: true }).click();
   await expect(popup).toBeHidden();
   await expect(marker).toBeFocused();
+  // Escape also works from the marker that owns the open store.
+  await marker.press("Enter");
+  await expect(popup).toBeFocused();
+  await marker.focus();
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+  await expect(marker).toBeFocused();
 });
 
 test("cards link to Google Maps reviews and the map panel to the store page, without a paid lookup", async ({ page, isMobile }) => {

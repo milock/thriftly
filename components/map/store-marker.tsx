@@ -28,7 +28,7 @@ export function StoreMark({ look, local, children, className }: { look: Look; lo
   return <span aria-hidden className={cn(markerLook(look, local), "shrink-0", className)}>{children}</span>;
 }
 
-const stem = "absolute bottom-1/2 left-1/2 h-5 origin-bottom -translate-x-1/2 rounded-full transition-[scale,opacity] duration-base ease-out";
+const stem = "absolute bottom-1/2 left-1/2 h-[20px] origin-bottom -translate-x-1/2 rounded-full transition-[scale,opacity] duration-base ease-out";
 
 export function StoreMarker({ store, number, placed, local, now, selected, expanded, onPick }: {
   store: ScoredStore; number: number; placed: Placed; local: boolean; now: Date | null; selected: boolean; expanded: boolean; onPick: (button: HTMLButtonElement) => void;
@@ -60,13 +60,13 @@ export function StoreMarker({ store, number, placed, local, now, selected, expan
       style={{ width: placed.hit, height: placed.hit }}
     >
       {/* The point of the pin, which marks the spot once the marker has lifted off it. This is its edge. */}
-      <span aria-hidden className={cn(stem, "-mb-[1.5px] w-1.5 bg-card", selected ? "opacity-100" : "scale-y-0 opacity-0")} />
+      <span aria-hidden className={cn(stem, "-mb-[1.5px] w-[6px] bg-card", selected ? "opacity-100" : "scale-y-0 opacity-0")} />
       <span
         aria-hidden
         className={cn(
           markerLook(selected ? "selected" : open ? "open" : "rest", local),
           "relative text-[13px] shadow-[0_0_0_1.5px_var(--card)] transition-[translate,scale,background-color,border-color] duration-base ease-out",
-          selected ? "-translate-y-8 scale-125" : numbered ? "group-active/pin:scale-95 hover:scale-110" : "scale-[0.46] border-[3px] hover:scale-60",
+          selected ? "-translate-y-[32px] scale-125" : numbered ? "group-active/pin:scale-95 hover:scale-110" : "scale-[0.46] border-[3px] hover:scale-60",
         )}
         style={{ width: MARKER, height: MARKER }}
       >

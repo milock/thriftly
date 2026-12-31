@@ -34,13 +34,19 @@ export function shifted({ center, zoom }: Camera, dx: number, dy: number): Camer
 
 export const pixelsPerMile = (lat: number, zoom: number) => 256 * 2 ** zoom / (EARTH_MILES * Math.cos(lat * RAD));
 
-/** The closest whole zoom that shows the search radius. */
-export function fitRadius(center: LatLng, miles: number, { width, height }: Size): Camera {
+/**
+ * The closest whole zoom that shows the search radius, in the middle of what is in sight.
+ * `covered` is the height our own controls take at the bottom.
+ */
+export function fitRadius(center: LatLng, miles: number, { width, height }: Size, covered = 0): Camera {
   // A sliver of the circle may leave the view: half the size to save it would cost far more.
-  const room = Math.max(80, Math.min(width, height) * 1.1);
+  const room = Math.max(80, Math.min(width, height - covered) * 1.1);
   const zoom = Math.floor(Math.log2(room / (2 * miles * pixelsPerMile(center.lat, 0))));
-  return { center, zoom: Math.min(16, Math.max(ZOOM.least, zoom)) };
+  return centerOn(center, Math.min(16, Math.max(ZOOM.least, zoom)), covered);
 }
+/** The camera that puts a place in the middle of what is in sight, and the place that is there now. */
+export const centerOn = (place: LatLng, zoom: number, covered: number): Camera => covered ? shifted({ center: place, zoom }, 0, -covered / 2) : { center: place, zoom };
+export const middleOf = (camera: Camera, covered: number): LatLng => covered ? shifted(camera, 0, covered / 2).center : camera.center;
 
 export type Placed = {
   /** Shows its number. A store without room for one is a dot until the person zooms in. */
@@ -76,6 +82,12 @@ export function placeStores(points: readonly Point[]): Placed[] {
 }
 
 export type Box = { left: number; top: number; right: number; bottom: number };
+
+/** The ground in sight above our own controls, in the pixels of its zoom. */
+export function sight({ center, zoom }: Camera, { width, height }: Size, covered: number): Box {
+  const [x, y] = toWorld(center, zoom);
+  return { left: x - width / 2, top: y - height / 2, right: x + width / 2, bottom: y + height / 2 - covered };
+}
 
 /** The shortest move that brings a box inside another. If it cannot fit, its top left corner wins. */
 export function moveInside(box: Box, room: Box): [dx: number, dy: number] {

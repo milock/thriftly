@@ -36,7 +36,7 @@ test('map SDK failure preserves list details and retries without a page reload',
  if(isMobile) await page.getByRole('tab',{name:'Map',exact:true}).click();
  const map = page.locator('[data-google-map]');
  await expect(map).toHaveAttribute('data-state','unavailable');
- await expect(map.getByRole('status').filter({hasText:'The street map isn’t available right now'})).toBeVisible();
+ await expect(map.getByRole('status').filter({hasText:'No street map right now'})).toBeVisible();
  // Without Google the stores are still on a map, and still open.
  await map.getByRole('button',{name:/Goodwill.*Girard/}).press('Enter');
  await expect(map.getByRole('dialog').getByRole('link',{name:'Directions',exact:true})).toBeVisible();

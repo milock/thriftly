@@ -56,7 +56,7 @@ test('independent search retains departments and directions when the map fails',
  await expect(stores.filter({hasText:'Home Start'})).toBeVisible();
  await expect(stores.filter({hasText:'Humble Heart'})).toHaveCount(0);
  if(isMobile)await page.getByRole('tab',{name:'Map',exact:true}).click();
- await expect(page.getByText('The street map isn’t available right now. Stores are in their real positions.')).toBeVisible();
+ await expect(page.getByText('No street map right now.')).toBeVisible();
  // The stores are drawn from Thriftly's own coordinates instead.
  await expect(page.locator('[data-google-map][data-state=unavailable] [data-map-marker]:visible').first()).toBeVisible();
  if(isMobile)await page.getByRole('tab',{name:'List',exact:true}).click();

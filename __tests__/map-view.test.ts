@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitRadius, fromWorld, moveInside, pixelsPerMile, placeStores, shifted, toScreen, toWorld } from "@/components/map/view";
+import { centerOn, fitRadius, fromWorld, middleOf, moveInside, pixelsPerMile, placeStores, shifted, sight, toScreen, toWorld } from "@/components/map/view";
 
 const sanDiego = { lat: 32.7157, lon: -117.1611 }, size = { width: 390, height: 600 };
 
@@ -24,6 +24,20 @@ describe("the camera", () => {
       expect(across).toBeLessThanOrEqual(room * 1.1);
       if (zoom < 16) expect(across * 2).toBeGreaterThan(room * 1.1);
     }
+  });
+  it("centers a search above the controls, and finds that center again", () => {
+    const covered = 120, camera = fitRadius(sanDiego, 15, size, covered);
+    const [x, y] = toScreen(sanDiego, camera, size);
+    expect(x).toBeCloseTo(195, 4);
+    expect(y).toBeCloseTo((600 - covered) / 2, 4);
+    expect(middleOf(camera, covered).lat).toBeCloseTo(sanDiego.lat, 8);
+    expect(centerOn(sanDiego, 12, 0)).toEqual({ center: sanDiego, zoom: 12 });
+    const { left, top, right, bottom } = sight(camera, size, covered), [wx, wy] = toWorld(sanDiego, camera.zoom);
+    expect([(left + right) / 2 - wx, (top + bottom) / 2 - wy].map(Math.round)).toEqual([0, 0]);
+  });
+  it("steps back when the controls leave too little height", () => {
+    const low = { width: 390, height: 360 };
+    expect(fitRadius(sanDiego, 15, low, 200).zoom).toBeLessThan(fitRadius(sanDiego, 15, low).zoom);
   });
 });
 

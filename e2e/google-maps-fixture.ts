@@ -88,8 +88,13 @@ const sdk = String.raw`
   }
 
   class FixtureOverlay {
-    static preventMapHitsFrom() {}
-    static preventMapHitsAndGesturesFrom() {}
+    // As documented: these events go no further than the element, so listeners above it never hear them.
+    static stop(node, names) { names.forEach(name => node.addEventListener(name, event => event.stopPropagation())); }
+    static preventMapHitsFrom(node) { this.stop(node, ["click", "contextmenu", "dblclick"]); }
+    static preventMapHitsAndGesturesFrom(node) {
+      this.preventMapHitsFrom(node);
+      this.stop(node, ["mousedown", "pointerdown", "touchstart", "wheel"]);
+    }
     setMap(map) {
       if (this.map) {
         this.map.overlays.delete(this);
