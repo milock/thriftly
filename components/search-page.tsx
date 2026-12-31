@@ -4,7 +4,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/track";
 import { SlidersHorizontal, List as ListIcon, Map as MapIcon, ChevronDown, ArrowRight } from "lucide-react";
 import type { LatLng, ScoredStore, NearestHint } from "@/lib/types";
 import { parseStoreFilterIds } from "@/lib/brands";

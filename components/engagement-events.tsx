@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { track } from "@vercel/analytics";
+import { track } from "@/lib/track";
 import { linkEvent, pageKind } from "@/lib/engagement";
 
 /**
