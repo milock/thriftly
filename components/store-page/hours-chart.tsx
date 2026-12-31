@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { clockTime, parseHours, storeClock } from "@/lib/hours";
+import { position, weekScale } from "@/lib/day-bar";
 import { cn } from "@/lib/utils";
-import { useCurrentMinute } from "./use-store-minute";
+import { useCurrentMinute } from "@/lib/use-current-minute";
 
 /**
  * The week drawn on one shared clock, so a short Sunday or a closed Wednesday shows at a
@@ -16,11 +17,8 @@ export function HoursChart({ hours, timezone }: { hours?: string; timezone?: str
   const week = parseHours(hours);
   if (!week) return null;
   const clock = now ? storeClock(now, timezone) : null;
-  const spans = week.flat();
-  // An hour of quiet either side of the longest day, kept inside one calendar day.
-  const from = Math.max(0, Math.floor(Math.min(...spans.map(([start]) => start)) / 60) * 60 - 60);
-  const to = Math.min(1440, Math.ceil(Math.max(...spans.map(([, end]) => end)) / 60) * 60 + 60);
-  const at = (minutes: number) => `${((minutes - from) / (to - from)) * 100}%`;
+  const scale = weekScale(week);
+  const at = (minutes: number) => `${position(minutes, scale)}%`;
   const names = t("weekdaysShort").split(" ");
   return (
     <table className="w-full border-collapse text-sm" data-hours-chart>
@@ -37,9 +35,9 @@ export function HoursChart({ hours, timezone }: { hours?: string; timezone?: str
               <td className="py-2" aria-hidden>
                 <div className="relative h-2 rounded-full bg-muted">
                   {intervals.map(([start, end]) => (
-                    <span key={start} className={cn("absolute inset-y-0 rounded-full", today ? "bg-brand" : "bg-foreground/25")} style={{ insetInlineStart: at(start), width: `${((end - start) / (to - from)) * 100}%` }} />
+                    <span key={start} className={cn("absolute inset-y-0 rounded-full", today ? "bg-brand" : "bg-foreground/25")} style={{ insetInlineStart: at(start), width: `${position(end, scale) - position(start, scale)}%` }} />
                   ))}
-                  {today && clock && clock.minutes >= from && clock.minutes <= to && (
+                  {today && clock && clock.minutes >= scale.from && clock.minutes <= scale.to && (
                     <span data-now className="absolute -inset-y-1.5 w-0.5 rounded-full bg-foreground ring-2 ring-background" style={{ insetInlineStart: at(clock.minutes) }} />
                   )}
                 </div>
