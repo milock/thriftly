@@ -39,6 +39,14 @@ export function formatDistance(miles: number, locale = "en"): string {
   const n = new Intl.NumberFormat(locale, { numberingSystem: locale === "ar" ? "arab" : "latn", minimumFractionDigits: miles < 10 ? 1 : 0, maximumFractionDigits: miles < 10 ? 1 : 0 });
   return `${miles < 0.1 ? "< " : ""}${n.format(Math.max(0.1, miles))}${locale.startsWith("zh") ? "" : " "}${MILE_UNITS[locale] ?? "mi"}`;
 }
+/** "10 mi", for distances that are round by design, such as the rings on a map. */
+export function formatWholeMiles(miles: number, locale = "en"): string {
+  const n = new Intl.NumberFormat(locale, { numberingSystem: locale === "ar" ? "arab" : "latn", maximumFractionDigits: 0 });
+  return `${n.format(miles)}${locale.startsWith("zh") ? "" : " "}${MILE_UNITS[locale] ?? "mi"}`;
+}
+export function formatCount(value: number, locale = "en"): string {
+  return new Intl.NumberFormat(locale, { numberingSystem: locale === "ar" ? "arab" : "latn" }).format(value);
+}
 export function formatPopulation(value: number, locale = "en"): string {
   return new Intl.NumberFormat(locale, { numberingSystem: locale === "ar" ? "arab" : "latn", notation: "compact", maximumFractionDigits: 1 }).format(value);
 }

@@ -3,12 +3,15 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Languages } from "lucide-react";
 import { usePathname } from "@/i18n/navigation";
-import { isLocale, locales, localeNames, localizedPath } from "@/i18n/routing";
+import { isLocale, locales, localeNames, localizedPath, type Locale } from "@/i18n/routing";
 import { useSyncExternalStore } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 
 const subscribe = () => () => {};
+
+/** Enough to recognize your language by on a phone, where the full name has no room. */
+const SHORT: Record<Locale, string> = {en: "EN", es: "ES", "zh-Hans": "简", "zh-Hant": "繁", tl: "FIL", vi: "VI", ar: "ع"};
 
 const languages = locales.map(value => ({value, label: localeNames[value]}));
 
@@ -37,24 +40,25 @@ export function LanguageSwitcher() {
         data-language-picker
         title={t("language")}
         aria-label={t("language")}
-        className="size-11 shrink-0 justify-center gap-2 rounded-md border-transparent px-0 text-sm hover:bg-muted data-[size=default]:h-11 sm:w-auto sm:max-w-44 sm:border-border sm:px-3 [&>svg:last-child]:hidden sm:[&>svg:last-child]:block"
+        className="h-11 shrink-0 gap-1.5 disabled:opacity-100 border-transparent bg-transparent px-2.5 text-sm font-medium sm:max-w-44 sm:px-3 [&>svg:last-child]:hidden sm:[&>svg:last-child]:block"
       >
         <Languages className="size-4 text-muted-foreground" aria-hidden />
-        <span className="hidden min-w-0 sm:block"><SelectValue /></span>
+        <span aria-hidden className="sm:hidden">{SHORT[locale as Locale]}</span>
+        <span className="sr-only min-w-0 sm:not-sr-only sm:block"><SelectValue /></span>
       </SelectTrigger>
       <SelectContent
         align="end"
         sideOffset={8}
         alignItemWithTrigger={false}
         aria-label={t("language")}
-        className="w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl p-1.5 shadow-lg ring-0 data-open:animate-none data-closed:animate-none"
+        className="w-56 max-w-[calc(100vw-2rem)] overflow-hidden p-1.5"
         listClassName="max-h-[calc(var(--available-height)-0.75rem)] scroll-py-6 overflow-y-auto overscroll-contain"
       >
         {languages.map(({value, label}) => <SelectItem
           key={value}
           value={value}
           label={label}
-          className="min-h-11 cursor-pointer rounded-md ps-3 pe-9 text-sm data-highlighted:bg-accent data-selected:font-medium"
+          className="cursor-pointer data-highlighted:bg-accent data-selected:font-medium"
         >
           <bdi lang={value} dir={value === "ar" ? "rtl" : "ltr"}>{label}</bdi>
         </SelectItem>)}

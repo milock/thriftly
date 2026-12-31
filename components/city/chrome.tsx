@@ -1,58 +1,106 @@
+import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ArrowRight, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { LanguageLinks } from "@/components/language-links";
 import { Wordmark } from "@/components/wordmark";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { GithubLink, GithubMark, REPO_URL } from "@/components/github-link";
-import { CoffeeLink } from "@/components/coffee-link";
+import { REPO_URL } from "@/components/github-link";
+import { COFFEE_URL } from "@/components/coffee-link";
 import { buttonVariants } from "@/components/ui/button";
+import { BRANDS } from "@/lib/brands";
 import { cn } from "@/lib/utils";
 
-/** Shared header for the static, SEO-facing pages (hub + city). */
-export function CityHeader() {
+/**
+ * The header of every page except search, which has its own. A phone keeps the two
+ * things people need at the top, their language and the way to a store, both in words. The
+ * search button is outlined, because the page below has the main action.
+ * The rest is in the footer. Pass `search={false}` where the page itself opens with a search.
+ */
+export function CityHeader({ search = true }: { search?: boolean }) {
   const t = useTranslations("ui");
+  const d = useTranslations("directory");
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 backdrop-blur">
-      <div className="site-gutter mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-2 py-2">
+    <header className="sticky top-0 z-30 border-b border-border bg-background max-[20rem]:static">
+      <div className="page-width flex min-h-15 flex-wrap items-center gap-x-1 gap-y-2 py-2 min-[22rem]:gap-x-2">
         <Wordmark />
-        <nav className="flex items-center justify-end gap-1 sm:gap-2">
-          <LanguageSwitcher />
-          <GithubLink className="hidden lg:inline-flex" />
-          <CoffeeLink className="hidden lg:inline-flex" />
-          <ThemeToggle />
-          <Link href="/search" className={cn(buttonVariants({ size: "sm" }), "size-11 gap-1.5 p-0 sm:w-auto sm:px-3.5")}>
-            <Search className="size-4 sm:hidden" aria-hidden />
-            <span className="sr-only sm:not-sr-only">{t("launch")}</span>
-            <ArrowRight className="hidden size-3.5 sm:block rtl:rotate-180" aria-hidden />
-          </Link>
+        <nav className="ms-4 hidden items-center text-sm font-medium whitespace-nowrap text-muted-foreground lg:flex">
+          <HeaderLink href="/thrift-stores">{d("browseCities")}</HeaderLink>
+          <HeaderLink href="/how-we-score" className="hidden xl:inline-flex">{t("howScoreStores")}</HeaderLink>
         </nav>
+        <div className="ms-auto flex items-center gap-1 sm:gap-2">
+          <LanguageSwitcher />
+          <ThemeToggle className="hidden sm:inline-flex" />
+          {search && (
+            <Link href="/search" className={cn(buttonVariants({ variant: "outline" }), "max-[20rem]:w-11 max-[20rem]:px-0 px-3 min-[22rem]:px-3.5 sm:px-4")}>
+              <Search aria-hidden />
+              {/* Larger browser text narrows the screen in rem, so there the icon stands alone. */}
+              <span className="max-[20rem]:sr-only sm:hidden">{t("search")}</span>
+              <span className="hidden sm:inline">{t("launch")}</span>
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );
 }
 
-/** Shared footer for the static, SEO-facing pages. */
+function HeaderLink({ href, className, children }: { href: string; className?: string; children: ReactNode }) {
+  return <Link href={href} className={cn("inline-flex min-h-11 items-center rounded-lg px-3 transition-colors hover:text-foreground", className)}>{children}</Link>;
+}
+
+/** The footer of every page except search: the directories, how it all works, and who the data comes from. */
 export function CityFooter() {
   const t = useTranslations("ui");
   const d = useTranslations("directory");
+  const p = useTranslations("pages");
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-8 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2"><Wordmark /><Link href="/how-we-score">{t("howScoreStores")}</Link><Link href="/thrift-stores">{d("allStores")}</Link><div className="flex gap-4"><Link href="/privacy">{d("privacy")}</Link><Link href="/terms">{d("terms")}</Link></div></div>
-        <p className="max-w-md leading-relaxed">
-          {t("footer")}{" "}
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            <GithubMark className="size-3" />
-            {t("source")}
-          </a>
-        </p>
+    <footer className="border-t border-border text-sm text-muted-foreground">
+      <div className="page-width pt-10 pb-8 sm:pt-12">
+        <div className="grid gap-x-8 gap-y-8 min-[22rem]:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div className="min-[22rem]:col-span-2 lg:col-span-1">
+            <Wordmark className="-mt-2" />
+            <p className="mt-2 max-w-[44ch] leading-relaxed">{t("footer")}</p>
+            <ThemeToggle labelled className="mt-1 sm:hidden" />
+          </div>
+          <FooterGroup title={t("footerBrowse")}>
+            <FooterLink href="/thrift-stores">{d("browseCities")}</FooterLink>
+            {BRANDS.map(brand => <FooterLink key={brand.id} href={`/${brand.id}`}><bdi>{brand.name}</bdi></FooterLink>)}
+          </FooterGroup>
+          <FooterGroup title={t("footerAbout")}>
+            <FooterLink href="/how-we-score">{t("howScoreStores")}</FooterLink>
+            <FooterLink href="/privacy">{d("privacy")}</FooterLink>
+            <FooterLink href="/terms">{d("terms")}</FooterLink>
+            <FooterLink external href={REPO_URL}>{t("github")}</FooterLink>
+            <FooterLink external href={COFFEE_URL}>{t("coffee")}</FooterLink>
+          </FooterGroup>
+          <FooterGroup title={p("sources")}>
+            <FooterLink external href="https://www.alltheplaces.xyz/"><bdi>AllThePlaces</bdi></FooterLink>
+            <FooterLink external href="https://www.openstreetmap.org/copyright"><bdi>OpenStreetMap</bdi></FooterLink>
+            <FooterLink external href="https://www.census.gov/programs-surveys/acs">{p("census")}</FooterLink>
+          </FooterGroup>
+        </div>
+        <nav aria-label={t("language")} className="mt-8 flex flex-wrap gap-x-5 border-t border-border pt-3">
+          <LanguageLinks />
+        </nav>
       </div>
     </footer>
   );
+}
+
+function FooterGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <nav aria-label={title}>
+      <p aria-hidden className="font-medium text-foreground">{title}</p>
+      <ul className="mt-1">{children}</ul>
+    </nav>
+  );
+}
+
+function FooterLink({ href, external, children }: { href: string; external?: boolean; children: ReactNode }) {
+  const className = "inline-flex min-h-11 items-center py-1 underline-offset-4 hover:text-foreground hover:underline sm:pointer-fine:min-h-9";
+  return <li>{external
+    ? <a href={href} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>
+    : <Link href={href} prefetch={false} className={className}>{children}</Link>}</li>;
 }

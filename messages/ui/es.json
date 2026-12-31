@@ -24,6 +24,9 @@
   "closedDay": "cerrado",
   "hoursNotListed": "Horario no disponible. Consulta con la tienda antes de ir.",
   "holidayHours": "Hoy el horario puede variar por ser festivo",
+  "holidayUsual": "Horario habitual: {hours}. <note>Puede variar por ser festivo</note>",
+  "holidayUsuallyClosed": "Hoy suele estar cerrado. <note>Puede variar por ser festivo</note>",
+  "holidayUsuallyAllDay": "Suele abrir las 24 horas. <note>Puede variar por ser festivo</note>",
   "usualHours": "Horario habitual",
   "today": "Hoy",
   "closedNow": "Cerrado ahora",
@@ -106,5 +109,10 @@
   "refreshFailed": "No se pudo actualizar. Se siguen mostrando los resultados anteriores.",
   "showResults": "Ver {count, plural, one {# tienda} other {# tiendas}}",
   "sourceUpdated": "Actualización más antigua de la fuente: {time}",
-  "sourceInfo": "Actualización de la fuente"
+  "sourceInfo": "Actualización de la fuente",
+  "mapStores": "{n, plural, one {{count} tienda} other {{count} tiendas}}",
+  "mapOpen": "{n, plural, =0 {Ninguna abierta en este momento} one {{count} abierta ahora} other {{count} abiertas ahora}}",
+  "mapRest": "{n, plural, one {{count} cerrada o sin horario disponible} other {{count} cerradas o sin horario disponible}}",
+  "footerBrowse": "Explorar",
+  "footerAbout": "Acerca de"
 }

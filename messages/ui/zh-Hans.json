@@ -24,6 +24,9 @@
   "closedDay": "休息",
   "hoursNotListed": "未收录营业时间，出发前请与门店确认。",
   "holidayHours": "今天是节假日，营业时间可能不同",
+  "holidayUsual": "平时 {hours}，<note>节假日可能不同</note>",
+  "holidayUsuallyClosed": "按平时安排今天休息，<note>节假日可能不同</note>",
+  "holidayUsuallyAllDay": "平时 24 小时营业，<note>节假日可能不同</note>",
   "usualHours": "平时营业时间",
   "today": "今天",
   "closedNow": "现已打烊",
@@ -106,5 +109,10 @@
   "refreshFailed": "刷新失败。仍显示之前的结果。",
   "showResults": "查看 {count} 家门店",
   "sourceUpdated": "最早的来源更新时间：{time}",
-  "sourceInfo": "来源更新时间"
+  "sourceInfo": "来源更新时间",
+  "mapStores": "{n, plural, other {{count} 家门店}}",
+  "mapOpen": "{n, plural, =0 {目前没有门店营业} other {{count} 家正在营业}}",
+  "mapRest": "{n, plural, other {{count} 家已打烊或未收录营业时间}}",
+  "footerBrowse": "浏览",
+  "footerAbout": "关于"
 }

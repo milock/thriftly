@@ -3,8 +3,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import { clockTime, parseHours, storeClock } from "@/lib/hours";
 import { holidayHoursLikely } from "@/lib/store-status";
+import { position, weekScale } from "@/lib/day-bar";
 import { cn } from "@/lib/utils";
-import { useCurrentMinute } from "./use-store-minute";
+import { useCurrentMinute } from "@/lib/use-current-minute";
 
 /** 2024-01-01 was a Monday, the first day of a parsed week. */
 const fullDay = (day: number, locale: string) => new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 1 + day)));
@@ -25,11 +26,8 @@ export function HoursChart({ hours, timezone, holidays }: { hours?: string; time
   const clock = now ? storeClock(now, timezone) : null;
   const listing = !!holidays;
   const confirmed = !!now && !!clock && !holidayHoursLikely(now, timezone) && !holidays?.includes(clock.day);
-  const spans = week.flat();
-  // An hour of quiet either side of the longest day, kept inside one calendar day.
-  const from = Math.max(0, Math.floor(Math.min(...spans.map(([start]) => start)) / 60) * 60 - 60);
-  const to = Math.min(1440, Math.ceil(Math.max(...spans.map(([, end]) => end)) / 60) * 60 + 60);
-  const at = (minutes: number) => `${((minutes - from) / (to - from)) * 100}%`;
+  const scale = weekScale(week);
+  const at = (minutes: number) => `${position(minutes, scale)}%`;
   const names = t("weekdaysShort").split(" ");
   return (
     <table className={cn("w-full border-collapse", listing ? "text-[0.9375rem]" : "text-sm")} data-hours-chart>
@@ -48,12 +46,12 @@ export function HoursChart({ hours, timezone, holidays }: { hours?: string; time
               <td className="py-2" aria-hidden>
                 <div className={cn("relative h-2 rounded-full", listing ? "bg-foreground/[0.07]" : "bg-muted")}>
                   {intervals.map(([start, end]) => (
-                    <span key={start} className={cn("absolute inset-y-0 rounded-full", !today ? "bg-foreground/25" : listing ? "bg-foreground/60" : "bg-brand")} style={{ insetInlineStart: at(start), width: `${((end - start) / (to - from)) * 100}%` }}>
+                    <span key={start} className={cn("absolute inset-y-0 rounded-full", !today ? "bg-foreground/25" : listing ? "bg-foreground/60" : "bg-brand")} style={{ insetInlineStart: at(start), width: `${position(end, scale) - position(start, scale)}%` }}>
                       {/* Green fills the bar once, from opening time, when the browser finds the shop open. */}
                       {listing && today && confirmed && clock.minutes >= start && clock.minutes < end && <span className="absolute inset-0 origin-left rounded-full bg-brand transition-transform duration-[360ms] ease-out starting:scale-x-0 motion-reduce:transition-none" />}
                     </span>
                   ))}
-                  {today && clock && clock.minutes >= from && clock.minutes <= to && (
+                  {today && clock && clock.minutes >= scale.from && clock.minutes <= scale.to && (
                     <span data-now className="absolute -inset-y-1.5 w-0.5 rounded-full bg-foreground ring-2 ring-background" style={{ insetInlineStart: at(clock.minutes) }} />
                   )}
                 </div>
