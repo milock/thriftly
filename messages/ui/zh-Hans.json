@@ -106,5 +106,11 @@
   "refreshFailed": "刷新失败。仍显示之前的结果。",
   "showResults": "查看 {count} 家门店",
   "sourceUpdated": "最早的来源更新时间：{time}",
-  "sourceInfo": "来源更新时间"
+  "sourceInfo": "来源更新时间",
+  "mapStores": "{n, plural, other {{count} 家门店}}",
+  "mapOpen": "{n, plural, =0 {目前没有门店营业} other {{count} 家正在营业}}",
+  "mapRest": "{n, plural, other {{count} 家已打烊或未收录营业时间}}",
+  "mapRestKey": "已打烊或未收录营业时间",
+  "footerBrowse": "浏览",
+  "footerAbout": "关于"
 }

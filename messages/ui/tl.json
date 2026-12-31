@@ -106,5 +106,11 @@
   "refreshFailed": "Hindi nagtagumpay ang pag-refresh. Nakikita pa rin ang mga naunang resulta.",
   "showResults": "Tingnan ang {count} tindahan",
   "sourceUpdated": "Pinakamatandang update ng source: {time}",
-  "sourceInfo": "Pag-update ng source"
+  "sourceInfo": "Pag-update ng source",
+  "mapStores": "{n, plural, other {{count} tindahan}}",
+  "mapOpen": "{n, plural, =0 {Walang bukas sa ngayon} other {{count} ang bukas ngayon}}",
+  "mapRest": "{n, plural, other {{count} ang sarado o walang nakalistang oras}}",
+  "mapRestKey": "Sarado o walang nakalistang oras",
+  "footerBrowse": "Tingnan",
+  "footerAbout": "Tungkol dito"
 }

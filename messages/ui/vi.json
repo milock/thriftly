@@ -106,5 +106,11 @@
   "refreshFailed": "Không thể làm mới. Kết quả trước đó vẫn được hiển thị.",
   "showResults": "Xem {count} cửa hàng",
   "sourceUpdated": "Lần cập nhật nguồn cũ nhất: {time}",
-  "sourceInfo": "Thời điểm cập nhật nguồn"
+  "sourceInfo": "Thời điểm cập nhật nguồn",
+  "mapStores": "{n, plural, other {{count} cửa hàng}}",
+  "mapOpen": "{n, plural, =0 {Hiện không có cửa hàng nào mở cửa} other {{count} cửa hàng đang mở cửa}}",
+  "mapRest": "{n, plural, other {{count} cửa hàng đã đóng cửa hoặc chưa có giờ mở cửa}}",
+  "mapRestKey": "Đã đóng cửa hoặc chưa có giờ mở cửa",
+  "footerBrowse": "Khám phá",
+  "footerAbout": "Giới thiệu"
 }

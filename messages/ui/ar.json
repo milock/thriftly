@@ -106,5 +106,11 @@
   "refreshFailed": "تعذّر التحديث. لا تزال النتائج السابقة معروضة.",
   "showResults": "عرض المتاجر ({count, number})",
   "sourceUpdated": "أقدم تحديث للمصدر: {time}",
-  "sourceInfo": "تاريخ تحديث المصدر"
+  "sourceInfo": "تاريخ تحديث المصدر",
+  "mapStores": "{n, plural, zero {لا متاجر} one {متجر واحد} two {متجران} few {{count} متاجر} many {{count} متجرًا} other {{count} متجر}}",
+  "mapOpen": "{n, plural, =0 {لا يوجد متجر مفتوح الآن} one {متجر واحد مفتوح الآن} two {متجران مفتوحان الآن} few {{count} متاجر مفتوحة الآن} many {{count} متجرًا مفتوحًا الآن} other {{count} متجر مفتوح الآن}}",
+  "mapRest": "{n, plural, zero {لا متاجر مغلقة} one {متجر واحد مغلق أو ساعاته غير مدرجة} two {متجران مغلقان أو ساعاتهما غير مدرجة} few {{count} متاجر مغلقة أو ساعاتها غير مدرجة} many {{count} متجرًا مغلقًا أو ساعاته غير مدرجة} other {{count} متجر مغلق أو ساعاته غير مدرجة}}",
+  "mapRestKey": "مغلق أو ساعات العمل غير مدرجة",
+  "footerBrowse": "تصفح",
+  "footerAbout": "عن الموقع"
 }

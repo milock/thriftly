@@ -106,5 +106,11 @@
   "refreshFailed": "No se pudo actualizar. Se siguen mostrando los resultados anteriores.",
   "showResults": "Ver {count, plural, one {# tienda} other {# tiendas}}",
   "sourceUpdated": "Actualización más antigua de la fuente: {time}",
-  "sourceInfo": "Actualización de la fuente"
+  "sourceInfo": "Actualización de la fuente",
+  "mapStores": "{n, plural, one {{count} tienda} other {{count} tiendas}}",
+  "mapOpen": "{n, plural, =0 {Ninguna abierta en este momento} one {{count} abierta ahora} other {{count} abiertas ahora}}",
+  "mapRest": "{n, plural, one {{count} cerrada o sin horario disponible} other {{count} cerradas o sin horario disponible}}",
+  "mapRestKey": "Cerrada o sin horario disponible",
+  "footerBrowse": "Explorar",
+  "footerAbout": "Acerca de"
 }
