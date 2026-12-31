@@ -23,6 +23,23 @@ test("keyboard focus previews listing provenance and Escape restores focus", asy
   await expect(source).toBeFocused();
 });
 
+test("focus that arrives after Escape does not reopen the note", async ({ page }) => {
+  await gotoClientSearch(page, search);
+  const source = page.locator("[data-store-card]").first().getByRole("button", { name: "Listing source and verification" });
+  await expect(source).toBeVisible();
+  // A slow browser moves focus late.
+  await page.evaluate(() => {
+    const focus = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function (...args) { setTimeout(() => focus.apply(this, args), 100); };
+  });
+  await source.focus();
+  await expect(page.getByText(/^Source retrieved:/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(700);
+  await expect(source).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByText(/^Source retrieved:/)).toBeHidden();
+});
+
 test("click pins a mouse-hover preview after the pointer leaves", async ({ page, isMobile }) => {
   test.skip(isMobile, "mouse hover is a desktop interaction");
   await gotoClientSearch(page, search);
