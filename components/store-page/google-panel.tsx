@@ -103,7 +103,7 @@ export function GooglePanel({ placeId, mapsUrl }: { placeId: string; mapsUrl: st
             <p role="status" className="text-sm leading-relaxed text-muted-foreground">
               {t(state === "unavailable" ? "googleElsewhere" : "googleLoading")}
             </p>
-            <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
+            <a data-store-reviews href={mapsUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline">
               {t("googleLink")}<ExternalLink className="size-3.5" aria-hidden />
             </a>
           </div>

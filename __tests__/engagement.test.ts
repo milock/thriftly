@@ -12,6 +12,7 @@ describe('engagement events', () => {
     expect(linkEvent(telUrl('+1 619-555-0100'), origin)).toBe('Call');
     expect(linkEvent('/search?lat=1&lon=2&label=San%20Diego', origin)).toBe('Open map');
     expect(linkEvent('/zh-Hans/search', origin)).toBe('Open map');
+    expect(linkEvent('/es/stores/ob-thrift', origin)).toBe('Open store');
   });
   it('ignores ordinary navigation and other sites', () => {
     for (const href of ['/goodwill/tampa-fl', '/how-we-score', 'https://github.com/milock/thriftly', 'https://example.com/search', '#main-content'])

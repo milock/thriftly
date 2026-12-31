@@ -28,3 +28,50 @@ export function gtag(..._args: unknown[]) {
   // eslint-disable-next-line prefer-rest-params
   ((window as GtagWindow).dataLayer ??= []).push(arguments);
 }
+
+const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|prerender|pingdom|uptime|monitor|facebookexternalhit|bytespider/i;
+/** Only real visits to the live site: no previews, local work, automated browsers or crawlers. */
+export function isRealVisit(visit: {hostname: string; userAgent: string; automated: boolean}): boolean {
+  return /^(www\.)?thriftly\.xyz$/.test(visit.hostname) && !visit.automated && !BOTS.test(visit.userAgent);
+}
+
+const SKIP_KEY = 'thriftly-skip-analytics';
+/** The address the browser opened. The search page rewrites its own address soon after. */
+export const openedUrl = () => performance.getEntriesByType('navigation')[0]?.name || window.location.href;
+
+let counted: boolean | undefined;
+/**
+ * Whether to send this visit to Google. Opening any page with ?analytics=off leaves this
+ * browser out from then on, for the people who work on the site. ?analytics=on undoes it.
+ */
+export function isCounted(): boolean {
+  if (counted !== undefined) return counted;
+  if (!GA_ID || !isRealVisit({hostname: window.location.hostname, userAgent: navigator.userAgent, automated: navigator.webdriver})) return counted = false;
+  const choice = new URL(openedUrl()).searchParams.get('analytics');
+  try {
+    if (choice === 'off') localStorage.setItem(SKIP_KEY, '1');
+    if (choice === 'on') localStorage.removeItem(SKIP_KEY);
+    return counted = localStorage.getItem(SKIP_KEY) !== '1';
+  } catch { return counted = choice !== 'off'; } // Storage can be blocked.
+}
+
+let started = false;
+/** Loads Google's tag once, with no ad features. Every sender calls this first, because Google needs the consent settings before any event. */
+export function startGoogle(): boolean {
+  if (!isCounted()) return false;
+  if (started) return true;
+  started = true;
+  const ads = {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'};
+  gtag('consent', 'default', {...ads, analytics_storage: 'denied', region: NO_COOKIE_REGIONS});
+  gtag('consent', 'default', {...ads, analytics_storage: 'granted'});
+  // Campaign tags are only on the address that was opened.
+  const page = {page_location: safeUrl(openedUrl()), page_referrer: safeReferrer(document.referrer, window.location.origin)};
+  gtag('set', page);
+  gtag('js', new Date());
+  gtag('config', GA_ID, {...page, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`;
+  document.head.append(script);
+  return true;
+}

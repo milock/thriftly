@@ -206,7 +206,7 @@ export default async function ExampleStorePage({ params }: { params: Promise<Par
               )}
               {(accessText || website) && <dl className={cn("flex max-w-prose flex-wrap gap-x-12 gap-y-4 text-[0.9375rem]", text ? "mt-8" : "mt-4")}>
                 {accessText && <div><dt className="font-medium">Access</dt><dd className="mt-0.5">{accessText}</dd></div>}
-                {website && <div className="min-w-0"><dt className="font-medium">{t("website")}</dt><dd><a href={website} target="_blank" rel="noopener noreferrer" className="-mt-2 inline-flex min-h-11 max-w-full items-center gap-1.5 underline underline-offset-4"><span className="[overflow-wrap:anywhere]">{new URL(website).hostname.replace(/^www\./, "")}</span><ExternalLink className="size-3.5 shrink-0" aria-hidden /></a></dd></div>}
+                {website && <div className="min-w-0"><dt className="font-medium">{t("website")}</dt><dd><a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="-mt-2 inline-flex min-h-11 max-w-full items-center gap-1.5 underline underline-offset-4"><span className="[overflow-wrap:anywhere]">{new URL(website).hostname.replace(/^www\./, "")}</span><ExternalLink className="size-3.5 shrink-0" aria-hidden /></a></dd></div>}
               </dl>}
             </Section>}
           </div>}
