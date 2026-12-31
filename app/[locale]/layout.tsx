@@ -21,8 +21,6 @@ export const viewport: Viewport = {
 };
 export async function generateMetadata({params}:{params:Promise<{locale:string}>}):Promise<Metadata> {
   const {locale}=await params;
-  // Also for the not-found page, which cannot read the language of a prerendered address itself.
-  setRequestLocale(isLocale(locale) ? locale : 'en');
   if(!isLocale(locale)) notFound();
   const t=await getTranslations({locale,namespace:'pages'});
   // The home page has no title of its own, so it shows this one.
@@ -36,7 +34,7 @@ export async function generateMetadata({params}:{params:Promise<{locale:string}>
 }
 export default async function LocaleLayout({children,params}:{children:React.ReactNode;params:Promise<{locale:string}>}) {
   const {locale}=await params;
-  if(!isLocale(locale)) { setRequestLocale('en'); notFound(); }
+  if(!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const messages=await getMessages();
   const ui=await getTranslations({locale,namespace:"ui"});

@@ -12,6 +12,7 @@ export function NotFoundView() {
   const router = useRouter();
   return (
     <div className="flex min-h-dvh flex-col">
+      <title>{`${t("notFound")} | Thriftly`}</title>
       <CityHeader search={false} />
       <main id="main-content" tabIndex={-1} className="page-width page-body flex-1">
         <div className="grid gap-x-16 gap-y-10 sm:mt-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">

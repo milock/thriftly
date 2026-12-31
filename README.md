@@ -18,6 +18,7 @@ Thriftly lists about 2,500 thrift and resale stores across the United States: Go
 - **Pages for cities, states, chains and single stores**, rendered ahead of time. Stores with listed hours have their own page.
 - **Closed stores** leave every list. If one had a page, the page stays and says so.
 - **Corrections** from visitors go to a private queue and are reviewed by hand before anything changes.
+- **Seven languages**, including Arabic with a right-to-left layout.
 - **Readable by AI tools.** Add `.md` to a store page's address for a plain text copy. `/llms.txt` explains the site.
 
 ## The Visit score
@@ -69,7 +70,7 @@ npm install
 npm run dev
 ```
 
-The site opens at http://localhost:3000. The data is in the repository, so it works without any keys. Without a Google Maps key, the search page shows its list and says that the map is unavailable.
+The site opens at http://localhost:3000. The data is in the repository, so it works without any keys. Without a Google Maps key, the search page draws its own simple map with the stores in their real positions.
 
 Put optional settings in `.env.local`, which git ignores:
 

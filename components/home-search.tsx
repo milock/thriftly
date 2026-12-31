@@ -25,9 +25,12 @@ export function HomeSearch({ className }: { className?: string }) {
   useEffect(() => {
     const field = root.current?.querySelector("input"), typed = field?.value;
     if (!field || !typed) return;
+    const typing = document.activeElement === field;
     field.value = "";
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, typed);
     field.dispatchEvent(new Event("input", { bubbles: true }));
+    // Someone who already left the field should not get its suggestions opened over the page.
+    if (!typing) field.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
   }, []);
   return (
     <div ref={root} data-home-search aria-busy={leaving} className={cn("relative max-w-[26rem]", className)}>

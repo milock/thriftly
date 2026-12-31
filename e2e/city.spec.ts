@@ -15,7 +15,7 @@ test.describe("local SEO hierarchy", () => {
 
   test("a state page lists its cities", async ({ page }) => {
     await page.goto("/goodwill/state/california");
-    await expect(page.getByRole("heading", { name: /goodwill stores in california/i })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: /goodwill stores in california/i })).toBeVisible();
     const sd = page.getByRole("link", { name: /^san diego$/i });
     await expect(sd).toBeVisible();
     await expect(sd).toHaveAttribute("href", "/goodwill/san-diego-ca");
