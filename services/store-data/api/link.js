@@ -10,7 +10,7 @@ import {createRemoteJWKSet, jwtVerify} from 'jose';
 const FILES = ['listings.tar.gz', 'summaries.json.gz'];
 const REPOSITORY_ID = '1245190253';
 const WORKFLOW = 'milock/thriftly/.github/workflows/write-summaries.yml@';
-const REFS = ['refs/heads/main', 'refs/heads/claude/sharp-cannon-ft5k6e'];
+const REFS = ['refs/heads/main'];
 const ISSUER = 'https://token.actions.githubusercontent.com';
 const githubKeys = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks`));
 

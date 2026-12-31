@@ -1,6 +1,6 @@
 name: Write store summaries
 
-# Started by hand, or when this file changes on the branch below. Reads listings from private
+# Started by hand. Reads listings from private
 # storage, writes short summaries with a small Claude model and saves them back. The site does
 # not change. Logs of a public repository are public, so the job prints finished summaries and
 # totals, never raw listings.
@@ -23,9 +23,6 @@ on:
         description: Half price, but can take up to a day (start again to collect)
         type: boolean
         default: false
-  push:
-    branches: [claude/sharp-cannon-ft5k6e]
-    paths: [.github/workflows/write-summaries.yml]
 
 concurrency:
   group: write-summaries
