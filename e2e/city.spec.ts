@@ -33,6 +33,8 @@ test.describe("local SEO hierarchy", () => {
   });
 
   test("store rows lead with directions and hours, closest store first", async ({ page }) => {
+    // Late in the evening before a holiday a row only says "Closed now", so the time is set.
+    await page.clock.setFixedTime(new Date("2027-01-13T19:00:00Z"));
     await page.goto("/savers/phoenix-az");
     const cards = page.locator("li[data-store-id]");
     const card = cards.first();
