@@ -37,6 +37,8 @@ Facts
 - If the "owner" text describes the whole chain, write "the chain", not "this store".
 - Do not state opening hours, days, times, phone numbers, web addresses or street addresses.
 - Write about the store only. The reader does not see the facts. Never mention the facts, the listing, the page, a topic, or information that is missing.
+- Never write about the amount of information. Do not write "the counts are small", "few reviews" or "mentions are limited". If there is little to say, write one short sentence and stop.
+- State what the "owner" text tells you as a plain fact. Do not write "the owner says", "it says" or "described as".
 - Do not add a reason or a result that the facts do not state. Example: do not write "so each visit differs".
 
 What the page already shows
@@ -88,6 +90,11 @@ Style
 
 Write fact IDs exactly as the list shows them.`;
 
+/** Lines that read badly on a store page, seen in test runs. */
+const AWKWARD = /\b(counts? (is|are|remain)|(small|low|limited|few) (counts?|numbers?|mentions?|ratings|reviews)|mentions? (is|are) (small|few|limited|low)|(owner|store|shop|chain) (says|states|notes|describes)|described as|according to|reviews? (count|data)|information (is|on))\b/i;
+export const awkwardLines = (text: Enrichment) => [text.summary, text.reviews, text.searchDescription, ...text.goodToKnow.map(item => item.tip)]
+  .filter(line => AWKWARD.test(line)).map(line => `Talks about how much is known, or who said it, instead of the store: ${line}`);
+
 type Saved = {key: string; model: string; writtenAt: string; text: Enrichment};
 type Pending = {id: string; attempt: number};
 type Output = {spentUsd: number; stores: Record<string, Saved>; rejected: Record<string, {key: string; problems: string[]}>; pending?: Pending[]};
@@ -117,7 +124,7 @@ function read(message: Anthropic.Message, job: Job): {text?: Enrichment; problem
   try { json = JSON.parse(block?.text ?? ''); } catch { return {problems: ['Not valid JSON.']}; }
   const parsed = EnrichmentSchema.safeParse(json);
   if (!parsed.success) return {problems: ['Does not match the schema.']};
-  return {text: parsed.data, problems: enrichmentProblems(parsed.data, job.facts)};
+  return {text: parsed.data, problems: [...enrichmentProblems(parsed.data, job.facts), ...awkwardLines(parsed.data)]};
 }
 
 async function main() {
