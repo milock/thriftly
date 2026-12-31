@@ -6,14 +6,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTheme } from "next-themes";
-import { Minus, Navigation, Plus, Search, X } from "lucide-react";
-import { ScoreDetails } from "@/components/score-details";
-import { ScoreRing } from "@/components/score-ring";
-import { StoreReviewsLink } from "@/components/store-reviews-link";
+import { Minus, Plus, Search, X } from "lucide-react";
+import { StorePeek } from "@/components/store-peek";
+import { Button } from "@/components/ui/button";
 import { haversineMiles } from "@/lib/distance";
-import { directionsUrl, formatDistance } from "@/lib/format";
 import { hasGoogleMapsApiKey, loadGoogleMaps, onGoogleMapsAuthFailure } from "@/lib/google-maps-loader";
-import {storeOpenNow} from "@/lib/store-status";
 import { scoreColor, scoreInk } from "@/lib/score-color";
 import type { LatLng, ScoredStore } from "@/lib/types";
 
@@ -24,6 +21,8 @@ interface Props {
   selectedId: string | null;
   onSelect: (id: string) => void;
   onSearchArea: (c: LatLng) => void;
+  /** Shown under the message when Google's map cannot load. */
+  fallback?: ReactNode;
 }
 
 type MapStatus = "loading" | "ready" | "unavailable";
@@ -119,16 +118,13 @@ function StorePopup({ store, onClose }: { store: ScoredStore; onClose: () => voi
   const locale = useLocale();
   const labelId = useId();
   const close = useRef<HTMLButtonElement>(null);
-  const address = store.street || store.address;
-  const scored = hasNeighborhoodBaseline(store.score);
-  const open = storeOpenNow(store);
 
   useEffect(() => { close.current?.focus({ preventScroll: true }); }, []);
 
   return (
     <div
       aria-labelledby={labelId}
-      className="max-h-[var(--map-popup-height)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card p-3 text-card-foreground shadow-lg"
+      className="surface-raised relative max-h-[var(--map-popup-height)] overflow-y-auto overscroll-contain p-3.5"
       dir={locale === "ar" ? "rtl" : "ltr"}
       onKeyDown={event => {
         if (event.key !== "Escape" || event.defaultPrevented || !event.currentTarget.contains(event.target as Node)) return;
@@ -138,55 +134,16 @@ function StorePopup({ store, onClose }: { store: ScoredStore; onClose: () => voi
       role="dialog"
       style={{ fontFamily: locale === "ar" ? '"Noto Sans Arabic", var(--font-geist-sans), sans-serif' : "var(--font-geist-sans), sans-serif" }}
     >
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <p id={labelId} className="break-words text-base font-semibold leading-tight">{store.name}</p>
-          {address && (
-            <p className="break-words text-sm leading-relaxed text-muted-foreground">
-              <bdi dir="auto">{address}</bdi>
-            </p>
-          )}
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            <span className="tabular">{t("away", { distance: formatDistance(store.distanceMiles, locale) })}</span>
-            {open !== null && (
-              <>
-                {" · "}
-                <span className={open ? "font-medium text-[var(--brand)]" : undefined}>{open ? t("open") : t("closed")}</span>
-              </>
-            )}
-          </p>
-        </div>
-        <button
-          ref={close}
-          aria-label={t("close")}
-          className="-me-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
-          onClick={onClose}
-          type="button"
-        >
-          <X aria-hidden className="size-4" />
-        </button>
-      </div>
-      <div className="mt-1">
-        <StoreReviewsLink store={store} />
-      </div>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        {scored ? (
-          <ScoreDetails score={store.score}>
-            <ScoreRing score={store.score.total} size={44} strokeWidth={4} />
-          </ScoreDetails>
-        ) : (
-          <span className="text-xs text-muted-foreground">{t("notScored")}</span>
-        )}
-        <a
-          href={directionsUrl(store)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-2 py-2 text-center text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-ring"
-        >
-          <Navigation aria-hidden className="size-3.5 shrink-0" />
-          {t("directions")}
-        </a>
-      </div>
+      <button
+        ref={close}
+        aria-label={t("close")}
+        className="press absolute end-0.5 top-0.5 grid size-11 place-items-center rounded-lg text-muted-foreground hover:bg-accent"
+        onClick={onClose}
+        type="button"
+      >
+        <X aria-hidden className="size-4" />
+      </button>
+      <StorePeek store={store} titleId={labelId} className="[&>p:first-child]:pe-8" />
     </div>
   );
 }
@@ -196,7 +153,7 @@ export default function StoreMap(props: Props) {
   return <GoogleStoreMap key={attempt} {...props} onRetry={() => setAttempt(value => value + 1)} />;
 }
 
-function GoogleStoreMap({ center, radiusMiles, stores, selectedId, onSelect, onSearchArea, onRetry }: Props & { onRetry: () => void }) {
+function GoogleStoreMap({ center, radiusMiles, stores, selectedId, onSelect, onSearchArea, fallback, onRetry }: Props & { onRetry: () => void }) {
   const t = useTranslations("ui");
   const directory = useTranslations("directory");
   const locale = useLocale();
@@ -372,19 +329,12 @@ function GoogleStoreMap({ center, radiusMiles, stores, selectedId, onSelect, onS
       />
       {status === "loading" && <div className="absolute inset-0 motion-safe:animate-pulse bg-muted" />}
       {status === "unavailable" && (
-        <div className="absolute inset-0 grid place-content-center p-4 text-center" dir={locale === "ar" ? "rtl" : "ltr"}>
-          <div className="max-w-sm rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm">
-            <p role="status" className="text-sm">{directory("mapUnavailable")}</p>
-            {hasGoogleMapsApiKey && (
-              <button
-                className="mt-2 min-h-11 rounded-md border border-border bg-background px-4 text-sm font-medium hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-                onClick={onRetry}
-                type="button"
-              >
-                {t("retry")}
-              </button>
-            )}
+        <div className="scroll-thin absolute inset-0 overflow-y-auto bg-background p-4 lg:p-6" dir={locale === "ar" ? "rtl" : "ltr"}>
+          <div className="mx-auto mb-3 flex max-w-[min(48rem,max(20rem,100dvh-12rem))] flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted-foreground">
+            <p role="status" className="min-w-0 flex-1 basis-60">{directory("mapUnavailable")}</p>
+            {hasGoogleMapsApiKey && <Button variant="outline" size="sm" onClick={onRetry} type="button">{t("retry")}</Button>}
           </div>
+          {fallback}
         </div>
       )}
       {runtime && status === "ready" && (

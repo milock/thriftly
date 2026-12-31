@@ -1,8 +1,9 @@
 import { expect, test } from './test';
-import { gotoClientSearch, blockStoreDetails, storesResponse } from "./fixtures";
+import { blockStoreDetails, storesResponse } from "./fixtures";
 import { mockGoogleMaps } from "./google-maps-fixture";
 
-const search = "/search?lat=32.84&lon=-117.27&radius=8";
+// The small notes behind an icon. Search rows open in place instead, so a directory page shows them.
+const directory = "/independent-thrift-stores/san-diego-ca";
 
 test.beforeEach(async ({ page }) => {
   await mockGoogleMaps(page);
@@ -12,8 +13,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("keyboard focus previews listing provenance and Escape restores focus", async ({ page }) => {
-  await gotoClientSearch(page, search);
-  const source = page.locator("[data-store-card]").first().getByRole("button", { name: "Listing source and verification" });
+  await page.goto(directory);
+  const source = page.locator("li[data-store-id]").first().getByRole("button", { name: "Listing source and verification" });
   await source.focus();
   await expect(source).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByText(/^Source retrieved:/)).toBeVisible();
@@ -24,8 +25,8 @@ test("keyboard focus previews listing provenance and Escape restores focus", asy
 });
 
 test("focus that arrives after Escape does not reopen the note", async ({ page }) => {
-  await gotoClientSearch(page, search);
-  const source = page.locator("[data-store-card]").first().getByRole("button", { name: "Listing source and verification" });
+  await page.goto(directory);
+  const source = page.locator("li[data-store-id]").first().getByRole("button", { name: "Listing source and verification" });
   await expect(source).toBeVisible();
   // A slow browser moves focus late.
   await page.evaluate(() => {
@@ -42,8 +43,8 @@ test("focus that arrives after Escape does not reopen the note", async ({ page }
 
 test("click pins a mouse-hover preview after the pointer leaves", async ({ page, isMobile }) => {
   test.skip(isMobile, "mouse hover is a desktop interaction");
-  await gotoClientSearch(page, search);
-  const source = page.locator("[data-store-card]").first().getByRole("button", { name: "Listing source and verification" });
+  await page.goto(directory);
+  const source = page.locator("li[data-store-id]").first().getByRole("button", { name: "Listing source and verification" });
   await expect(source).toBeVisible();
   await page.clock.install();
   await source.hover();
@@ -58,8 +59,8 @@ test("click pins a mouse-hover preview after the pointer leaves", async ({ page,
 
 test("the first mouse click from outside keeps listing provenance open", async ({ page, isMobile }) => {
   test.skip(isMobile, "mouse interaction only");
-  await gotoClientSearch(page, search);
-  const source = page.locator("[data-store-card]").first().getByRole("button", { name: "Listing source and verification" });
+  await page.goto(directory);
+  const source = page.locator("li[data-store-id]").first().getByRole("button", { name: "Listing source and verification" });
   await expect(source).toBeVisible();
   await page.clock.install();
   await page.mouse.move(5, 5);
@@ -70,18 +71,15 @@ test("the first mouse click from outside keeps listing provenance open", async (
   await expect(page.getByText(/^Source retrieved:/)).toBeVisible();
 });
 
-test("nested visit evidence opens its source and Escape returns to the evidence control", async ({ page }) => {
+test("visit evidence shows its source at once and Escape returns to its control", async ({ page }) => {
   await page.goto("/independent-thrift-stores/san-diego-ca");
   const store = page.locator("li[data-store-id]").filter({ hasText: "Father Joe's Villages Hillcrest Thrift Store" });
   const details = store.getByRole("button", { name: "Visit details", exact: true });
   await details.click();
   await expect(details).toHaveAttribute("aria-expanded", "true");
-  const evidence = page.getByRole("button", { name: /^Source for / }).first();
-  await expect(evidence).toBeVisible();
-  await evidence.press("Enter");
-  await expect(page.getByText(/Source checked:/)).toBeVisible();
+  await expect(page.getByText(/Source checked:/).first()).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByText(/Source checked:/)).toBeHidden();
-  await expect(details).toHaveAttribute("aria-expanded", "true");
-  await expect(evidence).toBeFocused();
+  await expect(page.getByText(/Source checked:/)).toHaveCount(0);
+  await expect(details).toHaveAttribute("aria-expanded", "false");
+  await expect(details).toBeFocused();
 });

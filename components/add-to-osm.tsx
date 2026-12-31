@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import { MapPin } from "lucide-react";
 
 /** Opens the supplemental OSM layer; edits do not modify primary AllThePlaces listings. */
 export function AddToOsm({ lat, lon, className }: { lat: number; lon: number; className?: string }) {
@@ -10,9 +9,8 @@ export function AddToOsm({ lat, lon, className }: { lat: number; lon: number; cl
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`inline-flex items-center gap-1.5 text-[12px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${className ?? ""}`}
+      className={`inline-flex min-h-11 items-center text-[0.8125rem] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline ${className ?? ""}`}
     >
-      <MapPin className="size-3" />
       {t("osm")}
     </a>
   );

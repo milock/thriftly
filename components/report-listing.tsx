@@ -5,11 +5,14 @@ import { useTranslations } from 'next-intl';
 import { Flag } from 'lucide-react';
 import { track } from '@/lib/track';
 import type { ReportReason } from '@/lib/listing-reports';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 const REASONS: ReportReason[] = ['wrong-location', 'donation-only', 'closed', 'duplicate', 'incorrect-hours', 'other'];
-const FIELD = 'min-h-11 w-full rounded-md border border-border bg-background px-3 py-2 text-base text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring';
+const FIELD = 'min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground';
 
-export function ReportListing({ storeId, storeName }: { storeId: string; storeName: string }) {
+/** With `label` the control says what it does. Without it, it is a flag for tight rows. */
+export function ReportListing({ storeId, storeName, label }: { storeId: string; storeName: string; label?: string }) {
   const t = useTranslations('reports');
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -54,15 +57,16 @@ export function ReportListing({ storeId, storeName }: { storeId: string; storeNa
         type="button"
         aria-expanded={open}
         aria-controls={`${id}-form`}
-        aria-label={t('buttonFor', { store: storeName })}
-        title={t('buttonFor', { store: storeName })}
-        className="inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        aria-label={label ? `${label}: ${storeName}` : t('buttonFor', { store: storeName })}
+        title={label ? undefined : t('buttonFor', { store: storeName })}
+        className={cn("press inline-flex min-h-11 items-center gap-2 rounded-lg text-muted-foreground hover:text-foreground", label ? "text-start text-sm" : "w-11 justify-center")}
         onClick={() => setOpen(value => !value)}
       >
-        <Flag className="size-3.5" aria-hidden />
+        <Flag className="size-3.5 shrink-0" aria-hidden />
+        {label && <span className="underline decoration-border underline-offset-4">{label}</span>}
       </button>
       {open && (
-        <div id={`${id}-form`} className="mt-2 rounded-lg border border-border bg-background p-3 sm:p-4">
+        <div id={`${id}-form`} className="surface mt-2 p-3 sm:p-4">
           {status === 'success' ? (
             <p role="status" className="leading-relaxed">{t('success')}</p>
           ) : (
@@ -82,12 +86,12 @@ export function ReportListing({ storeId, storeName }: { storeId: string; storeNa
                   placeholder={t('detailsHint')}
                   onChange={event => setDetails(event.target.value)}
                 />
-                <p id={`${id}-privacy`} className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('privacy')}</p>
+                <p id={`${id}-privacy`} className="mt-1 text-[0.8125rem] leading-relaxed text-muted-foreground">{t('privacy')}</p>
               </div>
               {status === 'error' && <p role="alert" className="text-sm leading-relaxed text-destructive">{error}</p>}
               <div className="flex flex-wrap gap-2">
-                <button type="submit" disabled={status === 'sending'} className="min-h-11 rounded-md bg-foreground px-4 py-2 font-medium text-background disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{t(status === 'sending' ? 'sending' : 'submit')}</button>
-                <button type="button" className="min-h-11 rounded-md px-4 py-2 text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" onClick={() => setOpen(false)}>{t('cancel')}</button>
+                <button type="submit" disabled={status === 'sending'} className={buttonVariants()}>{t(status === 'sending' ? 'sending' : 'submit')}</button>
+                <button type="button" className={buttonVariants({ variant: 'ghost' })} onClick={() => setOpen(false)}>{t('cancel')}</button>
               </div>
               <p className="sr-only" role="status">{status === 'sending' ? t('sending') : ''}</p>
             </form>

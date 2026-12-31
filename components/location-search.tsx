@@ -128,13 +128,10 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
 
   return (
     <form onSubmit={onSubmit} className={`relative flex items-center gap-2 ${className ?? ""}`}>
-      <div className="min-w-0 flex-1">
-        <div className="relative">
-        {loading ? (
-          <LoaderCircle className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-        ) : (
-          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        )}
+      <div className="relative min-w-0 flex-1">
+        {loading
+          ? <LoaderCircle aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          : <Search aria-hidden className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />}
         <Input
           value={query}
           onChange={(e) => {
@@ -156,62 +153,32 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
           aria-controls={open ? listId : undefined}
           aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
           autoComplete="off"
-          className="h-11 ps-9 pe-3 text-base"
+          enterKeyHint="search"
+          className="h-11 ps-9 pe-11 text-base"
         />
-        </div>
+        <button type="button" onClick={useMyLocation} disabled={locating} title={t("myLocation")} aria-label={t("myLocation")} className="press absolute end-0 top-0 grid size-11 place-items-center rounded-lg text-muted-foreground hover:text-foreground">
+          {locating ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
+        </button>
         {open && query.trim().length >= 3 && (
-          <ul id={listId} role="listbox" aria-label={t("searchAddress")} className="animate-in fade-in slide-in-from-top-1 absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[min(20rem,50dvh)] overflow-y-auto rounded-xl border border-border bg-popover py-1 shadow-lg duration-150">
-            {suggestions.length > 0 ? (
-              suggestions.map((s, i) => (
-                <li key={s.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-
-                    }}
-                    onClick={() => choose(s)}
-                    onMouseEnter={() => setActive(i)}
-                    className={`flex min-h-11 w-full cursor-pointer items-center gap-2 px-3 py-2 text-start text-[13px] transition-colors ${
-                      i === active ? "bg-accent" : ""
-                    }`}
-                  >
-                    <MapPin className="size-3.5 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 break-words leading-relaxed">{s.label}</span>
-                </li>
-              ))
-            ) : (
-              <li className="flex items-center gap-2 px-3 py-2 text-[13px] text-muted-foreground">
-                {loading ? (
-                  <>
-                    <LoaderCircle className="size-3.5 shrink-0 animate-spin" />
-                    {t("searching")}
-                  </>
-                ) : (
-                  <>
-                    <MapPin className="size-3.5 shrink-0" />
-                    {t("noMatches")}
-                  </>
-                )}
+          <ul id={listId} role="listbox" aria-label={t("searchAddress")} className="surface-raised absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[min(20rem,50dvh)] overflow-y-auto p-1 text-[0.9375rem] leading-snug animate-in fade-in-0 duration-fast ease-out">
+            {suggestions.length > 0 ? suggestions.map((s, i) => (
+              <li key={s.id} id={`${listId}-${i}`} role="option" aria-selected={i === active}
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => choose(s)}
+                onMouseEnter={() => setActive(i)}
+                className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-start ${i === active ? "bg-accent" : ""}`}
+              >
+                <MapPin aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 break-words">{s.label}</span>
               </li>
-            )}
+            )) : <li className="flex min-h-11 items-center px-2.5 text-muted-foreground">{loading ? t("searching") : t("noMatches")}</li>}
           </ul>
         )}
       </div>
-      <Button type="submit" aria-label={t("search")} disabled={busy} className="size-11 shrink-0 p-0 sm:w-auto sm:px-4">
-        {busy ? <LoaderCircle className="size-4 animate-spin" /> : <><Search className="size-4 sm:hidden" /><span className="hidden sm:inline">{t("search")}</span></>}
+      <Button type="submit" aria-label={t("search")} disabled={busy} className="max-sm:w-11 max-sm:px-0">
+        {busy ? <LoaderCircle className="animate-spin" aria-hidden /> : <><Search className="sm:hidden" aria-hidden /><span className="max-sm:hidden">{t("search")}</span></>}
       </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="icon"
-        onClick={useMyLocation}
-        disabled={locating}
-        title={t("myLocation")}
-        aria-label={t("myLocation")}
-        className="size-11 shrink-0"
-      >
-        {locating ? <LoaderCircle className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
-      </Button>
-      {error && <p role="alert" className="absolute inset-x-0 top-full z-50 mt-1 rounded-md border border-border bg-popover p-3 text-sm text-popover-foreground shadow-md">{error}</p>}
+      {error && <p role="alert" className="surface-raised absolute inset-x-0 top-full z-50 mt-1.5 p-3 text-[0.9375rem]">{error}</p>}
     </form>
   );
 }

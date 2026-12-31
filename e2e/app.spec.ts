@@ -16,12 +16,12 @@ test.beforeEach(async ({ page }) => {
   await page.route(/photon\.komoot\.io\/api/, (route) => route.fulfill({ json: { features: [] } }));
 });
 
-test("ranks stores and crowns the best find", async ({ page }) => {
+test("ranks stores by score and tells stores with one name apart", async ({ page }) => {
   await page.goto("/search");
   await expect(page.getByRole("button", { name: /visit score 89.*show score details/i })).toBeVisible();
-  await expect(page.getByText(/highest score/i)).toBeVisible();
-  await expect(page.locator("[data-store-address]", { hasText: "La Jolla" })).toBeVisible();
-  await expect(page.locator("[data-store-address]", { hasText: "Pacific Beach" })).toBeVisible();
+  // Three stores are called Goodwill, so the town is part of each name.
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Goodwill La Jolla", "Goodwill Pacific Beach", "Goodwill Clairemont"]);
+  await expect(page.locator("[data-store-address]").first()).toHaveText("7631 Girard Avenue");
 });
 
 test("a card exposes actions when expanded", async ({ page }) => {
@@ -45,7 +45,46 @@ test("clicking an expanded card collapses it", async ({ page }) => {
 
 test("shows the reverse-geocoded search area", async ({ page }) => {
   await page.goto("/search");
-  await expect(page.getByText(/near San Diego, CA/i)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("3 stores near San Diego, CA");
+});
+
+test("a store's name leads to its page, and Back returns to the same place in the list", async ({ page }) => {
+  await page.goto("/search?lat=32.7157&lon=-117.1611&radius=15&label=San+Diego");
+  const cards = page.locator("[data-store-card]");
+  await cards.nth(2).locator("[data-store-toggle]").click();
+  // Some rows have no page, so count the names that lead somewhere.
+  const name = page.locator("a[data-store-page]").nth(7);
+  await name.scrollIntoViewIfNeeded();
+  const list = page.locator("#search-list");
+  const top = await list.evaluate(node => node.scrollTop);
+  expect(top).toBeGreaterThan(0);
+  const href = (await name.getAttribute("href"))!;
+  await name.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await page.goBack();
+  await expect(cards.nth(2).locator("[data-store-toggle]")).toHaveAttribute("aria-expanded", "true");
+  await expect(cards.nth(2)).toHaveAttribute("data-selected", "true");
+  await expect.poll(() => list.evaluate(node => Math.round(node.scrollTop))).toBe(Math.round(top));
+});
+
+test("opening details leaves everything above them where it was", async ({ page }) => {
+  await page.goto("/search?lat=32.7157&lon=-117.1611&radius=15&label=San+Diego");
+  const cards = page.locator("[data-store-card]");
+  await cards.nth(1).locator("[data-store-toggle]").scrollIntoViewIfNeeded();
+  const place = () => cards.nth(1).locator("[data-store-toggle]").evaluate(node => Math.round(node.getBoundingClientRect().top));
+  const before = await place();
+  await cards.nth(1).locator("[data-store-toggle]").click();
+  await expect(cards.nth(1).locator("[data-store-panel]")).toBeVisible();
+  await page.waitForTimeout(400);
+  expect(await place()).toBe(before);
+});
+
+test("without a location the page asks for one and offers cities", async ({ page, context }) => {
+  await context.clearPermissions();
+  await page.goto("/search");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Where do you want to look?");
+  await page.getByRole("link", { name: "San Diego, CA", exact: true }).click();
+  await expect(page.locator("[data-store-card]").first()).toBeVisible();
 });
 
 test("selecting a non-top card expands its actions", async ({ page }) => {
@@ -66,7 +105,6 @@ test("filters are reachable", async ({ page }) => {
 
 test("the sort control shows its label at rest, not the raw value", async ({ page }) => {
   await page.goto("/search");
-  await page.getByRole("button", { name: /^filters$/i }).click();
   // The trigger must read "Visit score" (the label), never the "score" slug.
   await expect(page.getByRole("combobox", { name: "Sort by" })).toContainText("Visit score");
 });
@@ -100,7 +138,7 @@ test('shows store addresses while neighborhood enrichment is unavailable', async
   await page.route('**/api/enrich**', () => new Promise(() => {}));
   await page.goto('/search');
   await expect(page.locator('[data-store-card]').first()).toBeVisible();
-  await expect(page.getByText('7631 Girard Avenue, La Jolla, CA', {exact:true}).first()).toBeVisible();
+  await expect(page.locator('[data-store-address]').first()).toHaveText('7631 Girard Avenue');
 });
 
 
@@ -122,27 +160,31 @@ test('shared filters survive hydration and can be cleared from an empty result',
   await gotoClientSearch(page, '/search?lat=32.84&lon=-117.27&minScore=100&sort=distance');
   await expect(page.getByText('No stores match these filters')).toBeVisible();
   await page.getByRole('button',{name:'Reset filters', exact:true}).first().click();
-  await expect(page.locator('[data-store-address]',{hasText:'La Jolla'})).toBeVisible();
+  await expect(page.locator('[data-store-card]',{hasText:'La Jolla'})).toBeVisible();
   await expect(page).not.toHaveURL(/minScore=100/);
 });
-test('highest-score badge follows the score when sorting by distance', async ({page}) => {
+test('sorting by distance puts the closest store first and keeps each score', async ({page}) => {
   const sorted = structuredClone(storesResponse);
   sorted.stores[0].distanceMiles = 5;
   sorted.stores[1].distanceMiles = 1;
   await page.route('**/api/stores**',r=>r.fulfill({json:sorted}));
   await gotoClientSearch(page, '/search?lat=32.84&lon=-117.27&sort=distance');
   await expect(page.locator('[data-store-card]').first()).toContainText('Pacific Beach');
-  await expect(page.locator('[data-store-card]',{hasText:'La Jolla'})).toContainText('Highest score');
-  await expect(page.locator('[data-store-card]').first()).not.toContainText('Highest score');
+  await expect(page.locator('[data-store-card]',{hasText:'La Jolla'})).toContainText('Score 89');
+  await expect(page.locator('[data-store-card]').first()).toContainText('Score 72');
 });
 test('unknown hours cannot silently hide the entire result set', async ({page}) => {
   const unknown = structuredClone(storesResponse);
   for(const store of unknown.stores) store.openingHours = '';
   await page.route('**/api/stores**',r=>r.fulfill({json:unknown}));
   await page.goto('/search');
-  await page.getByRole('button',{name:/^filters$/i}).click();
-  await expect(page.getByRole('switch')).toBeDisabled();
-  await expect(page.getByText(/hours are unavailable/i)).toBeVisible();
+  const open = page.getByRole('button',{name:'Open now',exact:true});
+  await expect(open).toHaveAttribute('aria-disabled','true');
+  // The control stays reachable, and pressing it says why it cannot help.
+  await open.click({force:true});
+  await expect(page.getByText(/hours are unavailable/i)).not.toHaveClass(/sr-only/);
+  await expect(open).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('[data-store-card]')).toHaveCount(3);
 });
 
 
@@ -163,7 +205,6 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   const details = popup.getByRole("button", { name: /show score details/i });
   await details.click();
   const breakdown = page.getByRole("dialog", { name: "Visit score", exact: true }).and(page.locator("[data-open]"));
-  await breakdown.locator("summary").filter({ hasText: "Neighborhood signal" }).click();
   await expect(page.getByText("Median household income", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByText("Median household income", { exact: true })).toBeHidden();
@@ -173,19 +214,20 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   await expect(marker).toBeFocused();
 });
 
-test("cards and map popups link to Google Maps reviews without a paid lookup", async ({ page, isMobile }) => {
+test("cards and map popups link to the store and never look it up", async ({ page, isMobile }) => {
   const requests: string[] = [];
   await page.unroute("**/api/store-details**");
   await blockStoreDetails(page, url => requests.push(url));
   await gotoClientSearch(page, "/search?lat=32.84&lon=-117.27&radius=8");
   const first = page.locator("[data-store-card]").filter({ hasText: "Girard Avenue" });
-  const reviews = first.getByRole("link", { name: "Read reviews on Google Maps", exact: true });
-  await expect(reviews).toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=.*&query_place_id=ChIJ_thriftly_fixture_1$/);
-  await expect(reviews).toHaveAttribute("target", "_blank");
+  const path = "/stores/goodwill-7631-girard-avenue-la-jolla-ca";
+  await expect(first.locator("a[data-store-page]")).toHaveAttribute("href", path);
+  // The store page has the reviews. A row has no way out to them.
+  await expect(first.locator("[data-google-reviews]")).toHaveCount(0);
   if (isMobile) await page.getByRole("tab", { name: "Map", exact: true }).click();
   const map = page.locator("[data-google-map][data-state=ready]");
   await map.getByRole("button", { name: /Goodwill.*Girard.*Visit score/i }).press("Enter");
-  await expect(map.getByRole("dialog").locator("[data-google-reviews]")).toBeVisible();
+  await expect(map.getByRole("dialog").locator("a[data-store-page]")).toHaveAttribute("href", path);
   expect(requests).toHaveLength(0);
 });
 
