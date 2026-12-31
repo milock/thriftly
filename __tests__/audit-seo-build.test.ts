@@ -40,6 +40,13 @@ describe('mixed static and live SEO audit',()=>{
   expect(fetcher.mock.calls.every(call=>call[0].origin==='https://127.0.0.1:3107')).toBe(true);
   expect(fetcher).toHaveBeenCalledWith(expect.any(URL),expect.objectContaining({redirect:'manual',cache:'no-store'}));
  });
+ it('opens linked store pages that the sitemap leaves out, and reports the ones that are gone',async()=>{
+  const root=await mixedBuild();
+  const links='<a href="/stores/kept">Kept</a><a href="/es/stores/kept">Kept</a><a href="/stores/gone">Gone</a><a href="/es/stores/gone">Gone</a></body>';
+  const fetcher=vi.fn(async(url:URL)=>new Response(url.pathname==='/search'?liveExample('/search').replace('</body>',links):liveExample(url.pathname),{status:url.pathname==='/stores/gone'?404:200,headers:{'content-type':'text/html'}}));
+  const result=await audit(root,{origin:'https://127.0.0.1:3107',fetcher});
+  expect(result.findings).toEqual([{path:'/search',code:'internal_target_unverified',detail:'/stores/gone'},{path:'/search',code:'internal_target_unverified',detail:'/es/stores/gone'}]);
+ });
  it('does not replace missing live configuration with a production request or silently exempt search',async()=>{
   const root=await mixedBuild();vi.stubEnv('SEO_AUDIT_ORIGIN','');const fetcher=vi.fn();
   const result=await audit(root,{fetcher});
