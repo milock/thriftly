@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { StoreCard } from "@/components/store-card";
 import { Button } from "@/components/ui/button";
+import { formatWholeMiles } from "@/lib/format";
 import { distinctPlaces } from "@/lib/store-names";
 import type { NearestHint, ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,8 @@ interface Props {
   error: string | null;
   /** The results answer a search made on this page, so they may arrive with a fade. */
   arriving?: boolean;
+  /** Rows opened from here on fade in. The ones that Back opened again are simply there. */
+  fadeOpened?: boolean;
   selectedId: string | null;
   openIds: readonly string[];
   isLocal: (store: ScoredStore) => boolean;
@@ -53,8 +56,9 @@ function Message({ title, children, action, role }: { title?: string; children?:
   );
 }
 
-export function StoreList({ stores, loading, error, arriving, selectedId, openIds, isLocal, onPick, onToggle, nearest, onExpand, onReset, onRetry, filteredOut, filterNote }: Props) {
+export function StoreList({ stores, loading, error, arriving, fadeOpened, selectedId, openIds, isLocal, onPick, onToggle, nearest, onExpand, onReset, onRetry, filteredOut, filterNote }: Props) {
   const t = useTranslations("ui");
+  const locale = useLocale();
   if (loading) return <ul aria-hidden className="divide-y motion-safe:animate-pulse">{[0, 1, 2, 3, 4, 5].map(i => <RowSkeleton key={i} />)}</ul>;
   // The result line above says that the stores did not load.
   if (error) return <Message role="alert" action={<Button onClick={onRetry}>{t("retry")}</Button>}><p>{t("loadRetry")}</p></Message>;
@@ -62,21 +66,26 @@ export function StoreList({ stores, loading, error, arriving, selectedId, openId
     if (filteredOut) return <Message title={t("filteredEmpty")} action={<Button onClick={onReset}>{t("resetFilters")}</Button>}><p>{filterNote ?? t("filteredHelp")}</p></Message>;
     if (nearest) {
       const miles = Math.ceil(nearest.distanceMiles);
-      const place = [nearest.locality, nearest.region].filter(Boolean).join(", ");
+      const town = [nearest.locality, nearest.region].filter(Boolean).join(", ");
+      // Kept apart from the words around it, so that it reads in its own direction in Arabic.
+      const place = town && `\u2068${town}\u2069`;
       // 100 miles is the widest search there is. Past that, the search moves to the store.
-      return <Message title={t("noStores")} action={(miles <= 100 || place) && <Button onClick={onExpand}>{miles <= 100 ? t("within", { miles }) : t("searchNearPlace", { place })}</Button>}><p>{t("nearest", { miles: Math.round(nearest.distanceMiles), place })}</p></Message>;
+      return <Message title={t("noStores")} action={(miles <= 100 || place) && <Button onClick={onExpand}>{miles <= 100 ? t("within", { distance: formatWholeMiles(miles, locale) }) : t("searchNearPlace", { place })}</Button>}><p>{t("nearest", { distance: formatWholeMiles(nearest.distanceMiles, locale), place })}</p></Message>;
     }
     return <Message title={t("noStores")}><p>{t("widen")}</p></Message>;
   }
   const places = distinctPlaces(stores);
   const region = new Set(stores.map(store => store.region)).size > 1;
   return (
+    <>
+    <h2 className="sr-only">{t("storesHeading")}</h2>
     <ul className={cn("divide-y", arriving && "animate-in fade-in-0 duration-base ease-out")}>
-      {stores.map(store => (
+      {stores.map((store, i) => (
         <li key={store.id}>
-          <StoreCard store={store} place={places.get(store.id)} region={region} local={isLocal(store)} selected={store.id === selectedId} open={openIds.includes(store.id)} onPick={() => onPick(store.id)} onToggle={() => onToggle(store.id)} />
+          <StoreCard store={store} number={i + 1} fade={fadeOpened} place={places.get(store.id)} region={region} local={isLocal(store)} selected={store.id === selectedId} open={openIds.includes(store.id)} onPick={() => onPick(store.id)} onToggle={() => onToggle(store.id)} />
         </li>
       ))}
     </ul>
+    </>
   );
 }

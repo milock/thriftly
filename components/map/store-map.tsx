@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { haversineMiles } from "@/lib/distance";
 import { hasGoogleMapsApiKey, loadGoogleMaps, onGoogleMapsAuthFailure } from "@/lib/google-maps-loader";
 import { scoreColor, scoreInk } from "@/lib/score-color";
+import { distinctPlaces, type StorePlace } from "@/lib/store-names";
 import type { LatLng, ScoredStore } from "@/lib/types";
 
 interface Props {
@@ -113,7 +114,7 @@ function MapOverlay({
   return host ? createPortal(children, host) : null;
 }
 
-function StorePopup({ store, onClose }: { store: ScoredStore; onClose: () => void }) {
+function StorePopup({ store, place, onClose }: { store: ScoredStore; place?: StorePlace; onClose: () => void }) {
   const t = useTranslations("ui");
   const locale = useLocale();
   const labelId = useId();
@@ -143,7 +144,7 @@ function StorePopup({ store, onClose }: { store: ScoredStore; onClose: () => voi
       >
         <X aria-hidden className="size-4" />
       </button>
-      <StorePeek store={store} titleId={labelId} className="[&>p:first-child]:pe-8" />
+      <StorePeek store={store} place={place} titleId={labelId} className="[&_p:first-child]:me-8" />
     </div>
   );
 }
@@ -383,7 +384,7 @@ function GoogleStoreMap({ center, radiusMiles, stores, selectedId, onSelect, onS
           })}
           {popup && (
             <MapOverlay key={popup.id} runtime={runtime} position={popup.location} pane="floatPane">
-              <StorePopup store={popup} onClose={closePopup} />
+              <StorePopup store={popup} place={distinctPlaces(stores).get(popup.id)} onClose={closePopup} />
             </MapOverlay>
           )}
           <div className="absolute left-3 top-3 z-10 grid overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-md">

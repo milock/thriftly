@@ -55,8 +55,9 @@ test("a store's name leads to its page, and Back returns to the same place in th
   // Some rows have no page, so count the names that lead somewhere.
   const name = page.locator("a[data-store-page]").nth(7);
   await name.scrollIntoViewIfNeeded();
-  const list = page.locator("#search-list");
-  const top = await list.evaluate(node => node.scrollTop);
+  // Beside the map the list scrolls. On a phone the filters scroll with it, so the box around both does.
+  const scrolled = () => page.locator("#search-list").evaluate(node => Math.round(Math.max(node.scrollTop, node.parentElement!.scrollTop)));
+  const top = await scrolled();
   expect(top).toBeGreaterThan(0);
   const href = (await name.getAttribute("href"))!;
   await name.click();
@@ -64,7 +65,43 @@ test("a store's name leads to its page, and Back returns to the same place in th
   await page.goBack();
   await expect(cards.nth(2).locator("[data-store-toggle]")).toHaveAttribute("aria-expanded", "true");
   await expect(cards.nth(2)).toHaveAttribute("data-selected", "true");
-  await expect.poll(() => list.evaluate(node => Math.round(node.scrollTop))).toBe(Math.round(top));
+  await expect.poll(scrolled).toBe(top);
+});
+
+test("a control that removes itself hands the keyboard on to the results", async ({ page }) => {
+  await page.goto("/search?lat=32.7157&lon=-117.1611&radius=15&label=San+Diego&minScore=40");
+  const heading = page.getByRole("heading", { level: 1 });
+  await page.getByRole("button", { name: "Remove filter: Score 40 or higher" }).press("Enter");
+  await expect(heading).toBeFocused();
+});
+
+test("filters on a small phone leave room to read a store", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout only");
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/es/search?lat=32.7157&lon=-117.1611&radius=15&label=San+Diego&minScore=40&brands=goodwill,independent");
+  const card = page.locator("[data-store-card]").nth(1);
+  await card.scrollIntoViewIfNeeded();
+  // The count and the chips scroll away. The filter buttons do too on a screen this low.
+  await expect(page.getByRole("heading", { level: 1 })).not.toBeInViewport();
+  await expect(card.locator("a[data-store-page]")).toBeInViewport();
+  await expect(card.getByRole("link", { name: /cómo llegar/i })).toBeInViewport();
+});
+
+test("the day bars draw once and stay still when the list is sorted", async ({ page }) => {
+  await page.addInitScript(() => {
+    const starts: string[] = [];
+    Object.assign(window, { starts });
+    document.addEventListener("animationstart", event => { if (/day-bar-left|enter/.test(event.animationName) && (event.target as Element).closest("#search-list")) starts.push(event.animationName); }, true);
+  });
+  await page.goto("/search?lat=32.7157&lon=-117.1611&radius=15&label=San+Diego");
+  await expect(page.locator("[data-store-card]").first()).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => { (window as unknown as { starts: string[] }).starts.length = 0; });
+  await page.getByRole("combobox", { name: "Sort by" }).click();
+  await page.getByRole("option", { name: "Distance", exact: true }).click();
+  await expect(page).toHaveURL(/sort=distance/);
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { starts: string[] }).starts)).toEqual([]);
 });
 
 test("opening details leaves everything above them where it was", async ({ page }) => {
@@ -182,7 +219,7 @@ test('unknown hours cannot silently hide the entire result set', async ({page}) 
   await expect(open).toHaveAttribute('aria-disabled','true');
   // The control stays reachable, and pressing it says why it cannot help.
   await open.click({force:true});
-  await expect(page.getByText(/hours are unavailable/i)).not.toHaveClass(/sr-only/);
+  await expect(page.getByRole('status').filter({hasText: /hours are unavailable/i})).toBeVisible();
   await expect(open).toHaveAttribute('aria-pressed','false');
   await expect(page.locator('[data-store-card]')).toHaveCount(3);
 });
@@ -198,7 +235,8 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   expect((await marker.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await expect(map.getByRole("button", { name: "", exact: true })).toHaveCount(0);
   await marker.press("Enter");
-  const popup = map.getByRole("dialog", { name: "Goodwill", exact: true });
+  // Three stores are called Goodwill, so the popup names the town, as the list does.
+  const popup = map.getByRole("dialog", { name: "Goodwill La Jolla", exact: true });
   await expect(popup).toBeVisible();
   await expect(popup.getByRole("link", { name: "Directions", exact: true }))
     .toHaveAttribute("href", /^https:\/\/www\.google\.com\/maps\/dir\//);

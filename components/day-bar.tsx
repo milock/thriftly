@@ -16,8 +16,8 @@ const dayName = (day: number, locale: string) => new Intl.DateTimeFormat(locale,
  * days old. The browser fills in today, now and open. On a holiday it gives the usual hours
  * with a warning and claims nothing.
  *
- * - `row` for lists. The bar takes the end of the line when there is room, and the line under
- *   the words on a phone. Either way the bars of a list start in the same place.
+ * - `row` for lists. The bar sits right under the words, and in a wide row at the end of
+ *   their line. Either way the bars of a list start in the same place.
  * - `card` for one store with space around it. Adds today's opening and closing times.
  *
  * Every state takes the same height, so nothing moves when the browser answers. On a holiday
@@ -41,24 +41,26 @@ export function DayBar({ hours, timezone, size = "row", className }: {
   const room = timezone ? roomFor(words.longest(week), card) : undefined;
   const font = cn("leading-snug font-medium", card ? "text-base" : "text-[0.9375rem]");
   const note = "text-[0.8125rem] font-normal text-muted-foreground";
+  // Room that is not needed stays above the words, so the bar is always right under them.
+  const box = cn("flex flex-col justify-end", font, room);
   let content: ReactNode;
   if (day.state === "holiday") {
     const [usual, warning] = words.holiday(day.spans);
     content = card
-      ? <p className={font}><span className={cn("block", room)}>{usual}</span><Track day={day} card className="mt-3" /><span className={cn("mt-2 block min-h-5 leading-5", note)}>{warning}</span></p>
-      : <p className={cn("@md:flex @md:items-center @md:gap-x-4", font)}>
-        <span className={cn("block @3xl:w-5/8", room)}>{usual}</span>
-        <span className="flex h-4.5 items-center gap-3 @md:min-w-0 @md:flex-1">
-          <Track day={day} className="flex-1 @max-2xs:hidden @md:hidden @3xl:block" />
-          <span className={cn("@md:ms-auto @3xl:ms-0", note)}>{warning}</span>
+      ? <p className={font}><span className={box}>{usual}</span><Track day={day} card className="mt-3" /><span className={cn("mt-2 block min-h-5 leading-5", note)}>{warning}</span></p>
+      : <p className={cn("@2xl:flex @2xl:items-center @2xl:gap-x-4", font)}>
+        <span className={cn("@2xl:max-w-5/8", box)}>{usual}</span>
+        <span className="flex h-4.5 items-center gap-3 @2xl:min-w-0 @2xl:flex-1">
+          <Track day={day} className="flex-1 @max-2xs:hidden" />
+          <span className={cn("shrink-0", note)}>{warning}</span>
         </span>
       </p>;
   } else {
-    const text = <p className={cn(!card && "@md:w-5/8", font, room, day.state === "open" && "text-brand", waiting && "line-clamp-1 noscript:line-clamp-none")}>{words.answer(week, day)}</p>;
+    const text = <div className={cn(!card && "@2xl:w-5/8", box)}><p className={cn(day.state === "open" && "text-brand", waiting && "line-clamp-1 noscript:line-clamp-none")}>{words.answer(week, day)}</p></div>;
     content = card
       ? <>{text}<Track day={day} card className="mt-3" /><Times spans={day.spans} /></>
-      : <div className="@md:flex @md:items-center @md:gap-x-4">
-        {text}<span className="flex h-4.5 items-center @md:flex-1"><Track day={day} className="flex-1" /></span>
+      : <div className="@2xl:flex @2xl:items-center @2xl:gap-x-4">
+        {text}<span className="flex h-4.5 items-center @2xl:flex-1"><Track day={day} className="flex-1" /></span>
       </div>;
   }
   return <div data-day-bar={day.state} className={cn("@container", className)}>{content}</div>;
@@ -88,9 +90,10 @@ function useWords() {
       if (!status.open) return opens(status.opensAt, status.inDays, status.opensDay);
       return neverCloses(week) ? t("allDay") : status.closesAt === 1440 ? store("openUntilMidnight") : store("openUntil", { time: clockTime(status.closesAt, locale) });
     },
-    /** About how wide the longest answer of the week is, in em. A letter is half as wide as a Chinese character. */
+    /** About how wide the longest answer of the week is, in em. A letter is half as wide as a Chinese character, and a little less where measuring says so. */
     longest(week: Week): number {
-      const em = (text: string) => [...text].reduce((sum, letter) => sum + (letter > "\u2e7f" ? 1 : 0.52), 0);
+      const width = locale === "ar" ? 0.455 : locale === "es" || locale === "vi" ? 0.485 : 0.52;
+      const em = (text: string) => [...text].reduce((sum, letter) => sum + (letter > "\u2e7f" ? 1 : width), 0);
       return Math.max(...week.flatMap((spans, day) => {
         // Two closed days in a row are rare, so a closed day means "on Monday" at most.
         const closed = !week[(day + 6) % 7].length;
@@ -100,16 +103,16 @@ function useWords() {
   };
 }
 
-/** For words this wide (in px), the container widths where one line is enough. From @md a row gives the words five eighths of its width. */
+/** For words this wide (in px), the container widths where one line is enough. From @2xl (672px) the words of a row get five eighths of it, which is 420px. */
 const ONE_LINE: { row: [number, string][]; card: [number, string][] } = {
-  row: [[216, "min-h-0"], [256, "@3xs:min-h-0"], [280, "@2xs:min-h-0"], [297, "@[18.6rem]:min-h-0 @md:min-h-[2lh] @[29.75rem]:min-h-0"], [320, "@xs:min-h-0 @md:min-h-[2lh] @lg:min-h-0"], [356, "@[22.25rem]:min-h-0 @md:min-h-[2lh] @xl:min-h-0"], [420, "@[26.25rem]:min-h-0 @md:min-h-[2lh] @2xl:min-h-0"]],
+  row: [[216, "min-h-0"], [256, "@3xs:min-h-0"], [280, "@2xs:min-h-0"], [297, "@[18.6rem]:min-h-0"], [320, "@xs:min-h-0"], [356, "@[22.25rem]:min-h-0"], [420, "@[26.25rem]:min-h-0"]],
   card: [[200, "min-h-0"], [256, "@3xs:min-h-0"], [288, "@2xs:min-h-0"], [320, "@xs:min-h-0"], [384, "@sm:min-h-0"]],
 };
 
 /** Room for two lines where the longest answer needs them, and for one everywhere else. */
 function roomFor(em: number, card: boolean): string {
   const px = em * (card ? 16 : 15);
-  return cn("min-h-[2lh]", ONE_LINE[card ? "card" : "row"].find(([width]) => width >= px)?.[1] ?? "@md:min-h-[2lh]");
+  return cn("min-h-[2lh]", ONE_LINE[card ? "card" : "row"].find(([width]) => width >= px)?.[1]);
 }
 
 function Track({ day: { state, spans, now }, card, className }: { day: StoreDay; card?: boolean; className?: string }) {

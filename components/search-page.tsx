@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type UIEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { List as ListIcon, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDownWideNarrow, List as ListIcon, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { AddToOsm } from "@/components/add-to-osm";
 import { COFFEE_URL } from "@/components/coffee-link";
 import { FilterPanel } from "@/components/filter-panel";
@@ -24,7 +24,7 @@ import { Wordmark } from "@/components/wordmark";
 import { Link } from "@/i18n/navigation";
 import { getBrand, parseStoreFilterIds } from "@/lib/brands";
 import { applyFilters, DEFAULT_FILTERS, parseDepartments, SORT_LABELS, type Filters, type SortKey } from "@/lib/filters";
-import { formatCount, formatDistance } from "@/lib/format";
+import { formatCount, formatDistance, formatWholeMiles } from "@/lib/format";
 import { reverseLabel } from "@/lib/geocode-client";
 import { localShopTest } from "@/lib/local-shops";
 import type { InitialSearchQuery } from "@/lib/search-query";
@@ -65,8 +65,8 @@ function Toggle({ pressed, onClick, off, describedBy, children }: { pressed: boo
   return <Button variant="outline" size="sm" aria-pressed={pressed} aria-disabled={off || undefined} aria-describedby={describedBy} onClick={onClick} className="aria-disabled:text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:inset-ring aria-pressed:inset-ring-foreground">{children}</Button>;
 }
 
-/** A phone on its side has little height, so the filters and the count share one line there. */
-const LANDSCAPE = "max-lg:[@media(max-height:500px)]:flex max-lg:[@media(max-height:500px)]:flex-wrap max-lg:[@media(max-height:500px)]:items-center max-lg:[@media(max-height:500px)]:gap-x-4 max-lg:[@media(max-height:500px)]:py-0 max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:flex-1 max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:py-0! max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:items-center! max-lg:[@media(max-height:500px)]:[&_h1]:py-0";
+/** What had the focus inside this page last. Outside the component, because a link to a city replaces the whole page. */
+let lastFocused: Element | null = null;
 
 interface Props {
   initialStores?: ScoredStore[];
@@ -74,9 +74,11 @@ interface Props {
   initialNearest?: NearestHint | null;
   /** Places to start from while there is no location. */
   cities?: { name: string; href: string }[];
+  /** The country, one dot for each store, beside those places. */
+  picture?: ReactNode;
 }
 
-export default function SearchPage({ initialStores = [], initialQuery = null, initialNearest = null, cities = [] }: Props) {
+export default function SearchPage({ initialStores = [], initialQuery = null, initialNearest = null, cities = [], picture }: Props) {
   const t = useTranslations("ui");
   const d = useTranslations("directory");
   const l = useTranslations("listing");
@@ -86,7 +88,6 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   const [filters, setFilters] = useState<Filters>(initialQuery?.filters ?? DEFAULT_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(initialQuery?.selectedId ?? null);
   const [areaLabel, setAreaLabel] = useState<string | null>(initialQuery?.label ?? null);
-  const [arriving, setArriving] = useState(false);
   const [hoursNote, setHoursNote] = useState(false);
   const { stores, loading, error, nearest, search } = useStores({ stores: initialStores, query: initialQuery, nearest: initialNearest });
   const isDesktop = useIsDesktop();
@@ -142,7 +143,9 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   const [viewState, setViewState] = useState<SearchView["view"] | null>(null);
   const openIds = openState ?? saved?.open ?? [];
   const view = viewState ?? saved?.view ?? "list";
-  const list = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLDivElement>(null), side = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null), heading = useRef<HTMLHeadingElement>(null);
+  /** On a phone the filters scroll away with the list, so the box around both of them scrolls. */
+  const scroller = useCallback(() => window.matchMedia(DESKTOP).matches ? list.current : side.current, []);
   const top = useRef<number | null>(null);
   const current = useRef<SearchView>({ open: openIds, top: 0, view });
   useEffect(() => { current.current = { open: openIds, top: top.current ?? saved?.top ?? 0, view }; });
@@ -150,9 +153,10 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   useEffect(() => { if (openState || viewState) remember(); }, [openState, viewState, remember]);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(scrollTimer.current), []);
-  const onScroll = () => {
-    if (!list.current?.clientHeight) return;
-    top.current = list.current.scrollTop;
+  const onScroll = ({ currentTarget: box }: UIEvent<HTMLElement>) => {
+    if (box !== scroller() || !list.current?.clientHeight) return;
+    top.current = box.scrollTop;
+    box.toggleAttribute("data-scrolled", box.scrollTop > 8);
     clearTimeout(scrollTimer.current);
     scrollTimer.current = setTimeout(remember, 200);
   };
@@ -182,23 +186,52 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
     return () => { active = false; };
   }, [center]);
 
+  // Results fade in and their day bars draw once for each search. After that the list is being
+  // read, so sorting, filtering, changing tabs and coming back leave it still.
+  const ready = visible.length > 0 && !loading;
+  const [shown, setShown] = useState<boolean | null>(null);
+  if (loading && shown !== false) setShown(false);
+  const still = shown ?? !!saved;
+  useEffect(() => {
+    if (!ready || shown) return;
+    const timer = setTimeout(() => setShown(true), 700);
+    return () => clearTimeout(timer);
+  }, [ready, shown]);
+
+  const showRow = useCallback((id: string, behavior: ScrollBehavior) => {
+    const row = [...list.current?.querySelectorAll<HTMLElement>("[data-store-card]") ?? []].find(card => card.dataset.storeId === id);
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    row?.scrollIntoView({ block: "nearest", behavior: calm ? "instant" : behavior });
+  }, []);
+  // The map took the list's place on a phone. Now the list is back where it was.
+  useLayoutEffect(() => {
+    const box = scroller();
+    if (view === "list" && box && top.current !== null) box.scrollTop = top.current;
+  }, [view, scroller]);
   // Bring the chosen row into view when the choice was made somewhere else: on the map, in a
   // shared link, or before a store page was opened. A click in the list never moves it.
   const reveal = useRef<"restore" | "instant" | "smooth" | null>("restore");
-  const ready = visible.length > 0 && !loading;
   useLayoutEffect(() => {
-    const box = list.current;
-    if (!reveal.current || !ready || !box?.clientHeight) return;
+    const box = scroller();
+    if (!reveal.current || !ready || !box || !list.current?.clientHeight) return;
     // While the server's rows take over, what the entry remembers is not in the list yet.
     if (reveal.current === "restore" && !saved && readSearchView()) return;
     if (reveal.current === "restore" && saved) box.scrollTop = saved.top;
-    else if (selected) {
-      const row = [...box.querySelectorAll<HTMLElement>("[data-store-card]")].find(card => card.dataset.storeId === selected);
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      row?.scrollIntoView({ block: "nearest", behavior: calm || reveal.current !== "smooth" ? "instant" : "smooth" });
-    }
+    else if (selected) showRow(selected, reveal.current === "smooth" ? "smooth" : "instant");
     reveal.current = null;
-  }, [ready, saved, selected, view]);
+  }, [ready, saved, selected, view, scroller, showRow]);
+
+  // Some controls remove themselves: a filter's chip, "Try again", a city to start from.
+  // The keyboard goes on from the results, not from the top of the page.
+  useEffect(() => {
+    const remembered = ({ target }: FocusEvent) => { lastFocused = target instanceof Element && page.current?.contains(target) ? target : null; };
+    document.addEventListener("focusin", remembered);
+    return () => document.removeEventListener("focusin", remembered);
+  }, []);
+  useEffect(() => {
+    if (!lastFocused || lastFocused.isConnected || document.activeElement !== document.body || !heading.current) return;
+    heading.current.focus({ preventScroll: true });
+  });
 
   // Searches that let the visitor down. The place itself is never sent.
   const outcome = !center || loading ? null : error ? "Search failed" : stores.length === 0 && nearest ? "No results" : null;
@@ -210,7 +243,10 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
 
   const select = (id: string | null, from: "list" | "map") => {
     if (id && id !== selected) track("Select store", { method: from });
-    if (from === "map") reveal.current = "smooth";
+    if (from === "list") reveal.current = null;
+    // On a phone the list is out of sight until its tab opens.
+    else if (id !== selected || !list.current?.clientHeight) reveal.current = "smooth";
+    else if (id) showRow(id, "smooth");
     setSelectedId(id);
   };
   const toggleOpen = (id: string) => {
@@ -221,20 +257,19 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   const relocate = (place: LatLng) => {
     settled.current = true;
     setLocating(false);
-    setArriving(true);
     setCenter(place);
     setAreaLabel(null);
     setSelectedId(null);
     setOpenState([]);
     top.current = 0;
-    if (list.current) list.current.scrollTop = 0;
+    const box = scroller();
+    if (box) box.scrollTop = 0;
   };
 
   // One event per visit: sliders change many times, and the values are not needed.
   const filterTracked = useRef(false);
   const changeFilters = (next: Filters) => {
     if (!filterTracked.current) { filterTracked.current = true; track("Filter"); }
-    setArriving(true);
     setFilters(next);
   };
   const localOnly = filters.brandIds.length === 1 && filters.brandIds[0] === "independent";
@@ -255,18 +290,19 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
 
   const filterLabel = <><SlidersHorizontal aria-hidden />{t("filters")}{active.length > 0 && <span className="tabular"> ({formatCount(active.length, locale)})</span>}</>;
   const panel = <FilterPanel filters={filters} onChange={changeFilters} departments={hasDepartments} />;
-  const reset = <button type="button" className="press relative min-h-9 rounded-lg px-1 after:absolute after:-inset-y-1 after:inset-x-0 text-sm font-medium underline underline-offset-4" onClick={resetAll}>{t("resetFilters")}</button>;
+  const reset = (off?: boolean) => <button type="button" aria-disabled={off || undefined} className="press relative min-h-9 shrink-0 rounded-lg px-1 after:absolute after:-inset-y-1 after:inset-x-0 text-sm font-medium underline underline-offset-4 aria-disabled:text-muted-foreground aria-disabled:no-underline" onClick={resetAll}>{t("resetFilters")}</button>;
   const show = t("showResults", { count: visible.length });
 
-  const controls = (
-    <div className={cn("site-gutter border-b pt-2.5 pb-1 lg:border-e lg:pt-3", LANDSCAPE)}>
-      <div className="flex flex-wrap items-center gap-2">
+  // On a phone these stay in reach while the list scrolls, unless the screen is too low for that.
+  const filterBar = (
+    <div className="border-b border-transparent bg-background lg:pt-1 max-lg:z-10 max-lg:group-data-scrolled/side:border-border max-lg:[@media(min-height:600px)]:sticky max-lg:[@media(min-height:600px)]:top-0">
+      <div className="site-gutter flex items-center gap-2 py-1.5 max-lg:overflow-x-auto max-lg:[scrollbar-width:none] lg:flex-wrap max-lg:[@media(min-height:501px)]:pt-2.5 *:shrink-0">
         <Popover>
           <PopoverTrigger className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-lg:hidden")}>{filterLabel}</PopoverTrigger>
           <PopoverContent id="desktop-filters" align="start" className="max-h-(--available-height) w-[26rem] gap-0 p-0">
             <PopoverTitle className="sr-only">{t("filters")}</PopoverTitle>
             <div className="scroll-thin min-h-0 overflow-y-auto overscroll-contain p-5">{panel}</div>
-            {active.length > 0 && <div className="border-t px-4 py-2.5">{reset}</div>}
+            <div className="border-t px-4 py-2.5">{reset(!active.length)}</div>
           </PopoverContent>
         </Popover>
         <Sheet>
@@ -275,7 +311,7 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
             <SheetHeader className="shrink-0 border-b py-[1.375rem] pe-16"><SheetTitle>{t("filters")}</SheetTitle></SheetHeader>
             <div className="min-h-0 overflow-y-auto overscroll-contain px-4 py-5">{panel}</div>
             <div className="flex shrink-0 flex-wrap items-center gap-3 border-t px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              {active.length > 0 && reset}
+              {reset(!active.length)}
               <SheetClose className={cn(buttonVariants({ size: "lg" }), "ms-auto flex-1")}>{show}</SheetClose>
             </div>
           </SheetContent>
@@ -284,25 +320,34 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
           onClick={() => openProblem && !filters.openNowOnly ? setHoursNote(true) : changeFilters({ ...filters, openNowOnly: !filters.openNowOnly })}>{t("open")}</Toggle>
         {hasLocal && <Toggle pressed={localOnly} onClick={() => changeFilters({ ...filters, brandIds: localOnly ? [] : ["independent"] })}>{t("localShops")}</Toggle>}
       </div>
-      {openProblem && <p id="open-now-note" role="status" className={cn("mt-1.5 text-sm leading-snug text-muted-foreground", !hoursNote && "sr-only")}>{openProblem}</p>}
-      {active.length > 0 && <div className="mt-1.5 flex flex-wrap items-center gap-x-2">
-        <ul className="contents">
-          {active.map(({ name, without }) => <li key={name}>
-            <button type="button" aria-label={t("removeFilter", { name })} onClick={() => changeFilters({ ...filters, ...without })} className="press group/chip relative inline-flex min-h-9 items-center text-sm after:absolute after:-inset-y-1 after:inset-x-0">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 group-hover/chip:bg-track">{name}<X aria-hidden className="size-3.5 text-muted-foreground" /></span>
+    </div>
+  );
+  const onMap = view === "map";
+  const summary = (
+    <div className={cn("site-gutter pb-1 lg:border-b", onMap && "max-lg:[@media(max-height:500px)]:ms-auto max-lg:[@media(max-height:500px)]:shrink-0 max-lg:[@media(max-height:500px)]:pb-0")}>
+      {openProblem && <p id="open-now-note" hidden>{openProblem}</p>}
+      {/* The region is there before its words are, so that pressing the button is answered aloud too. */}
+      <p role="status" className={cn("text-sm leading-snug text-muted-foreground not-empty:pb-1", onMap && "max-lg:[@media(max-height:500px)]:hidden")}>{hoursNote ? openProblem : null}</p>
+      {active.length > 0 && <div className={cn("flex items-center gap-x-2 lg:flex-wrap", onMap && "max-lg:[@media(max-height:500px)]:hidden")}>
+        <ul className="flex min-w-0 gap-x-2 overflow-x-auto [scrollbar-width:none] lg:contents">
+          {active.map(({ name, without }) => <li key={name} className="shrink-0">
+            <button type="button" aria-label={t("removeFilter", { name })} onClick={() => changeFilters({ ...filters, ...without })} className="press group/chip relative inline-flex min-h-9 items-center text-sm outline-offset-[-2px]! after:absolute after:-inset-y-1 after:inset-x-0">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 whitespace-nowrap group-hover/chip:bg-track">{name}<X aria-hidden className="size-3.5 text-muted-foreground" /></span>
             </button>
           </li>)}
         </ul>
         {/* An empty list has this button in its middle already. */}
-        {visible.length > 0 && reset}
+        {visible.length > 0 && reset()}
       </div>}
-      <div className="search-result-summary flex flex-wrap items-center gap-x-3">
-        <div role="status" aria-live="polite" className="min-w-0 flex-1 basis-32">
-          <h1 className="py-1.5 text-[0.9375rem] leading-snug font-medium text-pretty">{loading ? t("searchNearby") : error ? t("loadError") : areaLabel ? t("resultsNear", { count: visible.length, place: areaLabel }) : t("results", { count: visible.length })}</h1>
+      <div className="flex min-h-11 flex-wrap items-center gap-x-3">
+        <div className="min-w-0 flex-1 basis-32 py-1 leading-snug">
+          <div role="status" aria-live="polite"><h1 ref={heading} tabIndex={-1} className="text-[0.9375rem] font-medium text-pretty outline-none">{loading ? t("searchNearby") : error ? t("loadError") : areaLabel ? t("resultsNear", { count: visible.length, place: areaLabel }) : t("results", { count: visible.length })}</h1></div>
+          {/* Any other radius has a chip, which says it and takes it off again. */}
+          {filters.radiusMiles === DEFAULT_FILTERS.radiusMiles && <p className={cn("text-[0.8125rem] text-muted-foreground", onMap && "max-lg:[@media(max-height:500px)]:hidden")}>{t("withinDistance", { distance: formatWholeMiles(filters.radiusMiles, locale) })}</p>}
         </div>
         <div className="-me-3 ms-auto flex shrink-0 items-center">
           <Select value={filters.sort} onValueChange={value => changeFilters({ ...filters, sort: value as SortKey })}>
-            <SelectTrigger aria-label={t("sort")} className="border-transparent bg-transparent px-2 text-muted-foreground"><SelectValue>{value => t(value as SortKey)}</SelectValue></SelectTrigger>
+            <SelectTrigger aria-label={t("sort")} className={cn("border-transparent bg-transparent px-2 text-muted-foreground max-sm:gap-1.5 max-sm:px-1 max-sm:[&>svg:last-child]:hidden", onMap && "max-lg:hidden")}><ArrowDownWideNarrow aria-hidden className="size-4" /><SelectValue>{value => t(value as SortKey)}</SelectValue></SelectTrigger>
             <SelectContent align="end" alignItemWithTrigger={false} className="w-auto">
               {(Object.keys(SORT_LABELS) as SortKey[]).map(key => <SelectItem key={key} value={key}>{t(key)}</SelectItem>)}
             </SelectContent>
@@ -317,7 +362,7 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   const results = center && (
     <>
       <StoreList
-        stores={visible} loading={loading} error={error} arriving={arriving}
+        stores={visible} loading={loading} error={error} arriving={shown === false} fadeOpened={openState !== null}
         selectedId={selected} openIds={openIds} isLocal={isLocal}
         onPick={id => isDesktop ? select(id === selected ? null : id, "list") : toggleOpen(id)}
         onToggle={toggleOpen}
@@ -344,9 +389,9 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   );
 
   return (
-    <div className="flex h-dvh flex-col" onClickCapture={() => remember()}>
-      <header className="search-header relative z-30 shrink-0 border-b bg-background lg:flex lg:items-center lg:gap-6 lg:px-5 lg:pt-2! lg:pb-2">
-        <div className="search-header-row site-gutter flex items-center justify-between gap-2 py-1.5 lg:contents">
+    <div ref={page} className="flex h-dvh flex-col" onClickCapture={() => remember()}>
+      <header className={cn("search-header relative z-30 shrink-0 border-b bg-background", center && "lg:flex lg:items-center lg:gap-6 lg:px-5 lg:pt-2! lg:pb-2")}>
+        <div className={cn("search-header-row flex flex-wrap items-center justify-between gap-x-2 py-1.5", center ? "site-gutter lg:contents" : "page-width lg:py-2")}>
           <Wordmark />
           <div className="search-utilities -me-2 flex items-center lg:order-last lg:ms-auto lg:me-0">
             <LanguageSwitcher />
@@ -356,16 +401,20 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
         {center && <div className="search-mobile-location site-gutter pb-2.5 lg:max-w-xl lg:flex-1 lg:p-0"><LocationSearch onLocate={relocate} bias={center} /></div>}
       </header>
 
-      {!center ? <Start locating={locating} cities={cities} onLocate={relocate} /> : (
-        <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none lg:grid lg:grid-cols-[clamp(26rem,36vw,34rem)_1fr] lg:grid-rows-[auto_minmax(0,1fr)]">
-          {controls}
-          <div id="search-list" role={isDesktop ? undefined : "tabpanel"} aria-label={isDesktop ? undefined : t("list")} ref={list} onScroll={onScroll}
-            className={cn("search-list-panel scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-[env(safe-area-inset-left)]! lg:border-e", view === "map" && "max-lg:hidden")}>
-            {results}
+      {!center ? <Start locating={locating} cities={cities} picture={picture} onLocate={relocate} /> : (
+        <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none lg:grid lg:grid-cols-[clamp(26rem,36vw,34rem)_1fr] lg:grid-rows-[minmax(0,1fr)]">
+          <div ref={side} onScroll={onScroll} className={cn("group/side scroll-thin min-h-0 max-lg:overflow-y-auto max-lg:overscroll-contain max-lg:[@media(min-height:600px)]:scroll-pt-14 lg:flex lg:flex-col lg:border-e",
+            onMap ? "max-lg:max-h-1/2 max-lg:shrink-0 max-lg:[@media(max-height:500px)]:flex max-lg:[@media(max-height:500px)]:items-center max-lg:[@media(max-height:500px)]:*:min-w-0" : "max-lg:flex-1")}>
+            {filterBar}
+            {summary}
+            <div id="search-list" role={isDesktop ? undefined : "tabpanel"} aria-label={isDesktop ? undefined : t("list")} ref={list} onScroll={onScroll}
+              className={cn("search-list-panel scroll-thin px-[env(safe-area-inset-left)]! max-lg:border-t lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain", still && "[&_.day-bar-left]:animate-none!", onMap && "max-lg:hidden")}>
+              {results}
+            </div>
           </div>
           <div id="search-map" role={isDesktop ? undefined : "tabpanel"} aria-label={isDesktop ? undefined : t("map")}
-            className={cn("relative min-h-0 flex-1 bg-muted lg:col-start-2 lg:row-span-2 lg:row-start-1", view === "list" && "max-lg:hidden")}>
-            {(isDesktop || view === "map") && <MapBoundary><StoreMap
+            className={cn("relative min-h-0 flex-1 bg-muted max-lg:border-t", !onMap && "max-lg:hidden")}>
+            {(isDesktop || onMap) && <MapBoundary><StoreMap
               center={center} radiusMiles={filters.radiusMiles} stores={visible} selectedId={selected}
               onSelect={id => select(id, "map")}
               onSearchArea={place => { track("Search", { method: "map area" }); relocate(place); }}
@@ -384,19 +433,22 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   );
 }
 
-/** Before there is a place to search: one question, and some places to begin. */
-function Start({ locating, cities, onLocate }: { locating: boolean; cities: { name: string; href: string }[]; onLocate: (place: LatLng) => void }) {
+/** Before there is a place to search: one question, some places to begin, and where the stores are. */
+function Start({ locating, cities, picture, onLocate }: { locating: boolean; cities: { name: string; href: string }[]; picture?: ReactNode; onLocate: (place: LatLng) => void }) {
   const t = useTranslations("ui");
   return (
     <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto outline-none">
-      <div className="page-width page-body">
-        <h1 className="type-page">{t("startTitle")}</h1>
-        <p className="type-body mt-3 max-w-xl text-muted-foreground">{t("startBody")}</p>
-        <LocationSearch onLocate={onLocate} className="mt-5 max-w-xl" />
-        <p role="status" className="type-support mt-2.5 text-muted-foreground">{t(locating ? "startLocating" : "startNoLocation")}</p>
-        <ul className="mt-8 grid grid-cols-2 gap-x-8 sm:mt-10 lg:grid-cols-4">
-          {cities.map(({ name, href }) => <li key={href} className="border-t"><Link href={href} className="press flex min-h-12 items-center font-medium underline decoration-transparent underline-offset-4 hover:decoration-current"><bdi>{name}</bdi></Link></li>)}
-        </ul>
+      <div className="page-width page-body grid gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+        <div>
+          <h1 className="type-page">{t("startTitle")}</h1>
+          <p className="type-body mt-3 max-w-xl text-muted-foreground">{t("startBody")}</p>
+          <LocationSearch onLocate={onLocate} className="mt-5 max-w-xl" />
+          <p role="status" className="type-support mt-2.5 text-muted-foreground">{t(locating ? "startLocating" : "startNoLocation")}</p>
+          <ul className="mt-8 grid grid-cols-2 gap-x-8">
+            {cities.map(({ name, href }) => <li key={href} className="border-t"><Link href={href} className="press flex min-h-12 items-center font-medium underline decoration-transparent underline-offset-4 hover:decoration-current"><bdi>{name}</bdi></Link></li>)}
+          </ul>
+        </div>
+        {picture}
       </div>
     </main>
   );
