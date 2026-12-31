@@ -76,6 +76,14 @@ const nextConfig: NextConfig = {
       {source: "/stores/:slug([a-z0-9-]+)\\.md", destination: "/md/stores/:slug"},
     ];
   },
+  async redirects() {
+    // Preview pictures in links shared before December 31, 2026.
+    const locale = ":locale(en|es|zh-Hans|zh-Hant|tl|vi|ar)", image = ":image(opengraph-image|twitter-image)/:id*";
+    return [
+      { source: `/${locale}/goodwill/:slug([a-z0-9-]+)/${image}`, destination: "/og/:locale/goodwill/:slug.png", permanent: true },
+      { source: `/${locale}/${image}`, destination: "/og/:locale.png", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -4,7 +4,7 @@ import type {Example} from '@/lib/example-stores';
 import {directionsUrl, formatCurrency, formatDistance, formatPhone, safeWebsiteUrl} from '@/lib/format';
 import {formatDayHours, parseHours} from '@/lib/hours';
 import {closure, fullAddress, shortName} from '@/lib/listed-store';
-import {tidyPlace} from '@/lib/page-words';
+import {tidyPlace} from '@/lib/store-name';
 import {combinedRating, googleReviewsUrl, type ReviewProfile} from '@/lib/review-profiles';
 import {hasNeighborhoodBaseline} from '@/lib/scoring';
 import {SITE_URL} from '@/lib/seo';

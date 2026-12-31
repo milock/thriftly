@@ -28,8 +28,11 @@ export function LevelFigure({parts, total, label, number}: {
       <div className="relative w-9">
         <span className="absolute start-1 translate-y-1/2 type-section leading-none text-foreground" style={{bottom: `${total}%`}}>{number(Math.round(total))}</span>
       </div>
-      <div className="col-start-2 mt-2 flex gap-[3px] text-center type-support font-medium text-foreground">
-        {parts.map((part, i) => <span key={part.key} className="min-w-0" style={{flex: `${part.points} 0 0`}}>{number(i + 1)}</span>)}
+      <div className="@container col-start-2 mt-2">
+        {/* The narrow columns stand close together, so their numbers never outgrow the figure. */}
+        <div className="flex gap-[3px] text-center type-support text-[min(0.9375rem,9cqi)]! font-medium text-foreground">
+          {parts.map((part, i) => <span key={part.key} className="min-w-0" style={{flex: `${part.points} 0 0`}}>{number(i + 1)}</span>)}
+        </div>
       </div>
     </div>
   );

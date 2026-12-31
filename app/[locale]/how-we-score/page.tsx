@@ -182,7 +182,7 @@ export default async function MethodologyPage({params}: Props) {
           <h2 className="type-section">{t('planTitle')}</h2>
           <div>
             <p className="max-w-[60ch] type-body">{t('planBody')}</p>
-            <Link href="/search" className={buttonVariants({variant: 'brand', size: 'lg', className: 'mt-5 h-auto min-h-11 max-w-full whitespace-normal py-2 text-center'})}>{ui('launch')}</Link>
+            <Link href="/search" className={buttonVariants({variant: 'brand', size: 'lg', className: 'mt-5'})}>{ui('launch')}</Link>
           </div>
         </section>
       </main>

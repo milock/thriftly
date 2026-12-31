@@ -8,7 +8,7 @@ import { matchesBrands } from "@/lib/brands";
 import { confirmedPlaceIds, parseGooglePlaceRegistry } from "@/lib/google-place-registry";
 import { currentCorroborations, parseCorroborationRegistry, type StoreCorroboration } from "@/lib/osm-corroboration";
 import { parseStoreClosures } from "@/lib/store-closures";
-import { tidyStoreName } from "@/lib/store-name";
+import { tidyPlace, tidyStoreName } from "@/lib/store-name";
 import { parseStoreHoursText } from "@/lib/hours-source";
 
 // The bundled, pre-scored national store dataset (built by the weekly job from
@@ -64,7 +64,7 @@ function published(): {open: ScoredStore[]; closed: ScoredStore[]} {
   const corroborated = currentCorroborations(dataset().stores, corroborations);
   const all = dataset().stores.flatMap((candidate): ScoredStore[] => {
     // Identity checks above read the operator's spelling. People see the tidy one.
-    const store = {...withHours(candidate, corroborated.get(candidate.id)), name: tidyStoreName(candidate.name)};
+    const store = {...withHours(candidate, corroborated.get(candidate.id)), name: tidyStoreName(candidate.name), ...(candidate.locality ? {locality: tidyPlace(candidate.locality)} : {})};
     const googlePlaceId = ids.get(store.id);
     if (googlePlaceId) return [{...store, googlePlaceId, identityBasis: 'google' as const}];
     return corroborated.has(store.id) ? [{...store, identityBasis: 'openstreetmap' as const}] : [];
@@ -111,10 +111,14 @@ export async function locateStoresFresh(
 
 /** Deterministic local data only: safe for indexability checks and sitemaps. */
 export function locateBundledStores(center: LatLng, radiusMiles: number, brandIds: readonly string[] = []): ScoredStore[] {
+  // A degree of latitude is 69 miles. Most stores are ruled out by that alone, before any is copied.
+  const degrees = radiusMiles / 68;
   return nationalDataset()
-    .filter(s => matchesBrands(s, brandIds))
-    .map(s => ({...s, distanceMiles:haversineMiles(center,s.location)}))
-    .filter(s => s.distanceMiles <= radiusMiles)
+    .flatMap(s => {
+      if (Math.abs(s.location.lat - center.lat) > degrees || !matchesBrands(s, brandIds)) return [];
+      const distanceMiles = haversineMiles(center, s.location);
+      return distanceMiles <= radiusMiles ? [{...s, distanceMiles}] : [];
+    })
     .sort((a,b) => b.score.total-a.score.total);
 }
 

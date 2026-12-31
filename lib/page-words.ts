@@ -24,6 +24,7 @@ import {parseHours, summarizeWeek} from '@/lib/hours';
 import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {sitePage, tally, withHours, type SitePage} from '@/lib/site-page';
 import {storeLabel} from '@/lib/store-link';
+import {tidyPlace} from '@/lib/store-name';
 import {fitTitle} from '@/lib/title-width';
 import type {ScoredStore} from '@/lib/types';
 
@@ -67,8 +68,6 @@ function createWords(language: Locale) {
 /** Results show about this many letters of a description. */
 const LONGEST_DESCRIPTION = 165;
 
-/** Some records carry stray spaces and commas: "Chandler ", "6031 Lima Rd. ". */
-export const tidyPlace = (text = '') => text.replace(/\s+/g, ' ').replace(/^[ ,]+|[ ,]+$/g, '');
 /** "Suite 3" helps at the door, not in a title. */
 export const streetOnly = (street = '') => tidyPlace(street).replace(/,?\s+(?:(?:ste|suite|unit|apt|bldg|building|space|spc)\b\.?|#).*$/i, '');
 

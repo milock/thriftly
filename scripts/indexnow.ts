@@ -5,6 +5,8 @@
  *     Write a fingerprint of every data-driven page for the data in ./data.
  *   node --import tsx scripts/indexnow.ts changed <before.json> <after.json> [--dry-run]
  *     Submit every locale's URL for pages whose stores were added, removed or edited.
+ *   node --import tsx scripts/indexnow.ts dates
+ *     Update lib/page-dates.json, the dates in the sitemap, after a data change.
  *   node --import tsx scripts/indexnow.ts all [--dry-run]
  *     Submit every URL in the sitemap (first submission, or after a site-wide change).
  *
@@ -17,6 +19,7 @@ import {
   INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_KEY_LOCATION,
   changedPaths, indexNowBatches, localizedUrls, pageFingerprints,
 } from '../lib/indexnow';
+import {nextPageDates, serializePageDates, type PageDates} from '../lib/page-dates';
 
 const [mode, ...rest] = process.argv.slice(2);
 const dryRun = rest.includes('--dry-run');
@@ -72,6 +75,11 @@ if (mode === 'fingerprints' && files.length === 1) {
   const fingerprints = pageFingerprints();
   writeFileSync(files[0], JSON.stringify(fingerprints, null, 2) + '\n');
   console.log(`Wrote ${Object.keys(fingerprints).length} page fingerprints to ${files[0]}`);
+} else if (mode === 'dates' && !files.length) {
+  const file = 'lib/page-dates.json', before = JSON.parse(readFileSync(file, 'utf8')) as PageDates;
+  const after = nextPageDates(before, pageFingerprints(), new Date().toISOString().slice(0, 10));
+  writeFileSync(file, serializePageDates(after));
+  console.log(`${Object.keys(after).filter(path => after[path] !== before[path] && after[path][0] !== before[path]?.[0]).length} page dates moved`);
 } else if (mode === 'changed' && files.length === 2) {
   const read = (file: string) => JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
   const paths = changedPaths(read(files[0]), read(files[1]));
@@ -80,7 +88,7 @@ if (mode === 'fingerprints' && files.length === 1) {
 } else if (mode === 'all') {
   await submit(sitemap().map(entry => entry.url));
 } else {
-  console.error('Usage: indexnow.ts fingerprints <out.json> | changed <before.json> <after.json> [--dry-run] | all [--dry-run]');
+  console.error('Usage: indexnow.ts fingerprints <out.json> | dates | changed <before.json> <after.json> [--dry-run] | all [--dry-run]');
   process.exitCode = 2;
 }
 }

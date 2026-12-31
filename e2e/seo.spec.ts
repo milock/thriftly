@@ -66,6 +66,7 @@ test('sitemap has no deploy-time dates and unknown cities are real 404s',async({
   const txt=await request.get('/sitemap.txt');expect(txt.status()).toBe(200);expect(txt.headers()['content-type']).toContain('text/plain');
   expect((await txt.text()).split('\n')).toContain('https://www.thriftly.xyz/how-we-score');
   expect((await request.get('/goodwill/unknown-city-zz')).status()).toBe(404);
+  expect((await request.get('/unknown-file.txt')).status()).toBe(404);
 });
 test('the home page shows the title written for search results',async({page})=>{
   await page.goto('/');

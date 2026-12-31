@@ -1,7 +1,7 @@
 import {getBrand, storeBrandId} from '@/lib/brands';
 import {parseHours} from '@/lib/hours';
 import {safeWebsiteUrl} from '@/lib/format';
-import {tidyPlace} from '@/lib/page-words';
+import {tidyPlace} from '@/lib/store-name';
 import {SITE_URL} from '@/lib/seo';
 import {allBundledStores} from '@/lib/locate';
 import {hasStorePage, storeSlug} from '@/lib/store-link';
