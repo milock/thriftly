@@ -1,10 +1,30 @@
+# One combined pull request a month for routine updates, so they do not pile up.
+# Security fixes still arrive as soon as they are published.
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: /
+    directories:
+      - /
+      - /services/store-data
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 5
+    # Leave a week for a bad release to be noticed and withdrawn.
+    cooldown:
+      default-days: 7
+    groups:
+      routine:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
