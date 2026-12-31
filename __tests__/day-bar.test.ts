@@ -1,10 +1,11 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {NextIntlClientProvider} from 'next-intl';
 import {readFileSync} from 'node:fs';
 import {DayBar} from '@/components/day-bar';
-import {dayScale, neverCloses, position, storeDay, usualDay, weekScale} from '@/lib/day-bar';
+import * as clock from '@/lib/use-current-minute';
+import {dayScale, neverCloses, position, spanTimes, storeDay, usualDay, weekScale} from '@/lib/day-bar';
 import {parseHours, type Week} from '@/lib/hours';
 
 const zone = 'America/New_York';
@@ -70,15 +71,36 @@ describe('store day', () => {
   });
 });
 
-describe('prerendered day bar', () => {
+describe('day bar', () => {
   const messages = Object.fromEntries(['ui', 'store'].map(name => [name, JSON.parse(readFileSync(`messages/${name}/en.json`, 'utf8'))]));
   const provider = {locale: 'en', messages, timeZone: 'UTC'} as Parameters<typeof NextIntlClientProvider>[0];
-  const render = (hours?: string) => renderToStaticMarkup(createElement(NextIntlClientProvider, provider, createElement(DayBar, {hours, timezone: zone})));
+  const render = (hours?: string, now: Date | null = null, props = {}) => {
+    const mock = vi.spyOn(clock, 'useCurrentMinute').mockReturnValue(now);
+    const html = renderToStaticMarkup(createElement(NextIntlClientProvider, provider, createElement(DayBar, {hours, timezone: zone, ...props})));
+    mock.mockRestore();
+    return html;
+  };
+  const words = (...args: Parameters<typeof render>) => render(...args).match(/<p[^>]*>(.*?)<\/p>/)![1].replace(/<[^>]+>/g, '');
   it('gives the week in words and the usual day in grey', () => {
     const html = render('Mo-Sa 09:00-21:00; Su 10:00-18:00');
     expect(html).toContain('Mon–Sat 9 AM–9 PM, Sun 10 AM–6 PM');
     expect(html).toContain('data-day-bar="usual"');
     expect(html).not.toMatch(/bg-brand|data-now|Open until|Closed now/);
+  });
+  it('gives the usual hours on a holiday, and opens nothing', () => {
+    const eve = new Date('2026-12-31T19:00:00Z');
+    expect(words('Mo-Sa 09:00-21:00', eve)).toBe('Usually 9 AM–9 PM. Holiday hours may differ');
+    expect(words('Fr-Su 10:00-17:00', eve)).toBe('Usually closed today. Holiday hours may differ');
+    expect(words('24/7', eve)).toBe('Usually open 24 hours. Holiday hours may differ');
+    expect(render('Mo-Sa 09:00-21:00', eve)).not.toContain('bg-brand');
+  });
+  it('still says closed the night before a holiday, without a time for tomorrow', () => {
+    expect(words('Mo-Sa 09:00-21:00', new Date('2026-12-31T03:00:00Z'))).toBe('Closed now');
+  });
+  it('puts both times of a short day in one label', () => {
+    expect(spanTimes([[540, 720], [780, 1080]], 'en')).toBe('9 AM–12 PM & 1 PM–6 PM');
+    expect(render('Mo-Su 16:00-20:00', thursday('12:00'), {size: 'card'})).toContain('4 PM–8 PM');
+    expect(render('Mo-Su 09:00-21:00', thursday('12:00'), {size: 'card'})).not.toContain('9 AM–9 PM');
   });
   it('draws no bar when the hours are unknown', () => {
     const html = render('call us');

@@ -1,4 +1,4 @@
-import {openStatus, storeClock, type Interval, type OpenStatus, type Week} from '@/lib/hours';
+import {clockTime, openStatus, storeClock, type Interval, type OpenStatus, type Week} from '@/lib/hours';
 import {holidayHoursLikely} from '@/lib/store-status';
 
 /** The part of the day a bar draws, in minutes from midnight. */
@@ -51,7 +51,7 @@ export type StoreDay = {
   spans: Interval[];
   /** Minutes past midnight at the store, or null while that is unknown. */
   now: number | null;
-  /** What the words say. Null when the weekly hours cannot answer, so the words give the week instead. */
+  /** When the store next closes or opens. Null when the weekly hours cannot say: on a holiday, before one, or without a clock. */
   status: OpenStatus | null;
 };
 
@@ -70,6 +70,11 @@ export function storeDay(week: Week, now: Date | null, timezone?: string): Store
   // A shop listed until midnight that opens again at 0:00 has not closed in between.
   const after = status.closesAt === 1440 ? week[(clock.day + 1) % 7].find(([start]) => start === 0) : undefined;
   return {state: 'open', spans, now: clock.minutes, status: {open: true, closesAt: after && after[1] < 1440 ? after[1] : status.closesAt}};
+}
+
+/** "9 AM–12 PM & 1 PM–6 PM" */
+export function spanTimes(spans: readonly Interval[], locale: string): string {
+  return spans.map(([start, end]) => `${clockTime(start, locale)}–${clockTime(end, locale)}`).join(' & ');
 }
 
 /** Open around the clock on every day. */

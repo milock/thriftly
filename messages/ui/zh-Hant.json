@@ -24,6 +24,9 @@
   "closedDay": "休息",
   "hoursNotListed": "未收錄營業時間，出發前請與門市確認。",
   "holidayHours": "今天是節假日，營業時間可能不同",
+  "holidayUsual": "平時 {hours}，<note>節假日可能不同</note>",
+  "holidayUsuallyClosed": "按平時安排今天休息，<note>節假日可能不同</note>",
+  "holidayUsuallyAllDay": "平時 24 小時營業，<note>節假日可能不同</note>",
   "usualHours": "平時營業時間",
   "today": "今天",
   "closedNow": "現已打烊",
@@ -110,7 +113,6 @@
   "mapStores": "{n, plural, other {{count} 家門市}}",
   "mapOpen": "{n, plural, =0 {目前沒有門市營業} other {{count} 家正在營業}}",
   "mapRest": "{n, plural, other {{count} 家已打烊或未收錄營業時間}}",
-  "mapRestKey": "已打烊或未收錄營業時間",
   "footerBrowse": "瀏覽",
   "footerAbout": "關於"
 }

@@ -24,6 +24,9 @@
   "closedDay": "đóng cửa",
   "hoursNotListed": "Chưa có giờ mở cửa. Hãy hỏi cửa hàng trước khi đi.",
   "holidayHours": "Hôm nay là ngày lễ, giờ mở cửa có thể khác",
+  "holidayUsual": "Thường mở cửa {hours}. <note>Ngày lễ có thể khác</note>",
+  "holidayUsuallyClosed": "Hôm nay thường đóng cửa. <note>Ngày lễ có thể khác</note>",
+  "holidayUsuallyAllDay": "Thường mở cửa 24 giờ. <note>Ngày lễ có thể khác</note>",
   "usualHours": "Giờ thường lệ",
   "today": "Hôm nay",
   "closedNow": "Hiện đã đóng cửa",
@@ -110,7 +113,6 @@
   "mapStores": "{n, plural, other {{count} cửa hàng}}",
   "mapOpen": "{n, plural, =0 {Hiện không có cửa hàng nào mở cửa} other {{count} cửa hàng đang mở cửa}}",
   "mapRest": "{n, plural, other {{count} cửa hàng đã đóng cửa hoặc chưa có giờ mở cửa}}",
-  "mapRestKey": "Đã đóng cửa hoặc chưa có giờ mở cửa",
   "footerBrowse": "Khám phá",
   "footerAbout": "Giới thiệu"
 }

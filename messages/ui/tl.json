@@ -24,6 +24,9 @@
   "closedDay": "sarado",
   "hoursNotListed": "Walang nakalistang oras. Magtanong muna sa tindahan bago pumunta.",
   "holidayHours": "Maaaring iba ang oras ngayong holiday",
+  "holidayUsual": "Karaniwang {hours}. <note>Maaaring iba ang oras ngayong holiday</note>",
+  "holidayUsuallyClosed": "Karaniwang sarado ngayong araw. <note>Maaaring iba ang oras ngayong holiday</note>",
+  "holidayUsuallyAllDay": "Karaniwang bukas nang 24 oras. <note>Maaaring iba ang oras ngayong holiday</note>",
   "usualHours": "Karaniwang oras",
   "today": "Ngayon",
   "closedNow": "Sarado ngayon",
@@ -110,7 +113,6 @@
   "mapStores": "{n, plural, other {{count} tindahan}}",
   "mapOpen": "{n, plural, =0 {Walang bukas sa ngayon} other {{count} ang bukas ngayon}}",
   "mapRest": "{n, plural, other {{count} ang sarado o walang nakalistang oras}}",
-  "mapRestKey": "Sarado o walang nakalistang oras",
   "footerBrowse": "Tingnan",
   "footerAbout": "Tungkol dito"
 }
