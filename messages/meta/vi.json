@@ -103,15 +103,17 @@
   },
   "tail": "Địa chỉ, số điện thoại và chỉ đường.",
   "share": {
-    "home": "Tìm cửa hàng đồ cũ gần bạn",
-    "all": "Cửa hàng đồ cũ theo thành phố",
-    "cityAll": "Cửa hàng đồ cũ gần {place}",
+    "home": "Tìm cửa hàng đồ\u00a0cũ gần bạn",
+    "all": "Cửa hàng đồ\u00a0cũ theo thành phố",
+    "cityAll": "Cửa hàng đồ\u00a0cũ gần {place}",
     "cityBrand": "{brand} gần {place}",
     "state": "Cửa hàng Goodwill tại {place}",
-    "independent": "Cửa hàng đồ cũ độc lập gần {place}",
+    "independent": "Cửa hàng đồ\u00a0cũ độc lập gần {place}",
     "stores": "{count, number} cửa hàng",
     "country": "{count, number} cửa hàng tại Mỹ",
     "within": "{count, number} cửa hàng trong vòng {radius, number} dặm",
-    "usualHours": "Giờ mở cửa thường lệ"
+    "usualHours": "Giờ mở cửa thường lệ",
+    "closedForGood": "Đã đóng cửa vĩnh viễn",
+    "closedForNow": "Tạm thời đóng cửa"
   }
 }

@@ -116,6 +116,8 @@
     "stores": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}}",
     "country": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} في الولايات المتحدة",
     "within": "{count, plural, zero {# متجر} one {متجر واحد} two {متجران} few {# متاجر} many {# متجرًا} other {# متجر}} ضمن {radius, number} ميل",
-    "usualHours": "ساعات العمل المعتادة"
+    "usualHours": "ساعات العمل المعتادة",
+    "closedForGood": "مغلق نهائيًا",
+    "closedForNow": "مغلق مؤقتًا"
   }
 }

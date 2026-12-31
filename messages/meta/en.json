@@ -115,6 +115,8 @@
     "stores": "{count, plural, one {# store} other {# stores}}",
     "country": "{count, number} stores across the US",
     "within": "{count, plural, one {# store} other {# stores}} within {radius, number} miles",
-    "usualHours": "Usual hours"
+    "usualHours": "Usual hours",
+    "closedForGood": "Permanently closed",
+    "closedForNow": "Temporarily closed"
   }
 }

@@ -3,15 +3,15 @@ import {join} from 'node:path';
 import type {ReactNode} from 'react';
 import {ImageResponse} from 'next/og';
 import {isLocale, type Locale} from '@/i18n/routing';
-import {isArabic, shapeArabic} from '@/lib/arabic-shape';
 import {position, weekScale} from '@/lib/day-bar';
 import {COUNTRY, dotPath, fitFrame, projectCountry, spread, type Point} from '@/lib/dot-map';
 import {clockTime, parseHours, type Week} from '@/lib/hours';
 import {allBundledStores} from '@/lib/locate';
-import {metaTranslator, streetOnly} from '@/lib/page-words';
+import {metaTranslator, streetOnly, tidyPlace} from '@/lib/page-words';
 import type {SitePage} from '@/lib/site-page';
 import {storeBrandId} from '@/lib/brands';
 import {storeLabel} from '@/lib/store-link';
+import {leading, lineWidth, oneLine, readFace, setParts, tracking, type Face, type Part} from '@/lib/text-lines';
 import type {LatLng, ScoredStore} from '@/lib/types';
 
 /**
@@ -24,42 +24,39 @@ export const LINK_IMAGE = {width: 1200, height: 630} as const;
 // globals.css tokens, light theme. The renderer reads no CSS variables and no oklch.
 const PAPER = '#fafafa', INK = '#18181b', QUIET = '#63636b', TRACK = '#e6e6e9', DOT = '#c9c9ce', RING = '#dcdce0';
 const PAD = 64;
+/** What is left above the mark and a clear gap. */
+export const WORDS_HEIGHT = LINK_IMAGE.height - PAD * 2 - 44 - 40;
 
 // Each path is written out in full. The build reads them here to ship the files with the route.
-const geist = () => readFileSync(join(process.cwd(), 'node_modules/geist/dist/fonts/geist-sans/Geist-SemiBold.ttf'));
-/** Geist has no Arabic or Chinese. These hold only the letters of the words below (lib/link-image-fonts/README). */
-const SCRIPT_FONT: Partial<Record<Locale, () => Buffer>> = {
+const FONT_FILES = {
+  latin: () => readFileSync(join(process.cwd(), 'lib/link-image-fonts/latin.ttf')),
   ar: () => readFileSync(join(process.cwd(), 'lib/link-image-fonts/arabic.ttf')),
   'zh-Hans': () => readFileSync(join(process.cwd(), 'lib/link-image-fonts/chinese-simplified.ttf')),
   'zh-Hant': () => readFileSync(join(process.cwd(), 'lib/link-image-fonts/chinese-traditional.ttf')),
 };
-
-/** Words that wrap. Arabic runs from the right, word by word, with each word already joined. */
-function Words({children, size, color = INK, tight = false}: {children: string; size: number; color?: string; tight?: boolean}) {
-  const style = {fontSize: size, color, lineHeight: tight ? 1.08 : 1.25, letterSpacing: tight ? -size * 0.03 : -size * 0.01};
-  if (!isArabic(children)) return <div style={{display: 'flex', ...style}}>{children}</div>;
-  return <div style={{display: 'flex', flexDirection: 'row-reverse', flexWrap: 'wrap', alignItems: 'baseline', columnGap: size * 0.26, ...style, letterSpacing: 0, lineHeight: 1.3}}>
-    {children.split(' ').map((word, i) => <div key={i} style={{display: 'flex'}}>{shapeArabic(word)}</div>)}
-  </div>;
+const fonts = new Map<string, {data: Buffer; face: Face}>();
+/** Geist with the letters of the language's own words added (lib/link-image-fonts/README.txt). */
+export function linkImageFont(locale: Locale): {data: Buffer; face: Face} {
+  const name = locale === 'ar' || locale === 'zh-Hans' || locale === 'zh-Hant' ? locale : 'latin', known = fonts.get(name);
+  if (known) return known;
+  const data = FONT_FILES[name](), font = {data, face: readFace(data)};
+  fonts.set(name, font);
+  return font;
 }
+
+/** One line in a box of its true width, so the edge of a line that runs from the right is straight. */
+function Line({face, children, size, color = INK, tight = false}: {face: Face; children: string; size: number; color?: string; tight?: boolean}) {
+  return <div style={{display: 'flex', flexShrink: 0, whiteSpace: 'nowrap', width: Math.ceil(lineWidth(face, children, tight) * size), height: Math.round(size * leading(children, tight)), fontSize: size, color, lineHeight: leading(children, tight), letterSpacing: tracking(children, tight) * size}}>{children}</div>;
+}
+
+/** A brand's name is not broken, except after a slash. */
+const unbroken = (name: string) => name.replace(/(?<!\/) /g, '\u00a0');
 
 /** The part that changes from page to page is ink, the sentence around it is quiet. */
-function Heading({text, name, size, rtl}: {text: string; name: string; size: number; rtl: boolean}) {
+function heading(text: string, name: string): Part[] {
   const [before = '', after = ''] = text.split('\u0001').map(part => part.trim());
-  return <div style={{display: 'flex', flexDirection: 'column', gap: 6, alignItems: rtl ? 'flex-end' : 'flex-start'}}>
-    {before && <Words size={56} color={QUIET} tight>{before}</Words>}
-    <Words size={size} tight>{name}</Words>
-    {after && <Words size={56} color={QUIET} tight>{after}</Words>}
-  </div>;
-}
-
-/** As large as fits: on one line if that stays large, otherwise wrapped with its longest word on one line. */
-function nameSize(name: string, column: number, most = 92): number {
-  // Chinese letters are square and break anywhere, so a heading with them stays on one line sooner.
-  if (/[\u4e00-\u9fff]/.test(name) && column / name.length >= 48) return Math.round(Math.min(most, column / name.length));
-  const oneLine = column / (name.length * 0.56), longest = Math.max(...name.split(' ').map(word => word.length));
-  if (oneLine >= 60) return Math.round(Math.min(most, oneLine));
-  return Math.round(Math.max(44, Math.min(most * (name.length > 40 ? 0.62 : name.length > 24 ? 0.8 : 0.92), column / (longest * 0.58))));
+  const around = {most: 56, least: 46, wrapped: 54, color: QUIET, tight: true, space: 6};
+  return [...(before ? [{text: before, ...around}] : []), {text: name, most: 92, least: 72, wrapped: 82, tight: true, space: 6}, ...(after ? [{text: after, ...around}] : [])];
 }
 
 /** app/icon.svg. */
@@ -67,10 +64,10 @@ function Pin({size, corner = 8}: {size: number; corner?: number}) {
   return <svg width={size} height={size} viewBox="0 0 32 32"><rect width="32" height="32" rx={corner} fill={INK}/><path d="M16 7c-3.314 0-6 2.6-6 5.8 0 4.05 4.78 9.2 5.55 10.01a.62.62 0 0 0 .9 0C17.22 22 22 16.85 22 12.8 22 9.6 19.314 7 16 7Z" fill="#fff"/><circle cx="16" cy="12.7" r="2.1" fill={INK}/></svg>;
 }
 
-function Mark() {
-  return <div style={{display: 'flex', alignItems: 'center', gap: 14, fontSize: 34, color: INK, letterSpacing: -0.6}}>
+function Mark({face}: {face: Face}) {
+  return <div style={{display: 'flex', alignItems: 'center', gap: 14}}>
     <Pin size={44}/>
-    Thriftly
+    <Line face={face} size={34}>Thriftly</Line>
   </div>;
 }
 
@@ -80,12 +77,17 @@ export function logoImage(): ImageResponse {
 }
 
 /** Words on the reading side, the picture on the other, bleeding off the edge. */
-function Frame({rtl, words, picture, column}: {rtl: boolean; words: ReactNode[]; picture: ReactNode; column: number}) {
-  return <div style={{display: 'flex', width: '100%', height: '100%', background: PAPER, color: INK, fontFamily: 'Geist, Script', fontWeight: 600, position: 'relative', textAlign: rtl ? 'right' : 'left'}}>
+function Frame({face, rtl, words, picture, column}: {face: Face; rtl: boolean; words: Part[]; picture: ReactNode; column: number}) {
+  const side = rtl ? 'flex-end' : 'flex-start';
+  return <div style={{display: 'flex', width: '100%', height: '100%', background: PAPER, color: INK, fontFamily: 'Preview', fontWeight: 600, position: 'relative'}}>
     {picture}
-    <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: rtl ? 'flex-end' : 'flex-start', position: 'absolute', top: PAD, bottom: PAD, width: column, ...(rtl ? {right: PAD} : {left: PAD})}}>
-      <div style={{display: 'flex', flexDirection: 'column', gap: 26, width: '100%', alignItems: rtl ? 'flex-end' : 'flex-start'}}>{words.map((part, i) => <div key={i} style={{display: 'flex'}}>{part}</div>)}</div>
-      <Mark/>
+    <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'space-between', alignItems: side, position: 'absolute', top: PAD, bottom: PAD, width: column, ...(rtl ? {right: PAD} : {left: PAD})}}>
+      <div style={{display: 'flex', flexDirection: 'column', alignItems: side}}>
+        {setParts(face, words, column, WORDS_HEIGHT).map(({lines, size, color, tight, space}, i) => <div key={i} style={{display: 'flex', flexDirection: 'column', flexShrink: 0, alignItems: side, marginTop: i ? space : 0}}>
+          {lines.map((line, n) => <Line key={n} face={face} size={size} color={color} tight={tight}>{line}</Line>)}
+        </div>)}
+      </div>
+      <Mark face={face}/>
     </div>
   </div>;
 }
@@ -135,21 +137,24 @@ type Row = {days: string; hours: string; spans: Week[number]};
 function weekRows(week: Week, locale: Locale): Row[] {
   const {ui} = metaTranslator(locale), names = ui.weekdaysShort.split(' '), rows: (Row & {first: number; last: number})[] = [];
   week.forEach((spans, day) => {
-    const hours = !spans.length ? ui.closedDay.charAt(0).toLocaleUpperCase(locale) + ui.closedDay.slice(1) : spans[0][0] === 0 && spans[0][1] === 1440 ? ui.allDay : spans.map(([start, end]) => `${clockTime(start, locale)}–${clockTime(end, locale)}`).join(', ');
+    const hours = !spans.length ? ui.closedDay.charAt(0).toLocaleUpperCase(locale) + ui.closedDay.slice(1) : spans[0][0] === 0 && spans[0][1] === 1440 ? ui.allDay : spans.map(([start, end]) => `${clockTime(start, locale)}–${clockTime(end, locale)}`).join(locale === 'ar' ? '، ' : ', ');
     const last = rows.at(-1);
     if (last?.hours === hours) last.last = day; else rows.push({days: '', hours, spans, first: day, last: day});
   });
   return rows.map(({first, last, hours, spans}) => ({days: first === last ? names[first] : locale === 'ar' ? `${names[first]} – ${names[last]}` : `${names[first]}–${names[last]}`, hours, spans}));
 }
 
-function weekPicture(week: Week, locale: Locale, rtl: boolean, width: number): ReactNode {
-  const {t} = metaTranslator(locale), rows = weekRows(week, locale), scale = weekScale(week), roomy = rows.length <= 3;
-  const text = roomy ? 38 : rows.length <= 5 ? 30 : 25, bar = roomy ? 20 : 12;
-  return <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: roomy ? 38 : rows.length <= 5 ? 24 : 15, position: 'absolute', top: 0, bottom: 0, width, padding: '0 56px', background: '#ffffff', ...(rtl ? {left: 0, borderRight: `2px solid ${TRACK}`} : {right: 0, borderLeft: `2px solid ${TRACK}`})}}>
-    <Words size={28} color={QUIET}>{t('share.usualHours')}</Words>
+function weekPicture(face: Face, week: Week, locale: Locale, rtl: boolean, width: number): ReactNode {
+  const {t} = metaTranslator(locale), scale = weekScale(week), side = 56, between = 28;
+  const rows = weekRows(week, locale).map(row => ({...row, days: oneLine(row.days), hours: oneLine(row.hours)})), roomy = rows.length <= 3;
+  // The days and the hours share a line, and the longest pair sets the size of all of them.
+  const widest = Math.max(...rows.map(row => lineWidth(face, row.days) + lineWidth(face, row.hours)));
+  const text = Math.floor(Math.min(roomy ? 38 : rows.length <= 5 ? 30 : 25, (width - side * 2 - between) / widest)), bar = roomy ? 20 : 12;
+  return <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: roomy ? 38 : rows.length <= 5 ? 24 : 15, position: 'absolute', top: 0, bottom: 0, width, padding: `0 ${side}px`, background: '#ffffff', ...(rtl ? {left: 0, borderRight: `2px solid ${TRACK}`} : {right: 0, borderLeft: `2px solid ${TRACK}`})}}>
+    <div style={{display: 'flex', justifyContent: rtl ? 'flex-end' : 'flex-start'}}><Line face={face} size={28} color={QUIET}>{oneLine(t('share.usualHours'))}</Line></div>
     {rows.map((row, i) => <div key={i} style={{display: 'flex', flexDirection: 'column', gap: roomy ? 14 : 8}}>
-      <div style={{display: 'flex', flexDirection: rtl ? 'row-reverse' : 'row', justifyContent: 'space-between', alignItems: 'baseline'}}>
-        <Words size={text}>{row.days}</Words><Words size={text} color={row.spans.length ? INK : QUIET}>{row.hours}</Words>
+      <div style={{display: 'flex', flexDirection: rtl ? 'row-reverse' : 'row', justifyContent: 'space-between'}}>
+        <Line face={face} size={text}>{row.days}</Line><Line face={face} size={text} color={row.spans.length ? INK : QUIET}>{row.hours}</Line>
       </div>
       <div style={{display: 'flex', position: 'relative', height: bar, borderRadius: bar, background: TRACK}}>
         {row.spans.map(([start, end]) => { const from = position(start, scale); return <div key={start} style={{position: 'absolute', top: 0, bottom: 0, borderRadius: bar, background: INK, width: `${position(end, scale) - from}%`, ...(rtl ? {right: `${from}%`} : {left: `${from}%`})}}/>; })}
@@ -158,20 +163,38 @@ function weekPicture(week: Week, locale: Locale, rtl: boolean, width: number): R
   </div>;
 }
 
-function storeImage(store: ScoredStore, locale: Locale, rtl: boolean) {
-  const label = storeLabel(store), chain = !!storeBrandId(store), street = streetOnly(store.street);
-  const week = store.closure ? null : parseHours(store.openingHours), column = week ? 500 : 480;
-  const place = [store.locality, store.region].filter(Boolean).join(', ');
-  // Twenty shops share the chain's name. The street says which one this is.
-  const [first, second] = chain && street ? [label, street] : [street, label];
-  return <Frame rtl={rtl} column={column} words={[
-    <div key="store" style={{display: 'flex', flexDirection: chain ? 'column' : 'column-reverse', gap: 10, alignItems: rtl ? 'flex-end' : 'flex-start'}}>
-      {first && <Words size={chain ? 56 : 40} color={QUIET} tight>{first}</Words>}
-      <Words size={nameSize(second, column, 76)} tight>{second}</Words>
-    </div>,
-    <Words key="place" size={40} color={QUIET}>{place}</Words>,
-  ]} picture={week ? weekPicture(week, locale, rtl, 580) : areaPicture([store], {left: rtl ? 0 : 580, top: 0, width: 620, height: 630}, {center: store.location, radius: 5, around: around(store.location, 5)})}/>;
+/** What the image says beside its picture, and how wide that may be. */
+export function imageWords(page: SitePage, locale: Locale): {words: Part[]; column: number} {
+  const {t} = metaTranslator(locale);
+  if (page.kind === 'store') {
+    const {store} = page, label = storeLabel(store), street = streetOnly(store.street);
+    // Twenty shops share the chain's name. The street says which one this is.
+    const quiet = {color: QUIET, tight: true, space: 10}, loud = {most: 76, least: 58, wrapped: 64, tight: true, space: 10};
+    const names: Part[] = storeBrandId(store) && street
+      ? [{text: label, most: 56, least: 44, wrapped: 48, ...quiet}, {text: street, ...loud}]
+      : [{text: label, ...loud}, ...(street ? [{text: street, most: 40, least: 32, wrapped: 38, ...quiet}] : [])];
+    const place = [tidyPlace(store.locality), store.region].filter(Boolean).join(',\u00a0');
+    // A link to a closed shop must not read as an invitation.
+    const closed: Part[] = store.closure ? [{text: t(store.closure === 'permanent' ? 'share.closedForGood' : 'share.closedForNow'), most: 40, least: 30, wrapped: 38, space: 34}] : [];
+    return {words: [...names, {text: place, most: 40, least: 30, wrapped: 38, color: QUIET, space: 22}, ...closed], column: shownWeek(store) ? 500 : 480};
+  }
+  const count = page.stores.length;
+  if (page.kind === 'city' || page.kind === 'independent' || page.kind === 'state') {
+    // The state's letters stay with the last word of the city.
+    const place = page.kind === 'state' ? page.state.name : `${page.city.city},\u00a0${page.city.state}`;
+    const key = page.kind === 'city' ? page.brand ? 'cityBrand' : 'cityAll' : page.kind;
+    return {words: [
+      ...heading(t(`share.${key}`, {place: '\u0001', brand: page.kind === 'city' ? unbroken(page.brand?.name ?? '') : ''}), place),
+      {text: page.kind === 'state' ? t('share.stores', {count}) : t('share.within', {count, radius: page.city.radiusMiles}), most: 38, least: 30, wrapped: 36, color: QUIET, space: 26},
+    ], column: 540};
+  }
+  return {words: [
+    page.kind === 'brand' ? {text: page.brand.name, most: 84, least: 62, wrapped: 76, tight: true} : {text: t(page.kind === 'all' ? 'share.all' : 'share.home'), most: 62, least: 52, wrapped: 60, tight: true},
+    {text: t('share.country', {count}), most: 30, least: 26, wrapped: 30, color: QUIET, space: 26},
+  ], column: 430};
 }
+
+const shownWeek = (store: ScoredStore) => store.closure ? null : parseHours(store.openingHours);
 
 /** The corners of a square this many miles from a point. */
 const around = ({lat, lon}: LatLng, miles: number): LatLng[] => {
@@ -179,32 +202,19 @@ const around = ({lat, lon}: LatLng, miles: number): LatLng[] => {
   return [{lat: lat - up, lon: lon - side}, {lat: lat + up, lon: lon + side}];
 };
 
-function drawing(page: SitePage, locale: Locale, rtl: boolean) {
-  if (page.kind === 'store') return storeImage(page.store, locale, rtl);
-  const {t} = metaTranslator(locale), {stores} = page, count = stores.length;
-  if (page.kind === 'city' || page.kind === 'independent' || page.kind === 'state') {
-    const place = page.kind === 'state' ? page.state.name : `${page.city.city}, ${page.city.state}`, column = 540;
-    const key = page.kind === 'city' ? page.brand ? 'cityBrand' : 'cityAll' : page.kind;
-    const box = {left: rtl ? 0 : 590, top: 0, width: 610, height: 630};
-    return <Frame rtl={rtl} column={column} words={[
-      <Heading key="heading" rtl={rtl} text={t(`share.${key}`, {place: '\u0001', brand: page.kind === 'city' ? page.brand?.name ?? '' : ''})} name={place.replace(', ', ',\u00a0').replace(/,\u00a0(?!..$)/, ', ')} size={nameSize(place, column)}/>,
-      <Words key="count" size={38} color={QUIET}>{page.kind === 'state' ? t('share.stores', {count}) : t('share.within', {count, radius: page.city.radiusMiles})}</Words>,
-    ]} picture={page.kind === 'state' ? stores.length > 3 ? areaPicture(stores, box) : countryPicture(stores, {left: rtl ? 0 : 590, top: 122, width: 610, height: 386}) : areaPicture(stores, box, {center: page.center, radius: page.city.radiusMiles, around: around(page.center, page.city.radiusMiles)})}/>;
+function pagePicture(face: Face, page: SitePage, locale: Locale, rtl: boolean): ReactNode {
+  if (page.kind === 'store') {
+    const {store} = page, week = shownWeek(store);
+    return week ? weekPicture(face, week, locale, rtl, 580)
+      : areaPicture([store], {left: rtl ? 0 : 580, top: 0, width: 620, height: 630}, {center: store.location, radius: 5, around: around(store.location, 5)});
   }
-  const heading = page.kind === 'brand' ? page.brand.name : t(page.kind === 'all' ? 'share.all' : 'share.home'), column = 430;
-  return <Frame rtl={rtl} column={column} words={[
-    <Words key="heading" size={nameSize(heading, column, page.kind === 'brand' ? 84 : 62)} tight>{heading}</Words>,
-    <Words key="count" size={30} color={QUIET}>{t('share.country', {count})}</Words>,
-  ]} picture={countryPicture(page.stores, {left: rtl ? 20 : 500, top: 97, width: 680, height: 430})}/>;
+  const {stores} = page, box = {left: rtl ? 0 : 590, top: 0, width: 610, height: 630};
+  if (page.kind === 'state') return stores.length > 3 ? areaPicture(stores, box) : countryPicture(stores, {...box, top: 122, height: 386});
+  if (page.kind === 'city' || page.kind === 'independent') return areaPicture(stores, box, {center: page.center, radius: page.city.radiusMiles, around: around(page.center, page.city.radiusMiles)});
+  return countryPicture(stores, {left: rtl ? 20 : 500, top: 97, width: 680, height: 430});
 }
 
 export function linkImage(page: SitePage, locale: string): ImageResponse {
-  const language: Locale = isLocale(locale) ? locale : 'en', script = SCRIPT_FONT[language];
-  return new ImageResponse(drawing(page, language, language === 'ar'), {
-    ...LINK_IMAGE,
-    fonts: [
-      {name: 'Geist', data: geist(), weight: 600},
-      ...(script ? [{name: 'Script', data: script(), weight: 600 as const}] : []),
-    ],
-  });
+  const language: Locale = isLocale(locale) ? locale : 'en', {data, face} = linkImageFont(language), rtl = language === 'ar';
+  return new ImageResponse(<Frame face={face} rtl={rtl} {...imageWords(page, language)} picture={pagePicture(face, page, language, rtl)}/>, {...LINK_IMAGE, fonts: [{name: 'Preview', data, weight: 600}]});
 }

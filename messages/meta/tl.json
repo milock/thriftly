@@ -108,10 +108,12 @@
     "cityAll": "Mga thrift store malapit sa {place}",
     "cityBrand": "{brand} malapit sa {place}",
     "state": "Mga tindahan ng Goodwill sa {place}",
-    "independent": "Mga independiyenteng thrift store malapit sa {place}",
+    "independent": "Mga\u00a0independiyenteng thrift store malapit sa {place}",
     "stores": "{count, number} tindahan",
     "country": "{count, number} tindahan sa US",
     "within": "{count, number} tindahan sa loob ng {radius, number} milya",
-    "usualHours": "Karaniwang oras"
+    "usualHours": "Karaniwang oras",
+    "closedForGood": "Permanenteng sarado",
+    "closedForNow": "Pansamantalang sarado"
   }
 }

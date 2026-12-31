@@ -114,6 +114,8 @@
     "stores": "{count, number} 家门店",
     "country": "全美 {count, number} 家门店",
     "within": "{radius, number} 英里内 {count, number} 家门店",
-    "usualHours": "平时营业时间"
+    "usualHours": "平时营业时间",
+    "closedForGood": "已永久停业",
+    "closedForNow": "暂停营业"
   }
 }

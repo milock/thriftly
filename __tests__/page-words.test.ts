@@ -3,13 +3,17 @@ import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import sitemap from '@/app/sitemap';
 import {locales} from '@/i18n/routing';
-import {isArabic, shapeArabic} from '@/lib/arabic-shape';
+import {arabicLine, isArabic, shapeArabic} from '@/lib/arabic-shape';
+import {imageWords, linkImageFont, WORDS_HEIGHT} from '@/lib/link-image';
 import {nextPageDates, pageDate, serializePageDates} from '@/lib/page-dates';
 import {pageWords} from '@/lib/page-words';
 import {SITE_URL} from '@/lib/seo';
 import {SITEMAPS, sitemapPaths} from '@/lib/sitemap';
+import {sitePage} from '@/lib/site-page';
+import {lineWidth, setParts} from '@/lib/text-lines';
 import {TITLE_WIDTH, titleWidth} from '@/lib/title-width';
 import {storeSchema} from '@/lib/store-schema';
+import {storeSlug} from '@/lib/store-link';
 import {closedStoresWithPages} from '@/lib/store-pages';
 
 const messages = (locale: string, file = 'meta') => JSON.parse(readFileSync(join(process.cwd(), 'messages', file, `${locale}.json`), 'utf8'));
@@ -26,7 +30,7 @@ describe('words in search results', () => {
     expect(words.length).toBeGreaterThan(paths.length - 10);
     expect(new Set(words.map(word => word.title)).size).toBe(words.length);
     expect(new Set(words.map(word => word.description)).size).toBe(words.length);
-    for (const {title, description} of words) expect(title + description).not.toMatch(/undefined|NaN|null|\{|\}| {2}/);
+    for (const {title, description} of words) expect(title + description).not.toMatch(/undefined|NaN|null|\{|\}| {2}| [,:]/);
     // A few stores have a name and street that are too long in any order.
     expect(words.filter(word => titleWidth(word.title) > TITLE_WIDTH).length / words.length).toBeLessThan(0.02);
   }, 60_000);
@@ -63,35 +67,32 @@ describe('page dates', () => {
 });
 
 describe('share image letters', () => {
-  /** The characters a font file maps, read from its cmap table (format 4 or 12). */
-  function letters(file: string): Set<number> {
-    const data = readFileSync(join(process.cwd(), 'lib/link-image-fonts', file)), found = new Set<number>();
-    const tables = Array.from({length: data.readUInt16BE(4)}, (_, i) => 12 + i * 16);
-    const cmap = data.readUInt32BE(tables.find(at => data.toString('latin1', at, at + 4) === 'cmap')! + 8);
-    for (let i = 0; i < data.readUInt16BE(cmap + 2); i++) {
-      const at = cmap + data.readUInt32BE(cmap + 4 + i * 8 + 4), format = data.readUInt16BE(at);
-      if (format === 12) for (let g = 0; g < data.readUInt32BE(at + 12); g++) {
-        const group = at + 16 + g * 12;
-        for (let code = data.readUInt32BE(group); code <= data.readUInt32BE(group + 4); code++) found.add(code);
-      }
-      if (format === 4) {
-        const segments = data.readUInt16BE(at + 6) / 2;
-        for (let s = 0; s < segments; s++) {
-          const end = data.readUInt16BE(at + 14 + s * 2), start = data.readUInt16BE(at + 16 + (segments + s) * 2);
-          for (let code = start; code <= end && code !== 0xffff; code++) found.add(code);
-        }
-      }
-    }
-    return found;
-  }
-
-  it.each([['ar', 'arabic.ttf'], ['zh-Hans', 'chinese-simplified.ttf'], ['zh-Hant', 'chinese-traditional.ttf']])('has every letter the %s images use', (locale, file) => {
-    const ui = messages(locale, 'ui'), have = letters(file);
-    const words = [...Object.values<string>(messages(locale).share).map(text => text.replace(/\{\w+/g, '')), ui.weekdaysShort, ui.closedDay, ui.allDay, locale === 'ar' ? '٠١٢٣٤٥٦٧٨٩' : ''].join(' ').split(' ');
+  it.each(locales)('has every letter the %s images use', locale => {
+    const ui = messages(locale, 'ui'), {face} = linkImageFont(locale);
+    const words = [...Object.values<string>(messages(locale).share).map(text => text.replace(/\{\w+/g, '')), ui.weekdaysShort, ui.closedDay, ui.allDay, locale === 'ar' ? '٠١٢٣٤٥٦٧٨٩ ،' : ''].join(' ').split(' ');
     const drawn = words.map(word => isArabic(word) ? shapeArabic(word) : word).join('');
-    // Everything below U+0370 and general punctuation comes from Geist.
-    const missing = [...new Set(drawn)].filter(letter => letter.codePointAt(0)! >= 0x600 && !/[\u2000-\u206f]/.test(letter) && !have.has(letter.codePointAt(0)!));
-    expect(missing).toEqual([]);
+    expect([...new Set(drawn)].filter(letter => !face.has(letter))).toEqual([]);
+  });
+
+  // The longest sentences, the widest letters and both reading directions.
+  it.each(['es', 'zh-Hans', 'vi', 'ar'] as const)('keeps the words of every %s image inside their column and clear of the mark', locale => {
+    const {face} = linkImageFont(locale), wrong: string[] = [];
+    for (const path of [...paths, ...closedStoresWithPages().map(store => `/stores/${storeSlug(store)}`)]) {
+      const page = sitePage(path);
+      if (!page) continue;
+      const {words, column} = imageWords(page, locale), set = setParts(face, words, column, WORDS_HEIGHT);
+      const height = set.reduce((sum, part, i) => sum + part.height + (i ? part.space : 0), 0);
+      const wide = set.some(({lines, size, tight}) => lines.some(line => lineWidth(face, line, tight) * size > column + 1));
+      const blank = set.some(({lines}) => lines.some(line => [...line].some(letter => !face.has(letter))));
+      if (height > WORDS_HEIGHT || wide || blank || Math.min(...set.map(part => part.size)) < 24) wrong.push(path);
+    }
+    expect(wrong).toEqual([]);
+  }, 60_000);
+
+  it('keeps the order of a Latin name inside an Arabic line', () => {
+    const near = [shapeArabic('من'), shapeArabic('بالقرب')];
+    expect(arabicLine('Salvation Army بالقرب من'.split(' '))).toEqual([...near, 'Salvation', 'Army']);
+    expect(arabicLine('Savers / Value Village بالقرب من'.split(' '))).toEqual([...near, 'Savers', '/', 'Value', 'Village']);
   });
 
   it('joins Arabic letters and puts them in drawing order', () => {
@@ -100,6 +101,7 @@ describe('share image letters', () => {
     expect(shapeArabic('الاثنين')).toContain('\ufefb');
     expect(shapeArabic('26')).toBe('26');
     expect(shapeArabic('١٠:٠٠–١٨:٠٠')).toBe('١٨:٠٠–١٠:٠٠');
+    expect(shapeArabic('٩:٠٠–١٢:٣٠،')).toBe('،١٢:٣٠–٩:٠٠');
   });
 });
 

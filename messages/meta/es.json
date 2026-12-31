@@ -111,6 +111,8 @@
     "stores": "{count, plural, one {# tienda} other {# tiendas}}",
     "country": "{count, number} tiendas en EE. UU.",
     "within": "{count, plural, one {# tienda} other {# tiendas}} a menos de {radius, number} millas",
-    "usualHours": "Horario habitual"
+    "usualHours": "Horario habitual",
+    "closedForGood": "Cerrada definitivamente",
+    "closedForNow": "Cerrada temporalmente"
   }
 }
