@@ -8,17 +8,18 @@
  *   node --import tsx scripts/indexnow.ts dates
  *     Update lib/page-dates.json, the dates in the sitemap, after a data change.
  *   node --import tsx scripts/indexnow.ts all [--dry-run]
- *     Submit every URL in the sitemap (first submission, or after a site-wide change).
+ *     Submit every URL in the live sitemap (first submission, or after a site-wide change).
+ *     It reads the live site because most stores are in private storage, not in ./data.
  *
  * Before sending, it checks that the live key file serves the key, so a submission
  * never goes out before the deployment that carries the key (and the changes) is live.
  */
 import {appendFileSync, readFileSync, writeFileSync} from 'node:fs';
-import sitemap from '../app/sitemap';
 import {
   INDEXNOW_ENDPOINT, INDEXNOW_KEY, INDEXNOW_KEY_LOCATION,
-  changedPaths, indexNowBatches, localizedUrls, pageFingerprints,
+  changedPaths, indexNowBatches, localizedUrls, pageFingerprints, sitemapUrls,
 } from '../lib/indexnow';
+import {SITE_URL} from '../lib/seo';
 import {nextPageDates, serializePageDates, type PageDates} from '../lib/page-dates';
 
 const [mode, ...rest] = process.argv.slice(2);
@@ -42,6 +43,12 @@ async function liveKeyMatches(): Promise<boolean> {
     await new Promise(resolve => setTimeout(resolve, 30_000));
   }
   return false;
+}
+
+async function liveSitemap(): Promise<string[]> {
+  const response = await fetch(`${SITE_URL}/sitemap.txt`, {cache: 'no-store'});
+  if (!response.ok) throw new Error(`The live sitemap answered HTTP ${response.status}; nothing was submitted.`);
+  return sitemapUrls(await response.text());
 }
 
 async function submit(urls: string[]) {
@@ -86,7 +93,7 @@ if (mode === 'fingerprints' && files.length === 1) {
   if (paths.length) summary(`Changed pages: ${paths.slice(0, 50).join(', ')}${paths.length > 50 ? ` and ${paths.length - 50} more` : ''}`);
   await submit(localizedUrls(paths));
 } else if (mode === 'all') {
-  await submit(sitemap().map(entry => entry.url));
+  await submit(await liveSitemap());
 } else {
   console.error('Usage: indexnow.ts fingerprints <out.json> | dates | changed <before.json> <after.json> [--dry-run] | all [--dry-run]');
   process.exitCode = 2;

@@ -23,7 +23,7 @@ import {formatPhone} from '@/lib/format';
 import {parseHours, summarizeWeek} from '@/lib/hours';
 import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {sitePage, tally, type SitePage} from '@/lib/site-page';
-import {storeLabel} from '@/lib/store-link';
+import {shortStoreLabel, storeLabel} from '@/lib/store-link';
 import {tidyPlace} from '@/lib/store-name';
 import {fitTitle} from '@/lib/title-width';
 import type {ScoredStore} from '@/lib/types';
@@ -49,6 +49,14 @@ function createWords(language: Locale) {
     ui: UI[language],
     /** The longest wording of a title that is not cut off in results. */
     title: (key: string, values: Values) => fitTitle((t.raw(key) as string[]).map((_, i) => t(`${key}.${i}`, values))),
+    /**
+     * The same for a store with a shorter name to fall back on. Its hours or phone number matter
+     * more in results than its full name, so the wording without them comes last.
+     */
+    storeTitle: (key: string, names: readonly string[], place: string) => {
+      const wordings = names.map(store => (t.raw(key) as string[]).map((_, i) => t(`${key}.${i}`, {store, place})));
+      return fitTitle([...wordings.flatMap(all => all.slice(0, -1)), ...wordings.map(all => all[all.length - 1])]);
+    },
     list: (items: string[], type: 'conjunction' | 'disjunction' | 'unit' = 'conjunction') => new Intl.ListFormat(language, {type, style: type === 'unit' ? 'narrow' : 'long'}).format(items),
     weekly: (hours: string | undefined) => {
       const week = parseHours(hours), ui = UI[language];
@@ -145,14 +153,14 @@ function brandTally(stores: readonly ScoredStore[], locale: string): string {
 function storeWords(store: ScoredStore, locale: string): PageWords | null {
   // The store page has its own words for a shop that has closed.
   if (store.closure) return null;
-  const {t, title, weekly, describe} = metaTranslator(locale);
+  const {t, storeTitle, weekly, describe} = metaTranslator(locale);
   const label = storeLabel(store), week = weekly(store.openingHours);
   const facts = week ? store.phone ? 'titleHoursPhone' : 'titleHours' : store.phone ? 'titlePhone' : 'titlePlain';
   const locality = tidyPlace(store.locality), address = [tidyPlace(store.street), locality, [store.region, store.sourceTags?.['addr:postcode']].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   const {lat} = store.location, degrees = NEARBY_MILES / 68;
   const nearby = allBundledStores().filter(other => other.id !== store.id && Math.abs(other.location.lat - lat) < degrees && haversineMiles(store.location, other.location) <= NEARBY_MILES).length;
   return {
-    title: title(`store.${facts}`, {store: label, place: [streetOnly(store.street), locality].filter(Boolean).join(', ')}),
+    title: storeTitle(`store.${facts}`, [...new Set([label, shortStoreLabel(store)])], [streetOnly(store.street), locality].filter(Boolean).join(', ')),
     description: describe([
       t('store.where', {store: label, address}),
       week && (week.length > LONGEST_WEEK ? t('store.hoursDaily') : t('store.hours', {hours: week})),
