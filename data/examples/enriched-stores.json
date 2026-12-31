@@ -106,6 +106,27 @@
    ],
    "searchDescription": "Red White & Blue thrift store in San Diego: used clothing, shoes, home goods and books at discount prices. Bring cash, since the shop takes no cards."
   },
+  "reviewProfiles": [
+   {
+    "site": "Google",
+    "url": "https://www.google.com/maps/place//data=!4m4!3m3!1s0x80d95300683b67f5:0xa35d751aff22d553!9m1!1b1",
+    "rating": 4.8,
+    "count": 2227,
+    "checkedAt": "2026-12-26"
+   },
+   {
+    "site": "Yelp",
+    "url": "https://www.yelp.com/biz/red-white-and-blue-thrift-store-san-diego",
+    "rating": 4,
+    "count": 102,
+    "checkedAt": "2026-12-31"
+   },
+   {
+    "site": "Instagram",
+    "url": "https://www.instagram.com/explore/locations/756738303431913/red-white-blue-thrift-store-san-diego/",
+    "checkedAt": "2026-12-31"
+   }
+  ],
   "nearby": [
    {
     "cid": "10788263083966415300",
@@ -368,6 +389,27 @@
    "goodToKnow": [],
    "searchDescription": "OB Thrift Store & Vintage Clothing in Ocean Beach, San Diego: secondhand and vintage clothing, shoes and accessories for men and women."
   },
+  "reviewProfiles": [
+   {
+    "site": "Google",
+    "url": "https://www.google.com/maps/place//data=!4m4!3m3!1s0x80deab4a4d9e7a51:0x72bd2963b2c03857!9m1!1b1",
+    "rating": 4.6,
+    "count": 180,
+    "checkedAt": "2026-11-25"
+   },
+   {
+    "site": "Yelp",
+    "url": "https://www.yelp.com/biz/ob-thrift-store-san-diego-2",
+    "rating": 4.1,
+    "count": 55,
+    "checkedAt": "2026-12-31"
+   },
+   {
+    "site": "Instagram",
+    "url": "https://www.instagram.com/obthrift/",
+    "checkedAt": "2026-12-31"
+   }
+  ],
   "nearby": [
    {
     "cid": "18394665567030996839",
