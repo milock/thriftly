@@ -7,8 +7,9 @@ import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { LOCAL_CITY, localShops } from "./data";
 import type { StatePlaces } from "./places";
-import { ShareLine, StateCount } from "./state-row";
+import { ShareBar, StateCount } from "./state-row";
 import { StoreRows } from "./store-rows";
+import { COLUMNS } from "./styles";
 
 /** Where this page sits. The last step is the page itself. */
 export function Crumbs({ steps, here }: { steps: [href: string, name: string][]; here: string }) {
@@ -45,14 +46,28 @@ export function CountLinks({ links, className }: { links: { href: string; name: 
   const locale = useLocale();
   const t = useTranslations("ui");
   return (
-    <ul className={cn("grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3", className)}>
+    <ul className={cn("grid grid-cols-1 gap-x-10 sm:grid-cols-2 lg:grid-cols-3", className)}>
       {links.map(({ href, name, count }) => (
-        <li key={href} className="group relative flex min-h-12 items-center justify-between gap-3 border-b border-border py-2">
-          <Link href={href} prefetch={false} className="font-medium underline-offset-4 after:absolute after:inset-0 group-hover:underline"><bdi>{name}</bdi></Link>
+        <li key={href} className="group relative flex min-h-12 flex-wrap items-center gap-x-3 border-b border-border py-2 active:bg-track">
+          <Link href={href} prefetch={false} className="flex-[1_1_min-content] font-medium underline-offset-4 after:absolute after:inset-0 group-hover:underline"><bdi>{name}</bdi></Link>
           <span className="tabular type-support shrink-0 text-muted-foreground">{t("mapStores", { n: count, count: formatCount(count, locale) })}</span>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** A long secondary list behind its own heading. Closed or not, every link is in the HTML. */
+export function Fold({ title, open, note, children }: { title: string; open?: boolean; note?: string; children: ReactNode }) {
+  return (
+    <details open={open} className="section-gap group/fold">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 border-b border-border py-2 active:bg-track [&::-webkit-details-marker]:hidden">
+        <h2 className="type-section flex-1">{title}</h2>
+        <ChevronDown aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform duration-base group-open/fold:rotate-180" />
+      </summary>
+      {note && <p className="type-support mt-3 text-muted-foreground">{note}</p>}
+      <div className="mt-2">{children}</div>
+    </details>
   );
 }
 
@@ -64,7 +79,7 @@ export function Questions({ items }: { items: { question: string; answer: ReactN
       <div className="border-t border-border">
         {items.map(({ question, answer }) => (
           <details key={question} className="group border-b border-border">
-            <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium active:bg-track [&::-webkit-details-marker]:hidden">
               {question}<ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-open:rotate-180" />
             </summary>
             <div className="type-body max-w-[68ch] space-y-2 pb-5 text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">{answer}</div>
@@ -96,22 +111,22 @@ export function LocalShops({ limit = 4, brief }: { limit?: number; brief?: boole
   );
   return (
     <Section title={t("localShops")} note={intro}>
-      <StoreRows stores={shops.slice(0, limit)} lead="name" className="grid gap-x-10 border-t border-border lg:grid-cols-2" />
+      <StoreRows stores={shops.slice(0, limit)} lead="name" className="grid grid-cols-1 gap-x-10 border-t border-border lg:grid-cols-2" />
       <Link href={`/independent-thrift-stores/${LOCAL_CITY.slug}`} prefetch={false} className={cn(buttonVariants({ variant: "outline" }), "mt-5 h-auto min-h-11 py-2 whitespace-normal")}>{t("localAll", { city: LOCAL_CITY.city })}</Link>
     </Section>
   );
 }
 
-/** States that have their own page, down each column from A to Z. Two columns on a phone, because names are short. */
+/** States that have their own page, down each column from A to Z. */
 export function CountedStates({ states }: { states: readonly StatePlaces[] }) {
   const most = Math.max(1, ...states.map(state => state.count));
   return (
-    <ul className="columns-2 gap-x-6 sm:columns-3 sm:gap-x-10 lg:columns-4">
+    <ul className={COLUMNS}>
       {states.map(state => (
-        <li key={state.code} className="group relative flex min-h-12 break-inside-avoid items-center justify-between gap-2 py-2">
-          <Link href={`/goodwill/state/${state.slug}`} prefetch={false} className="leading-snug font-medium underline-offset-4 after:absolute after:inset-0 group-hover:underline"><bdi>{state.name}</bdi></Link>
+        <li key={state.code} className="group relative flex min-h-12 break-inside-avoid items-center gap-2 border-b border-border py-2 active:bg-track">
+          <Link href={`/goodwill/state/${state.slug}`} prefetch={false} className="min-w-0 flex-1 leading-snug font-medium underline-offset-4 after:absolute after:inset-0 group-hover:underline"><bdi>{state.name}</bdi></Link>
+          <ShareBar share={state.count / most} className="max-lg:hidden" />
           <StateCount state={state} />
-          <ShareLine share={state.count / most} />
         </li>
       ))}
     </ul>

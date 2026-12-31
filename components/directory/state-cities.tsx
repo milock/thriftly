@@ -28,10 +28,12 @@ export function StateCities({ code, cities, hours, counts }: {
         const slug = citySlug(name, code);
         const now = open ? counts[i].reduce((sum, [group, stores]) => open.has(group) ? sum + stores : sum, 0) : 0;
         return (
-          <li key={slug} data-place={slug} className="group relative flex min-h-13 items-center gap-4 border-b border-border py-2">
-            <Link href={`/goodwill/${slug}`} prefetch={false} className="type-row min-w-0 flex-1 underline-offset-4 after:absolute after:inset-0 group-hover:underline group-data-linked:underline"><bdi>{name}</bdi></Link>
-            {now > 0 && <span className="tabular type-support shrink-0 font-medium text-brand">{t("openNow", { n: now, count: formatCount(now, locale) })}</span>}
-            <span className="tabular type-support min-w-18 shrink-0 text-end text-muted-foreground">{ui("mapStores", { n: count, count: formatCount(count, locale) })}</span>
+          <li key={slug} data-place={slug} className="group relative flex min-h-13 flex-wrap items-center gap-x-4 border-b border-border py-2 active:bg-track">
+            <Link href={`/goodwill/${slug}`} prefetch={false} className="type-row flex-[1_1_min-content] underline-offset-4 after:absolute after:inset-0 group-hover:underline group-data-linked:underline"><bdi>{name}</bdi></Link>
+            <span className="ms-auto flex flex-wrap items-center justify-end gap-x-4">
+              {now > 0 && <span className="tabular type-support shrink-0 font-medium text-brand">{t("openNow", { n: now, count: formatCount(now, locale) })}</span>}
+              <span className="tabular type-support min-w-18 shrink-0 text-end text-muted-foreground">{ui("mapStores", { n: count, count: formatCount(count, locale) })}</span>
+            </span>
           </li>
         );
       })}

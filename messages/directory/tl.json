@@ -88,10 +88,10 @@
   "pickStateNote": "Ang bawat numero ay ang bilang ng mga tindahang nakalista sa estadong iyon. Buksan ang isang estado para makita ang mga lungsod nito.",
   "countNear": "{count} sa malapit",
   "topCities": "Mga lungsod na may pinakamaraming tindahan",
-  "countNote": "Kasama sa bilang ng bawat lungsod ang lahat ng tindahan sa loob ng {miles, number} milya, kaya may mga tindahang nabibilang sa magkakalapit na lungsod.",
+  "countNote": "Kasama sa bilang ng bawat lungsod ang lahat ng tindahan sa loob ng {miles} milya, kaya may mga tindahang nabibilang sa magkakalapit na lungsod.",
   "openNow": "{n, plural, other {{count} bukas ngayon}}",
   "everyStore": "{n, plural, =1 {Ang nag-iisang tindahan} =2 {Ang dalawang tindahan} other {Lahat ng {count} tindahan}}",
-  "nearCity": "Mga tindahang malapit sa isang lungsod",
+  "nearCities": "{n, plural, one {Mga tindahan sa loob ng {miles} milya mula sa {count} lungsod} other {Mga tindahan sa loob ng {miles} milya mula sa {count} lungsod}}",
   "byCity": "Ayon sa lungsod",
   "byChain": "Ayon sa chain",
   "moreTowns": "{n, plural, one {{count} pang bayan na may Goodwill} other {{count} pang bayan na may Goodwill}}",
@@ -122,7 +122,6 @@
   "answerOpen": "Inihahambing namin ang lingguhang oras ng bawat tindahan sa oras sa lugar nito. Hindi kailanman ibinibilang na bukas ang tindahang walang nakalistang oras. Kapag holiday, wala kaming ibinibilang dahil madalas magbago ang oras.",
   "askScore": "Ano ang iskor ng pagbisita?",
   "askSource": "Saan nagmula ang listahang ito?",
-  "mapBeyond": "Ang maliliit na tuldok na binilang dito ay mga Goodwill sa kabila ng hangganan ng estado.",
   "factSundayAll": "Lahat ng {known} na may nakalistang oras",
   "findClear": "I-clear"
 }

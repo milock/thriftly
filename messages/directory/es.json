@@ -88,10 +88,10 @@
   "pickStateNote": "Cada número indica las tiendas de nuestra lista en ese estado. Abre un estado para ver sus ciudades.",
   "countNear": "{count} cerca",
   "topCities": "Ciudades con más tiendas",
-  "countNote": "El número de cada ciudad incluye todas las tiendas en un radio de {miles, number} millas, así que las ciudades vecinas comparten algunas.",
+  "countNote": "El número de cada ciudad incluye todas las tiendas en un radio de {miles} millas, así que las ciudades vecinas comparten algunas.",
   "openNow": "{n, plural, one {{count} abierta ahora} other {{count} abiertas ahora}}",
   "everyStore": "{n, plural, =1 {La única tienda} =2 {Las dos tiendas} other {Las {count} tiendas}}",
-  "nearCity": "Tiendas cerca de una ciudad",
+  "nearCities": "{n, plural, one {Tiendas a menos de {miles} millas de {count} ciudad} other {Tiendas a menos de {miles} millas de {count} ciudades}}",
   "byCity": "Por ciudad",
   "byChain": "Por cadena",
   "moreTowns": "{n, plural, one {{count} localidad más con Goodwill} other {{count} localidades más con Goodwill}}",
@@ -122,7 +122,6 @@
   "answerOpen": "Comparamos el horario semanal de cada tienda con la hora local. Una tienda sin horario publicado nunca se cuenta como abierta. En los días festivos no contamos ninguna, porque los horarios suelen cambiar.",
   "askScore": "¿Qué es la puntuación de visita?",
   "askSource": "¿De dónde sale esta lista?",
-  "mapBeyond": "Los puntos pequeños que se cuentan aquí son tiendas Goodwill al otro lado del límite estatal.",
   "factSundayAll": "Las {known} con horario publicado",
   "findClear": "Borrar"
 }

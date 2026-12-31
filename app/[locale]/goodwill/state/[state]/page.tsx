@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CityHeader, CityFooter } from "@/components/city/chrome";
-import { chainsIn, hubCities, hubStores, knownHours, LOCAL_CITY, nearbyStates, otherTowns, overTheLine, sharedHours, stateOf } from "@/components/directory/data";
+import { apart, chainsIn, hubCities, hubStores, knownHours, LOCAL_CITY, milesAcross, nearbyStates, otherTowns, sharedHours, stateOf } from "@/components/directory/data";
 import { Finder } from "@/components/directory/finder";
 import { HubQuestions } from "@/components/directory/hub-questions";
 import { LinkedMap } from "@/components/directory/linked-map";
 import { CountLinks, Crumbs, LocalShops, NearMe, Section } from "@/components/directory/parts";
 import type { Place } from "@/components/directory/places";
+import { SmallStateMap } from "@/components/directory/small-state-map";
 import { StateCities } from "@/components/directory/state-cities";
 import { StoreRows } from "@/components/directory/store-rows";
 import { TownList } from "@/components/directory/town-list";
@@ -20,7 +21,6 @@ import { getState, STATES } from "@/lib/cities";
 import { cityCentroid } from "@/lib/city-data";
 import { formatCount } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
-import { storeHref } from "@/lib/store-link";
 
 export const dynamicParams = false;
 
@@ -61,14 +61,13 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
   const stores = inside.length ? inside : cities.flatMap(({ stores }) => stores);
   const handful = stores.length <= HANDFUL
     ? [...stores].sort((a, b) => (a.locality ?? "").localeCompare(b.locality ?? "") || (a.street ?? "").localeCompare(b.street ?? "")) : null;
-  const beyond = handful ? overTheLine("goodwill", s.code, handful) : [];
   const known = knownHours(stores);
   const towns = otherTowns("goodwill", s.code, locale).map(({ place }) => place);
   const cityPlaces = cities.map(({ city, stores }): Place => [city.city, stores.length]);
   const places = [{ code: s.code, name: s.name, slug: s.slug, count: inside.length, places: [...cityPlaces, ...towns] }];
   const { hours, counts } = sharedHours(cities.map(({ stores }) => stores));
   const chains = chainsIn(s.code, "goodwill"), near = nearbyStates("goodwill", s);
-  const miles = cities[0]?.city.radiusMiles ?? 15;
+  const miles = n(cities[0]?.city.radiusMiles ?? 15);
 
   const base = SITE_URL + (locale === "en" ? "" : `/${locale}`);
   const jsonLd = {
@@ -96,13 +95,8 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
   };
 
   const mapLabel = d("mapState", { n: stores.length, count: n(stores.length), place: s.name });
-  const map = handful ? (
-    <><AreaMap label={mapLabel} stores={beyond} markers={handful.map((store, i) => ({
-      id: store.id, location: store.location, number: i + 1, label: `${n(i + 1)}. ${store.name}, ${[store.street, store.locality].filter(Boolean).join(", ")}`,
-      href: storeHref(store, locale) ?? undefined, hours: store.openingHours, timezone: store.timezone,
-    }))} />{beyond.length > 0 && <p className="type-support text-muted-foreground">{d("mapBeyond")}</p>}</>
-  ) : (
-    <AreaMap label={mapLabel} stores={stores} markers={cities.map(({ city, stores }) => ({
+  const map = handful ? <SmallStateMap hub="goodwill" code={s.code} stores={handful} label={mapLabel} /> : (
+    <AreaMap label={mapLabel} stores={stores} markers={apart(cities, milesAcross(stores.map(store => store.location)) * 0.05).map(({ city, stores }) => ({
       id: city.slug, location: cityCentroid(city.slug)!, name: city.city, label: d("cityOnMap", { n: stores.length, count: n(stores.length), city: city.city }),
       href: localizedPath(`/goodwill/${city.slug}`, locale),
     }))} className="[&_[data-map-marker][data-linked]]:underline [&_[data-map-marker][data-linked]]:decoration-2 [&_[data-map-marker][data-linked]]:underline-offset-3" />
@@ -116,38 +110,36 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
       <main id="main-content" tabIndex={-1} className="flex-1">
         <div className="page-width page-body">
           <Crumbs steps={[["/", t("home")], ["/goodwill", t("hubShort")]]} here={s.name} />
-          <div className="mt-4 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-            <div>
+          <LinkedMap className="mt-4 grid grid-cols-1 items-start gap-x-12 gap-y-8 lg:grid-cols-2">
+            <div className="min-w-0">
               <h1 className="type-page">{t("stateTitle", {place: s.name})}</h1>
               <p className="type-body mt-3 max-w-[60ch] text-muted-foreground">
-                {inside.length ? d("stateLead", { n: stores.length, count: n(stores.length) }) : d("stateOutside", { n: stores.length, count: n(stores.length), place: s.name, city: cities[0]?.city.city ?? s.name, miles: n(miles) })}
+                {inside.length ? d("stateLead", { n: stores.length, count: n(stores.length) }) : d("stateOutside", { n: stores.length, count: n(stores.length), place: s.name, city: cities[0]?.city.city ?? s.name, miles })}
                 {" "}{known ? d("stateKnown", { n: known, known: n(known) }) : d("stateUnknown")}
               </p>
+              <NearMe hub="goodwill" className="mt-6">{d("nearMe", { brand: "Goodwill" })}</NearMe>
+              {handful ? (
+                <section className="mt-9">
+                  <h2 className="type-section">{d("everyStore", { n: handful.length, count: n(handful.length) })}</h2>
+                  <StoreRows stores={handful} lead="street" numbered className="mt-2 border-t border-border" />
+                  {cities.length > 0 && <>
+                    <h2 className="type-row mt-8">{d("byCity")}</h2>
+                    <p className="type-support mt-0.5 text-muted-foreground">{d("countNote", { miles })}</p>
+                    <CountLinks className="mt-2 border-t border-border lg:grid-cols-2" links={cities.map(({ city, stores }) => ({ href: `/goodwill/${city.slug}`, name: city.city, count: stores.length }))} />
+                  </>}
+                </section>
+              ) : (
+                <section className="mt-6">
+                  <h2 className="sr-only">{t("stateList", {place: s.name})}</h2>
+                  <Finder hub="goodwill" states={places} label={d("findTown")} placeholder={d("findTownPlaceholder", { city: towns[0]?.[0] ?? cityPlaces[0]?.[0] ?? "" })} limit={12}>
+                    <div className="mt-4"><StateCities code={s.code} cities={cityPlaces} hours={hours} counts={counts} /></div>
+                  </Finder>
+                  <p className="type-support mt-3 text-muted-foreground">{d("countNote", { miles })}</p>
+                </section>
+              )}
             </div>
-            <NearMe hub="goodwill">{d("nearMe", { brand: "Goodwill" })}</NearMe>
-          </div>
-
-          <LinkedMap className="mt-8 grid items-start gap-x-12 gap-y-8 lg:grid-cols-2">
-            {handful ? (
-              <section>
-                <h2 className="type-section">{d("everyStore", { n: handful.length, count: n(handful.length) })}</h2>
-                <StoreRows stores={handful} lead="street" numbered className="mt-2 border-t border-border" />
-                {cities.length > 0 && <>
-                  <h2 className="type-row mt-8">{d("byCity")}</h2>
-                  <p className="type-support mt-0.5 text-muted-foreground">{d("countNote", { miles })}</p>
-                  <CountLinks className="mt-2 border-t border-border lg:grid-cols-2" links={cities.map(({ city, stores }) => ({ href: `/goodwill/${city.slug}`, name: city.city, count: stores.length }))} />
-                </>}
-              </section>
-            ) : (
-              <section>
-                <h2 className="sr-only">{t("stateList", {place: s.name})}</h2>
-                <Finder hub="goodwill" states={places} label={d("findTown")} placeholder={d("findTownPlaceholder", { city: towns[0]?.[0] ?? cityPlaces[0]?.[0] ?? "" })} limit={12}>
-                  <div className="mt-4"><StateCities code={s.code} cities={cityPlaces} hours={hours} counts={counts} /></div>
-                </Finder>
-                <p className="type-support mt-3 text-muted-foreground">{d("countNote", { miles })}</p>
-              </section>
-            )}
-            <div className="lg:sticky lg:top-20">{map}</div>
+            {/* It stays beside the list where the window is tall enough to show all of it. */}
+            <div className="[@media(min-height:47rem)]:lg:sticky [@media(min-height:47rem)]:lg:top-20">{map}</div>
           </LinkedMap>
 
           {!handful && towns.length > 0 && <TownList code={s.code} towns={towns} />}

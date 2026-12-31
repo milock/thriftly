@@ -6,7 +6,7 @@ import {encodeWeek, type HoursGroup} from '@/lib/dot-map';
 import {parseHours, type Interval} from '@/lib/hours';
 import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {storeHref} from '@/lib/store-link';
-import type {ScoredStore} from '@/lib/types';
+import type {LatLng, ScoredStore} from '@/lib/types';
 import {toStateAbbr} from '@/lib/us-states';
 import type {Place, StatePlaces} from './places';
 
@@ -157,8 +157,19 @@ export const chainsIn = (code: string, except?: string) => BRANDS.filter(brand =
   return count ? [{brand, count}] : [];
 });
 
-const NEAR_MILES = 40;
-/** Stores of the same hub just over the state line. In a state with a handful of stores they can be the closest ones. */
-export function overTheLine(hub: string, code: string, stores: readonly ScoredStore[]): ScoredStore[] {
-  return hubStores(hub).filter(other => stateOf(other) !== code && !stores.includes(other) && stores.some(store => haversineMiles(store.location, other.location) <= NEAR_MILES));
+/**
+ * Cities to name on a map: each one at least so many miles from every city named before it.
+ * Long Beach beside Los Angeles would be printed over empty ground, next to nobody's stores.
+ */
+export function apart(cities: readonly CityStores[], miles: number, named: readonly CityStores[] = []): CityStores[] {
+  const at = ({city}: CityStores) => cityCentroid(city.slug)!, kept: CityStores[] = [];
+  for (const next of cities) if ([...named, ...kept].every(other => haversineMiles(at(other), at(next)) >= miles)) kept.push(next);
+  return kept;
 }
+/** Corner to corner of the ground these places cover. */
+export function milesAcross(places: readonly LatLng[]): number {
+  const lats = places.map(p => p.lat), lons = places.map(p => p.lon);
+  return haversineMiles({lat: Math.min(...lats), lon: Math.min(...lons)}, {lat: Math.max(...lats), lon: Math.max(...lons)});
+}
+/** Where a city stands in its state's list, which puts the largest first. */
+export const cityRank = ({city}: CityStores) => citiesInState(city.state).findIndex(({slug}) => slug === city.slug);

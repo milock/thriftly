@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
+import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Input } from "@/components/ui/input";
@@ -55,13 +56,15 @@ export function Finder({ hub, states, label, placeholder, stateHref, limit = 8, 
     if (next) { event.preventDefault(); next.focus(); }
   };
 
+  const none = t.rich("findNone", { query: () => <bdi className="font-medium">{typed}</bdi> });
   const results = visible && (
-    <div className={floats ? "surface-raised absolute inset-x-0 top-full z-20 mt-2 p-2" : "mt-2"}>
-      {shown.length > 0 && <ul>{shown.map(match => <li key={`${match.state.code} ${match.place?.[0] ?? ""}`} className={cn(!floats && "border-b border-border")}><Result {...{ match, hub, locale, stateHref, floats }} onPick={() => setOpen(false)} /></li>)}</ul>}
+    // Safari gives a pressed link no focus, which would close the list before the click lands. So a press leaves focus in the field.
+    <div onMouseDown={event => event.preventDefault()} className={floats ? "surface-raised absolute inset-x-0 top-full z-20 mt-2 p-2" : "mt-2"}>
+      {shown.length > 0 && <ul>{shown.map((match, i) => <li key={`${match.state.code} ${match.place?.[0] ?? ""}`} className={cn(!floats && "border-b border-border")}><Result {...{ match, hub, locale, stateHref, floats }} first={!i} onGroup={() => setOpen(false)} /></li>)}</ul>}
       {more > 0 && <p className="type-support px-2 py-2 text-muted-foreground">{t("findMore", { count: formatCount(more, locale) })}</p>}
       {!found.length && (
         <div className="type-support px-2 py-2">
-          <p>{t.rich("findNone", { query: () => <bdi className="font-medium">{typed}</bdi> })}</p>
+          <p className="wrap-anywhere">{none}</p>
           <Link href={hub === "thrift-stores" ? "/search" : `/search?brands=${hub}`} prefetch={false} data-match className="mt-1 inline-flex min-h-11 items-center font-medium underline underline-offset-4">{t("findAnywhere")}</Link>
         </div>
       )}
@@ -73,7 +76,7 @@ export function Finder({ hub, states, label, placeholder, stateHref, limit = 8, 
       ref={box}
       role="search"
       aria-label={label}
-      className={className}
+      className={cn("group/finder", className)}
       onKeyDown={move}
       onSubmit={event => { event.preventDefault(); if (visible) box.current?.querySelector<HTMLElement>("[data-match]")?.click(); }}
       onFocus={() => setOpen(true)}
@@ -88,25 +91,36 @@ export function Finder({ hub, states, label, placeholder, stateHref, limit = 8, 
         </div>
         {floats && results}
       </div>
-      <p role="status" className="sr-only">{typed && found.length > 0 ? t("findResults", { n: found.length, count: formatCount(found.length, locale) }) : ""}</p>
+      <p role="status" className="sr-only">{!visible ? "" : found.length ? t("findResults", { n: found.length, count: formatCount(found.length, locale) }) : none}</p>
       {!floats && results}
       {children && <div hidden={visible}>{children}</div>}
     </form>
   );
 }
 
-function Result({ match: { state, place }, hub, locale, stateHref, floats, onPick }: { match: Match; hub: string; locale: string; stateHref?: "page" | "group"; floats: boolean; onPick: () => void }) {
+/** Opens a state's row before the router scrolls to it, and moves focus there once the list has closed. */
+function openState(slug: string) {
+  const row = document.getElementById(slug)?.closest("details");
+  if (!row) return;
+  row.open = true;
+  setTimeout(() => row.querySelector("summary")?.focus({ preventScroll: true }), 50);
+}
+
+function Result({ match: { state, place }, hub, locale, stateHref, floats, first, onGroup }: { match: Match; hub: string; locale: string; stateHref?: "page" | "group"; floats: boolean; first: boolean; onGroup: () => void }) {
   const t = useTranslations("ui");
   const count = place ? place[1] : stateCount(state).count;
-  const className = cn("group flex min-h-11 items-center justify-between gap-4 py-2", floats && "rounded-md px-2 hover:bg-accent focus-visible:-outline-offset-2");
+  const className = cn("group flex min-h-11 items-center justify-between gap-4 px-2 py-2 active:bg-track", floats ? "rounded-md hover:bg-accent focus-visible:-outline-offset-2" : "-mx-2",
+    // The one Enter opens, while the field has focus.
+    first && "group-has-[input:focus]/finder:bg-accent");
   const body = <>
     <span className="min-w-0 truncate"><bdi className={place ? "font-medium group-hover:underline" : "font-semibold group-hover:underline"}>{place ? `${place[0]}, ${state.code}` : state.name}</bdi></span>
     <span className="tabular type-support shrink-0 text-muted-foreground">{t("mapStores", { n: count, count: formatCount(count, locale) })}</span>
   </>;
-  const props = { "data-match": true, className, onClick: onPick };
+  const props = { "data-match": true, className };
   if (!place) return stateHref === "page"
     ? <Link href={`/${hub}/state/${state.slug}`} prefetch={false} {...props}>{body}</Link>
-    : <a href={`#${state.slug}`} {...props}>{body}</a>;
+    // The router's link, because Back to an address the browser made by itself shows the wrong page.
+    : <NextLink href={`#${state.slug}`} prefetch={false} {...props} onClick={() => { onGroup(); openState(state.slug); }}>{body}</NextLink>;
   const { href, store } = placeHref(place, state.code, hub);
   return store ? <a href={href} {...props}>{body}</a> : <Link href={href} prefetch={false} {...props}>{body}</Link>;
 }

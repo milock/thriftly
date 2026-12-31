@@ -88,10 +88,10 @@
   "pickStateNote": "數字是我們在該州收錄的門市數量。展開一個州即可查看其中的城市。",
   "countNear": "附近 {count} 家",
   "topCities": "門市最多的城市",
-  "countNote": "城市的數字包括 {miles, number} 英里內的所有門市，因此相鄰城市會有重複。",
+  "countNote": "城市的數字包括 {miles} 英里內的所有門市，因此相鄰城市會有重複。",
   "openNow": "{n, plural, other {{count} 家營業中}}",
   "everyStore": "{n, plural, =1 {唯一的門市} other {全部 {count} 家門市}}",
-  "nearCity": "依城市查看附近門市",
+  "nearCities": "{n, plural, other {{count} 個城市 {miles} 英里內的門市}}",
   "byCity": "依城市",
   "byChain": "依連鎖品牌",
   "moreTowns": "另有 {n, plural, other {{count} 個城鎮有 Goodwill}}",
@@ -122,7 +122,6 @@
   "answerOpen": "我們將每家門市的每週營業時間與當地時間進行比較。沒有營業時間的門市不會算作正在營業。節假日的營業時間常有變動，因此當天我們不統計。",
   "askScore": "什麼是到訪評分？",
   "askSource": "這份清單來自哪裡？",
-  "mapBeyond": "此處統計的小圓點是鄰州的 Goodwill 門市。",
   "factSundayAll": "有營業時間的 {known} 家全部營業",
   "findClear": "清除"
 }

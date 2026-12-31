@@ -88,10 +88,10 @@
   "pickStateNote": "Each number is the stores we list in that state. Open a state to see its cities.",
   "countNear": "{count} nearby",
   "topCities": "Cities with the most stores",
-  "countNote": "City numbers count every store within {miles, number} miles, so neighboring cities share some.",
+  "countNote": "City numbers count every store within {miles} miles, so neighboring cities share some.",
   "openNow": "{n, plural, other {{count} open now}}",
   "everyStore": "{n, plural, =1 {The one store} =2 {Both stores} other {All {count} stores}}",
-  "nearCity": "Stores near a city",
+  "nearCities": "{n, plural, one {Stores within {miles} miles of {count} city} other {Stores within {miles} miles of {count} cities}}",
   "byCity": "By city",
   "byChain": "By chain",
   "moreTowns": "{n, plural, one {{count} more town with a Goodwill} other {{count} more towns with a Goodwill}}",
@@ -122,7 +122,6 @@
   "answerOpen": "We compare each store’s weekly hours with the time where it is. A store without listed hours is never counted as open. On holidays we count none, because hours often change.",
   "askScore": "What is the Visit score?",
   "askSource": "Where does this list come from?",
-  "mapBeyond": "The small dots counted here are Goodwill stores across the state line.",
   "factSundayAll": "All {known} with listed hours",
   "findClear": "Clear"
 }

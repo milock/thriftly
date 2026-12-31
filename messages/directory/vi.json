@@ -88,10 +88,10 @@
   "pickStateNote": "Mỗi con số là số cửa hàng trong danh sách của chúng tôi tại bang đó. Mở một bang để xem các thành phố.",
   "countNear": "{count} ở gần",
   "topCities": "Những thành phố có nhiều cửa hàng nhất",
-  "countNote": "Số của mỗi thành phố gồm mọi cửa hàng trong phạm vi {miles, number} dặm, nên các thành phố lân cận có thể trùng nhau.",
+  "countNote": "Số của mỗi thành phố gồm mọi cửa hàng trong phạm vi {miles} dặm, nên các thành phố lân cận có thể trùng nhau.",
   "openNow": "{n, plural, other {{count} đang mở cửa}}",
   "everyStore": "{n, plural, =1 {Cửa hàng duy nhất} =2 {Cả hai cửa hàng} other {Tất cả {count} cửa hàng}}",
-  "nearCity": "Cửa hàng gần một thành phố",
+  "nearCities": "{n, plural, other {Cửa hàng trong phạm vi {miles} dặm quanh {count} thành phố}}",
   "byCity": "Theo thành phố",
   "byChain": "Theo chuỗi",
   "moreTowns": "{n, plural, other {{count} thị trấn khác có Goodwill}}",
@@ -122,7 +122,6 @@
   "answerOpen": "Chúng tôi so giờ mở cửa hằng tuần của mỗi cửa hàng với giờ địa phương. Cửa hàng chưa có giờ mở cửa không bao giờ được tính là đang mở. Vào ngày lễ, chúng tôi không đếm vì giờ thường thay đổi.",
   "askScore": "Điểm chuyến ghé thăm là gì?",
   "askSource": "Danh sách này lấy từ đâu?",
-  "mapBeyond": "Các chấm nhỏ được đếm ở đây là cửa hàng Goodwill ở bang bên cạnh.",
   "factSundayAll": "Tất cả {known} cửa hàng có giờ mở cửa",
   "findClear": "Xóa"
 }

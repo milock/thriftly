@@ -1,15 +1,18 @@
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { CountryMap } from "@/components/dot-map";
 import { BRANDS, type StoreBrand } from "@/lib/brands";
 import { clockTime } from "@/lib/hours";
 import { formatCount } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { BrandMap } from "./brand-map";
 import { chainFacts, hubCities, hubStates, hubStores, LOCAL_CITY, localShops, stateOf, statesCovered, topCities } from "./data";
 import { Finder } from "./finder";
-import { CountLinks, Crumbs, NearMe, Section } from "./parts";
+import { CountLinks, Crumbs, Fold, NearMe, Section } from "./parts";
 import { PlaceRow } from "./place-link";
 import type { StatePlaces } from "./places";
 import { StoreRows } from "./store-rows";
+import { COLUMNS, PLACES } from "./styles";
 
 /** Up to this many stores, a hub shows each one instead of sending people to a city first. */
 export const EVERY_STORE = 60;
@@ -28,16 +31,16 @@ export function HubHero({ hub, brand, title, here, states }: { hub: string; bran
   return (
     <>
       <Crumbs steps={[["/", p("home")]]} here={here} />
-      <div className="mt-4 grid items-center gap-x-12 gap-y-8 lg:grid-cols-[5fr_6fr]">
+      <div className="mt-4 grid grid-cols-1 items-start gap-x-12 gap-y-8 lg:grid-cols-[5fr_6fr]">
         <div>
           {/* A name with spaces in it stays on one line. */}
-          <h1 className="type-page">{brand ? title.replace("Value Village", "Value\u00a0Village") : title}</h1>
+          <h1 className="type-page wrap-break-word">{brand ? title.replace("Value Village", "Value\u00a0Village") : title}</h1>
           <p className="type-body mt-3 max-w-[46ch] text-muted-foreground">
             {t("hubLead", { count, n: covered, states: formatCount(covered, locale) })}
             {/* A closed Sunday changes the day someone goes, so it is said before anything else. */}
             {facts.known > 0 && facts.sunday / facts.known < 0.5 && <> {t("leadSunday")}</>}
           </p>
-          <div className="mt-6 grid gap-6">{brand ? <><div>{near}</div>{finder}</> : <>{finder}<div>{near}</div></>}</div>
+          <div className="mt-6 grid gap-6">{brand ? <><div>{near}</div>{small ? <JumpToState states={states} /> : finder}</> : <>{finder}<div>{near}</div></>}</div>
         </div>
         {stores.length > 1000 ? <CountryMap stores={stores} label={label} /> : <BrandMap stores={stores} others={hubStores("thrift-stores")} label={label} note={t("mapOthers")} />}
       </div>
@@ -45,11 +48,28 @@ export function HubHero({ hub, brand, title, here, states }: { hub: string; bran
   );
 }
 
+/** On a hub that lists every store: the way to one state's stores further down. */
+function JumpToState({ states }: { states: readonly StatePlaces[] }) {
+  const t = useTranslations("directory");
+  const locale = useLocale();
+  return (
+    <nav aria-label={t("pickState")}>
+      <p className="font-medium">{t("pickState")}</p>
+      <ul className="mt-1 flex flex-wrap gap-x-5">
+        {states.filter(({ count }) => count).map(({ code, slug, name, count }) => (
+          <li key={code}><Link href={`#${slug}`} prefetch={false} className="group inline-flex min-h-11 items-center gap-1.5 active:bg-track sm:pointer-fine:min-h-9"><bdi className="underline decoration-border underline-offset-4 group-hover:decoration-current">{name}</bdi><span className="tabular type-support text-muted-foreground">{formatCount(count, locale)}</span></Link></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export function TopCities({ hub, limit = 12 }: { hub: string; limit?: number }) {
   const t = useTranslations("directory");
+  const locale = useLocale();
   const cities = topCities(hub, limit);
   return (
-    <Section title={t("topCities")} note={t("countNote", { miles: cities[0]?.city.radiusMiles ?? 15 })}>
+    <Section title={t("topCities")} note={t("countNote", { miles: formatCount(cities[0]?.city.radiusMiles ?? 15, locale) })}>
       <CountLinks className="border-t border-border sm:border-0" links={cities.map(({ city, stores }) => ({ href: `/${hub}/${city.slug}`, name: `${city.city}, ${city.state}`, count: stores.length }))} />
     </Section>
   );
@@ -63,16 +83,16 @@ export function EveryStore({ hub }: { hub: string }) {
   const states = hubStates(hub, locale);
   const sorted = states.flatMap(({ code }) => stores.filter(store => stateOf(store) === code)
     .sort((a, b) => (a.locality ?? "").localeCompare(b.locality ?? "") || (a.street ?? "").localeCompare(b.street ?? "")));
+  const cities = states.flatMap(({ code, places }) => places.filter(place => !place[2]).map(place => ({ code, place })));
+  const miles = formatCount(hubCities(hub)[0]?.city.radiusMiles ?? 15, locale);
   return (
     <>
       <Section title={t("everyStore", { n: stores.length, count: formatCount(stores.length, locale) })}>
-        <StoreRows stores={sorted} lead="town" anchors={Object.fromEntries(states.map(({ code, slug }) => [code, slug]))} className="grid gap-x-10 border-t border-border sm:grid-cols-2 lg:grid-cols-3" />
+        <StoreRows stores={sorted} lead="town" anchors={Object.fromEntries(states.map(({ code, slug }) => [code, slug]))} className="grid grid-cols-1 gap-x-10 border-t border-border sm:grid-cols-2 lg:grid-cols-3" />
       </Section>
-      <Section title={t("nearCity")} note={t("countNote", { miles: hubCities(hub)[0]?.city.radiusMiles ?? 15 })}>
-        <ul className="columns-2 gap-x-6 sm:columns-3 sm:gap-x-10 lg:columns-4">
-          {states.flatMap(({ code, places }) => places.filter(place => !place[2]).map(place => <li key={`${place[0]} ${code}`} className="break-inside-avoid"><PlaceRow place={place} code={code} hub={hub} state /></li>))}
-        </ul>
-      </Section>
+      <Fold title={t("nearCities", { n: cities.length, count: formatCount(cities.length, locale), miles })} note={t("countNote", { miles })}>
+        <ul className={cn(PLACES, COLUMNS)}>{cities.map(({ code, place }) => <PlaceRow key={`${place[0]} ${code}`} place={place} code={code} hub={hub} state />)}</ul>
+      </Fold>
     </>
   );
 }
