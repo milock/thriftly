@@ -1,20 +1,23 @@
+import type { CSSProperties } from "react";
 import { useLocale } from "next-intl";
-import { fitFrame, furthestMiles, groupByHours, LAYOUTS, naturalAspect, placeMarkers, placeNames, ringMiles, spread, type Point } from "@/lib/dot-map";
+import { haversineMiles } from "@/lib/distance";
+import { fitFrame, furthestMiles, groupByHours, LAYOUTS, naturalAspect, placeCenter, placeMarkers, placeNames, ringMiles, spread, type Point } from "@/lib/dot-map";
 import { formatWholeMiles } from "@/lib/format";
 import type { LatLng, Store } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { AreaMarkers, MapName, type MarkerSpot } from "./area-markers";
+import { AreaMarkers, type PlacedMarker } from "./area-markers";
+import { AreaNames, CenterMark } from "./area-names";
 import { LiveDots } from "./live-dots";
-import { AreaKey } from "./area-key";
+import { DotsKey, MarkersKey } from "./map-key";
 
 export type MapMarker = {
   id: string;
   location: LatLng;
   /** The full accessible name, such as "3. Goodwill, 1430 Garnet Ave". */
   label: string;
-  /** Matches the list beside the map. */
+  /** For a store: a numbered marker that matches the list beside the map. */
   number?: number;
-  /** A place name to print beside a small ring instead of a number. For cities: only stores are dots. */
+  /** For a city: its name, printed beside its stores instead of a marker. */
   name?: string;
   /** Already localized (localizedPath or storeHref). Without one the marker is not a link. */
   href?: string;
@@ -24,13 +27,13 @@ export type MapMarker = {
 };
 
 /** Where a ring's label goes: the point on it that is inside the map and furthest from any marker. */
-function ringLabel(center: Point, rx: number, ry: number, avoid: readonly { x: number; y: number }[]): Point | null {
+function ringLabel(center: Point, rx: number, ry: number, avoid: readonly Point[]): Point | null {
   let best: Point | null = null, room = 9;
   for (let i = 0; i < 16; i++) {
     const angle = -Math.PI / 2 + i * Math.PI / 8;
     const x = center[0] + Math.cos(angle) * rx, y = center[1] + Math.sin(angle) * ry;
     if (x < 8 || x > 92 || y < 4 || y > 96) continue;
-    const clear = Math.min(100, ...avoid.map(p => Math.hypot(p.x - x, p.y - y)));
+    const clear = Math.min(100, ...avoid.map(p => Math.hypot(p[0] - x, p[1] - y)));
     if (clear > room + 0.5) [best, room] = [[x, y], clear];
   }
   return best;
@@ -39,7 +42,8 @@ function ringLabel(center: Point, rx: number, ry: number, avoid: readonly { x: n
 /**
  * A city or a state, fitted to the stores it has to show.
  *
- * - `markers`: up to about 60 places, numbered to match a list or named, each a link if it has an href.
+ * - `markers`: up to about 60 places, numbered to match a list or named, each a link if it has
+ *   an href. Names get first pick of the room in the order given, so list the largest city first.
  * - `stores`: any number of stores behind them as plain dots, green while they are open.
  * - `center`: adds a mark and distance rings around it, for a city.
  *
@@ -59,36 +63,39 @@ export function AreaMap({ label, markers = [], stores = [], center, centerName, 
   className?: string;
 }) {
   const locale = useLocale();
-  const places = [...markers.map(marker => marker.location), ...stores.map(store => store.location)];
+  // Cities are printed beside the stores, so the stores alone decide what the map covers.
+  const places = [...markers.filter(marker => !marker.name || !stores.length).map(marker => marker.location), ...stores.map(store => store.location)];
   if (!places.length) return null;
   const covered = center ? [...places, center] : places;
   const aspect = shape ?? naturalAspect(covered);
   const frame = fitFrame(covered, { aspect, padding: 0.09 });
   const middle = center && frame.place(center);
-  const at = markers.map(marker => frame.place(marker.location));
-  const names = [middle && centerName, ...markers.map(marker => marker.name)];
-  const [narrow, wide] = [LAYOUTS.narrow, LAYOUTS.wide].map(px => {
-    const placed = placeMarkers(at, px, aspect, middle);
-    const [x, y] = middle ?? [-100, -100];
-    const [centerSide, ...sides] = placeNames([{ x, y }, ...placed], names, px, aspect);
-    return { placed, sides, centerSide };
-  });
+  const numbered = markers.filter(marker => !marker.name);
+  // A name over empty ground would read as a store that is not there.
+  const named = markers.filter(({ name, location }) => name && (!stores.length || stores.some(store => haversineMiles(location, store.location) < 25)));
+  const at = numbered.map(marker => frame.place(marker.location)), namedAt = named.map(marker => frame.place(marker.location));
   const width = 1000, height = Math.round(width / aspect);
   const draw = ([x, y]: Point): Point => [Math.round(x / 100 * width), Math.round(y / 100 * height)];
-  // Nine units of a thousand: a dot's width on a phone, a dot and a half on a desktop.
-  const dotAt = spread(stores.map(store => draw(frame.place(store.location))), 9, { width, height, margin: 8 });
+  // The fewer the stores, the larger the dots. In percent of the map's width; globals.css sets the limits.
+  const dotSize = stores.length < 50 ? 1.5 : stores.length < 160 ? 1.2 : 0.9;
+  const dotAt = spread(stores.map(store => draw(frame.place(store.location))), dotSize * 11, { width, height, margin: 8 });
   const dots = stores.length ? groupByHours(stores.map((store, i) => ({ at: dotAt[i], hours: store.openingHours, timezone: store.timezone }))) : null;
-  const zones = [...new Set([
-    ...markers.flatMap(marker => marker.hours && marker.timezone ? [marker.timezone] : []),
-    ...stores.flatMap(store => store.openingHours && store.timezone ? [store.timezone] : []),
-  ])];
+  const obstacles = dotAt.map(([x, y]): Point => [x / width * 100, y / height * 100]);
+  const [narrow, wide] = [LAYOUTS.narrow, LAYOUTS.wide].map(px => {
+    const mark = middle ? placeCenter(middle, centerName, at, px, aspect) : { clear: [] };
+    const placed = placeMarkers(at, px, aspect, mark.clear);
+    const around = [...placed.map(({ x, y }): Point => [x, y]), ...mark.clear];
+    const spots = placeNames([...namedAt, ...around], named.map(marker => marker.name), px, aspect, obstacles);
+    return { mark, placed, around, spots };
+  });
+  const spotted: PlacedMarker[] = numbered.map(({ id, label, number, href, hours, timezone }, i) => ({ id, label, number, href, hours, timezone, at: [narrow.placed[i], wide.placed[i]] }));
   const rings = center ? ringMiles(Math.max(furthestMiles(center, places), frame.milesAcross / 3)) : [];
   return (
     <figure className={cn("@container", className)}>
       <div role="group" aria-label={label} className="surface relative overflow-hidden" style={{ aspectRatio: aspect }}>
         <svg aria-hidden viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 size-full">
           {middle && rings.map(miles => <circle key={miles} className="map-lines fill-none stroke-track" strokeWidth={1.5} cx={draw(middle)[0]} cy={draw(middle)[1]} r={miles / frame.milesAcross * width} />)}
-          {dots && <g className="map-dots map-dots-near"><LiveDots {...dots} /></g>}
+          {dots && <g className="map-dots map-dots-near" style={{ "--dot-size": `${dotSize}cqi` } as CSSProperties}><LiveDots dots={dots} /></g>}
           {/* A marker that had to step aside keeps a line to its real position. */}
           {[narrow, wide].map(({ placed }, layout) => (
             <g key={layout} className={cn("fill-foreground stroke-foreground", layout ? "hidden @lg:inline" : "@lg:hidden")}>
@@ -101,24 +108,14 @@ export function AreaMap({ label, markers = [], stores = [], center, centerName, 
           ))}
         </svg>
         {middle && rings.map(miles => {
-          const at = ringLabel(middle, miles / frame.milesAcross * 100, miles / frame.milesAcross * 100 * aspect, [...narrow.placed, ...wide.placed, { x: middle[0], y: middle[1] }]);
-          return at && <span key={miles} aria-hidden className="absolute -translate-1/2 bg-card px-1 text-[0.8125rem] leading-none whitespace-nowrap text-muted-foreground" style={{ left: `${at[0]}%`, top: `${at[1]}%` }}>{formatWholeMiles(miles, locale)}</span>;
+          const at = ringLabel(middle, miles / frame.milesAcross * 100, miles / frame.milesAcross * 100 * aspect, [...narrow.around, ...wide.around]);
+          return at && <span key={miles} aria-hidden className="absolute -translate-1/2 bg-card px-1 text-[13px] leading-none whitespace-nowrap text-muted-foreground" style={{ left: `${at[0]}%`, top: `${at[1]}%` }}>{formatWholeMiles(miles, locale)}</span>;
         })}
-        {middle && (
-          <span aria-hidden className="absolute" style={{ left: `${middle[0]}%`, top: `${middle[1]}%` }}>
-            <span className="absolute top-0 left-0 h-0.5 w-3 -translate-1/2 bg-foreground" /><span className="absolute top-0 left-0 h-3 w-0.5 -translate-1/2 bg-foreground" />
-            {centerName && [narrow, wide].map(({ centerSide }, layout) => centerSide && <MapName key={layout} side={centerSide} wide={!!layout} mark>{centerName}</MapName>)}
-          </span>
-        )}
-        <AreaMarkers
-          activeId={activeId}
-          markers={markers.map(({ id, label, number, name, href, hours, timezone }, i) => ({
-            id, label, number, name, href, hours, timezone,
-            at: [narrow, wide].map(({ placed, sides }) => ({ x: placed[i].x, y: placed[i].y, hit: placed[i].hit, side: sides[i] })) as [MarkerSpot, MarkerSpot],
-          }))}
-        />
+        {middle && <CenterMark at={middle} name={centerName} spots={[narrow.mark.spot, wide.mark.spot]} />}
+        <AreaMarkers markers={spotted} activeId={activeId} />
+        <AreaNames activeId={activeId} names={named.map(({ id, label, name, href }, i) => ({ id, label, name, href, at: namedAt[i], spots: [narrow.spots[i], wide.spots[i]] }))} />
       </div>
-      {zones.length > 0 && <AreaKey zones={zones} rest={dots ? "rest" : "ring"} />}
+      {dots ? <DotsKey dots={dots} /> : <MarkersKey markers={spotted} />}
     </figure>
   );
 }

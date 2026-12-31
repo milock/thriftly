@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {COUNTRY, decodeWeek, dotPath, encodeWeek, fitFrame, furthestMiles, groupByHours, INSETS, markerOpen, naturalAspect, openGroups, placeMarkers, placeNames, projectCountry, ringMiles, spread, type Point} from '@/lib/dot-map';
+import {COUNTRY, decodeWeek, dotPath, encodeWeek, fitFrame, furthestMiles, groupByHours, INSETS, markerOpen, naturalAspect, openGroups, placeCenter, placeMarkers, placeNames, projectCountry, ringMiles, spread, type Point} from '@/lib/dot-map';
 import {parseHours} from '@/lib/hours';
 import {allBundledStores} from '@/lib/locate';
 
@@ -65,7 +65,9 @@ describe('fitted frame', () => {
   });
   it('takes the shape of the ground, within limits', () => {
     expect(naturalAspect([{lat: 35, lon: -90}, {lat: 36, lon: -82}])).toBe(2.2);
-    expect(naturalAspect([{lat: 25, lon: -80}, {lat: 35, lon: -80.5}])).toBe(0.9);
+    const tall = Array.from({length: 20}, (_, i) => ({lat: 25 + i / 2, lon: -80 - i % 2 / 2}));
+    expect(naturalAspect(tall)).toBe(0.9);
+    expect(naturalAspect(tall.slice(0, 6))).toBe(1.5);
     expect(naturalAspect([points[0]])).toBeGreaterThan(0);
   });
   it('rings a center at round distances', () => {
@@ -85,9 +87,14 @@ describe('keeping dots apart', () => {
     expect(spread(crowd, 8)).toEqual(apart);
   });
   it('stays inside its bounds and clear of a fixed point', () => {
-    const apart = spread([[1, 1], [1, 1], [20, 20]], 8, {width: 40, height: 40, margin: 4}, [20, 20]);
+    const apart = spread([[1, 1], [1, 1], [20, 20]], 8, {width: 40, height: 40, margin: 4}, {clear: [[20, 20]]});
     for (const [x, y] of apart) { expect(x).toBeGreaterThanOrEqual(4); expect(y).toBeGreaterThanOrEqual(4); }
     expect(Math.hypot(apart[2][0] - 20, apart[2][1] - 20)).toBeGreaterThan(7.9);
+  });
+  it('lets dots overlap before it moves one out of its city', () => {
+    const crowd = Array.from({length: 200}, (_, i): Point => [50 + i % 3, 50 + i % 2]);
+    const apart = spread(crowd, 6, undefined, {reach: 12});
+    apart.forEach(([x, y], i) => expect(Math.hypot(x - crowd[i][0], y - crowd[i][1])).toBeLessThan(12.01));
   });
   it('writes every dot into the path', () => {
     const points: Point[] = [[12, 40], [3, 9], [12, 7], [700, 2]];
@@ -159,11 +166,29 @@ describe('markers', () => {
     expect(placeMarkers([[20, 30]], 320)).toEqual([{x: 20, y: 30, hit: 44}]);
     expect(placeMarkers(crowd, 320).some(marker => marker.from)).toBe(true);
   });
+  it('keeps markers off the name at the center', () => {
+    for (const width of [300, 512]) {
+      const {spot, clear} = placeCenter([50, 50], 'San Diego', crowd, width);
+      expect(spot).toBeDefined();
+      for (const {x, y} of placeMarkers(crowd, width, 1, clear)) for (const [cx, cy] of clear) expect(Math.hypot(x - cx, y - cy) / 100 * width).toBeGreaterThan(21);
+    }
+    expect(placeCenter([50, 50], undefined, crowd, 300)).toEqual({clear: [[50, 50]]});
+  });
   it('prints a name only where it fits', () => {
-    const at = [{x: 10, y: 50}, {x: 95, y: 50}, {x: 95, y: 52}];
+    const at: Point[] = [[10, 50], [95, 50], [95, 52]];
     const [first, second, third] = placeNames(at, ['Reno', 'Tampa', 'A name far too long for this small map to hold'], 320);
-    expect(first).toBe('end');
-    expect(second).toBe('start');
+    expect(first).toMatchObject({dx: 1, dy: 0});
+    expect(second).toMatchObject({dx: -1, dy: 0});
     expect(third).toBeUndefined();
+  });
+  it('keeps a name off the stores, on its own side of them', () => {
+    const cluster = Array.from({length: 25}, (_, i): Point => [50 + i % 5 * 2, 50 + Math.floor(i / 5) * 2]);
+    const [west, south] = placeNames([[50, 54], [54, 58]], ['West', 'South'], 320, 1, cluster);
+    expect(west).toMatchObject({dx: -1, dy: 0});
+    expect(south!.dy).toBe(1);
+  });
+  it('gives the first name the room when two want it', () => {
+    const at: Point[] = [[4, 50], [4, 51]];
+    expect(placeNames(at, ['Oakland', 'Alameda'], 66, 2).map(Boolean)).toEqual([true, false]);
   });
 });

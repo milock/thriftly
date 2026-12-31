@@ -72,7 +72,7 @@
   /* The empty part of a bar, and the ground a map is drawn on. */
   --track: oklch(0.925 0.004 286);
   /* A store on a dot map that is not known to be open. */
-  --dot: oklch(0.68 0.008 286);
+  --dot: oklch(0.648 0.008 286);
   /* Only things that float above the page (menus, popovers, sheets) cast a shadow. */
   --raised: 0 0 0 1px oklch(0.21 0.006 286 / 8%), 0 2px 4px -2px oklch(0.21 0.006 286 / 8%), 0 12px 28px -8px oklch(0.21 0.006 286 / 16%);
   --duration-fast: 120ms;
@@ -288,19 +288,19 @@
   from { transform: scaleX(0); }
 }
 
-/* Dot maps. Widths are in screen pixels at any scale, so dots stay round and countable. */
+/* Dot maps. A dot never gets too small to tell green from grey, and never larger than it needs. */
 .map-dots {
+  --dot-width: clamp(2.25px, 0.33cqi, 3.5px);
   fill: none;
   stroke-linecap: round;
-  stroke-width: 1.75px;
+  stroke-width: var(--dot-width);
 }
 .map-dots path, .map-lines { vector-effect: non-scaling-stroke; }
-@container (min-width: 30rem) { .map-dots { stroke-width: 2.25px; } }
-@container (min-width: 45rem) { .map-dots { stroke-width: 3px; } }
-@container (min-width: 60rem) { .map-dots { stroke-width: 3.5px; } }
-.map-dots-near { stroke-width: 3px; }
-@container (min-width: 32rem) { .map-dots-near { stroke-width: 4px; } }
-.map-light { animation: map-light var(--duration-slow) var(--ease-out) backwards; }
+.map-dots-near { --dot-width: clamp(3.25px, var(--dot-size), 7px); }
+.map-dots-near .map-light { stroke-width: calc(var(--dot-width) * 1.2); }
+.map-light {
+  animation: map-light var(--duration-slow) var(--ease-out) backwards;
+}
 @keyframes map-light {
   from { opacity: 0; }
 }
@@ -308,16 +308,21 @@
 /* A name printed on a map keeps a clear edge where it crosses a ring or a dot. */
 .map-halo { text-shadow: 0 0 2px var(--surface), 0 0 2px var(--surface), 0 0 4px var(--surface), 0 0 4px var(--surface); }
 .map-marker { left: var(--x); top: var(--y); }
-@container (min-width: 32rem) { .map-marker { --hit: var(--hit-wide); left: var(--x-wide); top: var(--y-wide); } }
+.map-name { translate: var(--shift); }
 /* The tap area reaches as far toward the next marker as it can without taking its taps. */
-.map-marker::before {
-  content: "";
-  position: absolute;
-  inset: calc((100% - var(--hit)) / 2);
+.map-marker::before { content: ""; position: absolute; }
+.map-pin::before { inset: calc((26px - var(--hit)) / 2 - 1px); }
+.map-name::before { inset: calc((18px - var(--hit)) / 2) -4px; }
+@container (min-width: 32rem) {
+  .map-marker { left: var(--x-wide); top: var(--y-wide); }
+  .map-name { translate: var(--shift-wide); }
+  .map-pin::before { inset: calc((26px - var(--hit-wide)) / 2 - 1px); }
+  .map-name::before { inset: calc((18px - var(--hit-wide)) / 2) -4px; }
 }
 @media (hover: hover) {
-  a.map-marker:hover { z-index: 10; scale: 1.12; }
-  a.map-marker:active { scale: 1; }
+  a.map-pin:hover { z-index: 10; scale: 1.12; }
+  a.map-pin:active { scale: 1; }
+  a.map-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* One-time nudge on the Filters caret so first-time visitors notice it's

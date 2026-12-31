@@ -75,12 +75,15 @@ export function fitFrame(points: readonly LatLng[], {aspect = 1, padding = 0.08,
   };
 }
 
-/** The shape of the ground the places cover, width over height, kept between a tall and a wide picture. */
+/**
+ * The shape of the ground the places cover, width over height, kept between a tall and a
+ * wide picture. A few places never make a tall one, which would be mostly empty.
+ */
 export function naturalAspect(points: readonly LatLng[]): number {
   const {place} = fitFrame(points, {padding: 0});
   const at = points.map(place), xs = at.map(p => p[0]), ys = at.map(p => p[1]);
   const across = Math.max(...xs) - Math.min(...xs), down = Math.max(...ys) - Math.min(...ys);
-  return Math.round(Math.min(2.2, Math.max(0.9, across / Math.max(down, 0.001))) * 100) / 100;
+  return Math.round(Math.min(2.2, Math.max(points.length < 20 ? 1.5 : 0.9, across / Math.max(down, 0.001))) * 100) / 100;
 }
 
 /** Two or three round distances that fit inside a radius. */
@@ -91,20 +94,25 @@ export function ringMiles(radius: number): number[] {
 
 // ---------------------------------------------------------------- keeping dots apart
 
+type Bounds = {width: number; height: number; margin?: number};
+type SpreadOptions = {
+  /** Points that do not move and that the others keep clear of, such as the name printed at a city's center. */
+  clear?: readonly Point[];
+  /** How far from those points the others stay. At most `gap`. */
+  clearGap?: number;
+  /** The furthest a dot may move. Past it dots overlap, so a crowded city keeps its real shape. */
+  reach?: number;
+};
+
 /**
  * Moves dots that would overlap just far enough apart to be counted. A dense city becomes
- * a cluster instead of one blob. Isolated dots stay exactly where they are. A `fixed` point,
- * such as the mark at a city's center, is kept clear but does not move.
+ * a cluster instead of one blob. Isolated dots stay exactly where they are.
  */
-export function spread(points: readonly Point[], gap: number, bounds?: {width: number; height: number; margin?: number}, fixed?: Point): Point[] {
-  if (fixed) return settle([fixed, ...points], gap, bounds, true).slice(1);
-  return settle(points, gap, bounds, false);
-}
-
-function settle(points: readonly Point[], gap: number, bounds: {width: number; height: number; margin?: number} | undefined, firstStays: boolean, rounds = 300): Point[] {
-  const at = points.map(([x, y]): Point => [x, y]);
+export function spread(points: readonly Point[], gap: number, bounds?: Bounds, {clear = [], clearGap = gap, reach}: SpreadOptions = {}): Point[] {
+  const from = [...clear, ...points], still = clear.length;
+  const at = from.map(([x, y]): Point => [x, y]);
   const cell = (v: number) => Math.floor(v / gap);
-  for (let round = 0; round < rounds; round++) {
+  for (let round = 0; round < 300; round++) {
     const grid = new Map<string, number[]>();
     at.forEach(([x, y], i) => {
       const key = `${cell(x)},${cell(y)}`;
@@ -113,31 +121,36 @@ function settle(points: readonly Point[], gap: number, bounds: {width: number; h
     });
     let moved = false;
     for (let i = 0; i < at.length; i++) {
+      const least = i < still ? clearGap : gap;
       for (let cx = cell(at[i][0]) - 1, endX = cx + 2; cx <= endX; cx++) for (let cy = cell(at[i][1]) - 1, endY = cy + 2; cy <= endY; cy++) {
         for (const j of grid.get(`${cx},${cy}`) ?? []) {
-          if (j <= i) continue;
+          if (j <= i || j < still) continue;
           let dx = at[j][0] - at[i][0], dy = at[j][1] - at[i][1], d = Math.hypot(dx, dy);
-          if (d >= gap - 0.01) continue;
+          if (d >= least - 0.01) continue;
+          const push = (least - d) / 2;
           // Two shops in one mall share a point. The golden angle parts them the same way in every build.
           if (d < 1e-6) { dx = Math.cos(j * 2.39996); dy = Math.sin(j * 2.39996); d = 1; }
-          const push = (gap - Math.min(d, Math.hypot(at[j][0] - at[i][0], at[j][1] - at[i][1]))) / 2 / d;
-          const [mine, theirs] = firstStays && i === 0 ? [0, 2] : [1, 1];
-          at[i][0] -= dx * push * mine; at[i][1] -= dy * push * mine;
-          at[j][0] += dx * push * theirs; at[j][1] += dy * push * theirs;
+          const [mine, theirs] = i < still ? [0, 2] : [1, 1];
+          at[i][0] -= dx / d * push * mine; at[i][1] -= dy / d * push * mine;
+          at[j][0] += dx / d * push * theirs; at[j][1] += dy / d * push * theirs;
           moved = true;
         }
       }
     }
+    if (reach) at.forEach((p, i) => {
+      const dx = p[0] - from[i][0], dy = p[1] - from[i][1], far = Math.hypot(dx, dy) / reach;
+      if (far > 1) { p[0] = from[i][0] + dx / far; p[1] = from[i][1] + dy / far; }
+    });
     if (bounds) {
       const m = bounds.margin ?? 0;
-      for (const p of at) {
+      for (const p of at.slice(still)) {
         p[0] = Math.min(bounds.width - m, Math.max(m, p[0]));
         p[1] = Math.min(bounds.height - m, Math.max(m, p[1]));
       }
     }
     if (!moved) break;
   }
-  return at;
+  return at.slice(still);
 }
 
 /**
@@ -229,7 +242,6 @@ export function markerOpen(hours: string | undefined, timezone: string | undefin
 
 // ---------------------------------------------------------------- markers
 
-export type Side = 'end' | 'start' | 'below' | 'above';
 export type Placed = {
   /** Percent across and down. */
   x: number; y: number;
@@ -240,21 +252,23 @@ export type Placed = {
 };
 
 /**
- * Markers keep their size in pixels, so a phone and a desktop need different arrangements:
- * a phone has to move more of them apart. Each layout is worked out for the narrowest map
- * that uses it. The second takes over at 32rem, in area-map.tsx and globals.css.
+ * Markers and names keep their size in pixels, so a phone and a desktop need different
+ * arrangements: a phone has to move more of them apart. Each layout is worked out for
+ * about the narrowest map that uses it. The second takes over at 32rem, in area-map.tsx
+ * and globals.css.
  */
-export const LAYOUTS = {narrow: 320, wide: 512} as const;
+export const LAYOUTS = {narrow: 300, wide: 512} as const;
 
 /** A marker is 26px across. The rest is the gap that keeps two of them apart. */
 const SPACING = 28;
 const tenth = (value: number) => Math.round(value * 10) / 10;
 
-/** Places markers so that none covers another on a map this many pixels wide. */
-export function placeMarkers(at: readonly Point[], width: number, aspect = 1, center?: Point): Placed[] {
+/** Places markers so that none covers another on a map this many pixels wide. They keep off the `clear` points. */
+export function placeMarkers(at: readonly Point[], width: number, aspect = 1, clear: readonly Point[] = []): Placed[] {
   const height = width / aspect;
   const real = at.map(([x, y]): Point => [x / 100 * width, y / 100 * height]);
-  const placed = spread(real, SPACING, {width, height, margin: SPACING / 2 + 1}, center && [center[0] / 100 * width, center[1] / 100 * height]);
+  // A name is 18px high, so 22px from its middle is where a marker's edge meets it.
+  const placed = spread(real, SPACING, {width, height, margin: SPACING / 2 + 1}, {clear: clear.map(([x, y]): Point => [x / 100 * width, y / 100 * height]), clearGap: 22});
   return placed.map(([x, y], i) => {
     const nearest = placed.reduce((least, other, j) => j === i ? least : Math.min(least, Math.max(Math.abs(other[0] - x), Math.abs(other[1] - y))), Infinity);
     const moved = Math.hypot(x - real[i][0], y - real[i][1]);
@@ -266,27 +280,90 @@ export function placeMarkers(at: readonly Point[], width: number, aspect = 1, ce
   });
 }
 
+/** Where a name goes from its point: from -1 (all to the left, or above) to 1 (all to the right, or below), and how many px away. */
+export type NameSpot = {dx: number; dy: number; gap: number; hit: number};
+type Box = [left: number, top: number, right: number, bottom: number];
+
+// Right of the point reads best, then left, then below and above, then the corners, then half over a corner.
+const DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [0.5, 1], [0.5, -1], [-0.5, 1], [-0.5, -1]] as const;
+const NAME_HEIGHT = 18;
+/** Close to the real width of 13px Geist Medium, on the generous side. */
+const nameWidth = (name: string) => name.length * 6.8 + 2;
+
+function nameBox(x: number, y: number, name: string, dx: number, dy: number, gap: number): Box {
+  const w = nameWidth(name), left = x + dx * gap + (dx - 1) / 2 * w, top = y + dy * gap + (dy - 1) / 2 * NAME_HEIGHT;
+  return [left, top, left + w, top + NAME_HEIGHT];
+}
+const inside = ([left, top, right, bottom]: Box, width: number, height: number) => left >= 4 && top >= 4 && right <= width - 4 && bottom <= height - 4;
+const meets = (a: Box, b: Box, room = 0) => a[0] < b[2] + room && a[2] > b[0] - room && a[1] < b[3] + room && a[3] > b[1] - room;
+
 /**
- * Which side of its marker each name goes, on a map this many pixels wide. Undefined when
- * the name would cover a marker, another name or the edge. Earlier names get first pick.
+ * The name at a city's center always prints, because the rings are measured from it. It
+ * takes the side with the fewest markers, and `clear` lists the points they then keep off.
  */
-export function placeNames(placed: readonly Pick<Placed, 'x' | 'y'>[], names: readonly (string | undefined)[], width: number, aspect = 1): (Side | undefined)[] {
-  type Box = [left: number, top: number, right: number, bottom: number];
-  const height = width / aspect, at = placed.map(p => [p.x / 100 * width, p.y / 100 * height]);
-  const taken: Box[] = at.map(([x, y], i) => { const r = names[i] ? 6 : 13; return [x - r, y - r, x + r, y + r]; });
-  return at.map(([x, y], i) => {
+export function placeCenter(center: Point, name: string | undefined, markers: readonly Point[], width: number, aspect = 1): {spot?: NameSpot; clear: Point[]} {
+  const height = width / aspect, [x, y] = [center[0] / 100 * width, center[1] / 100 * height];
+  if (!name) return {clear: [center]};
+  let best: {spot: NameSpot; box: Box} | undefined, least = Infinity;
+  DIRECTIONS.slice(0, 4).forEach(([dx, dy], turn) => {
+    const box = nameBox(x, y, name, dx, dy, 9);
+    if (!inside(box, width, height)) return;
+    const inTheWay = markers.filter(([mx, my]) => { const px = mx / 100 * width, py = my / 100 * height; return meets(box, [px, py, px, py], 13); }).length;
+    if (inTheWay + turn / 10 < least) { least = inTheWay + turn / 10; best = {spot: {dx, dy, gap: 9, hit: 0}, box}; }
+  });
+  if (!best) return {clear: [center]};
+  const [left, top, right] = best.box, steps = Math.ceil((right - left) / 12);
+  return {spot: best.spot, clear: [center, ...Array.from({length: steps + 1}, (_, i): Point => [(left + (right - left) * i / steps) / width * 100, (top + NAME_HEIGHT / 2) / height * 100])]};
+}
+
+/**
+ * Where each name goes on a map this many pixels wide, beside its point and off the dots.
+ * Undefined when there is no room: a name never covers another name, a marker or more than
+ * two dots. Earlier names get first pick, so the caller lists the most important first.
+ */
+export function placeNames(at: readonly Point[], names: readonly (string | undefined)[], width: number, aspect = 1, dots: readonly Point[] = []): (NameSpot | undefined)[] {
+  const height = width / aspect;
+  const px = ([x, y]: Point): Point => [x / 100 * width, y / 100 * height];
+  const points = at.map(px), stores = dots.map(px);
+  const taken = points.flatMap(([x, y], i): Box[] => names[i] ? [] : [[x - 13, y - 13, x + 13, y + 13]]);
+  const placed = points.map(([x, y], i) => {
     const name = names[i];
     if (!name) return undefined;
-    const w = name.length * 7 + 6, h = 18, off = 8;
-    const options: [Side, number, number][] = [['end', x + off, y - h / 2], ['start', x - off - w, y - h / 2], ['above', x - w / 2, y - off - h], ['below', x - w / 2, y + off]];
-    for (const [side, left, top] of options) {
-      const box: Box = [left, top, left + w, top + h];
-      if (left < 2 || top < 2 || box[2] > width - 2 || box[3] > height - 2) continue;
-      if (taken.some((other, j) => j !== i && left < other[2] && box[2] > other[0] && top < other[3] && box[3] > other[1])) continue;
-      taken.push(box);
-      return side;
-    }
-    return undefined;
+    // A city on the south side of a large cluster is never named on its north side.
+    const cluster = stores.filter(([sx, sy]) => Math.hypot(sx - x, sy - y) < 40);
+    const lean = [0, 1].map(axis => cluster.length > 7 ? (axis ? y : x) - cluster.reduce((sum, dot) => sum + dot[axis], 0) / cluster.length : 0);
+    const leans = Math.hypot(lean[0], lean[1]) > 3;
+    let best: {spot: NameSpot; box: Box} | undefined, least = Infinity;
+    // Second try: a little further out, or over two dots.
+    for (const [gaps, most, own] of [[[7, 11, 16, 22, 28], 1, 30], [[7, 11, 16, 22, 28, 34], 2, 40]] as const) if (!best) for (const gap of gaps) DIRECTIONS.forEach(([dx, dy], turn) => {
+      if (leans && dx * lean[0] + dy * lean[1] < 0) return;
+      const box = nameBox(x, y, name, dx, dy, gap);
+      // Three pixels on each side keep two names' tap areas, 24px high, from meeting.
+      if (!inside(box, width, height) || taken.some(other => meets(box, other, 6))) return;
+      // The dot closest to a name has to be one of that city's.
+      const closest = stores.reduce<{dot?: Point; away: number}>((best, dot) => {
+        const away = Math.hypot(dot[0] - Math.min(box[2], Math.max(box[0], dot[0])), dot[1] - Math.min(box[3], Math.max(box[1], dot[1])));
+        return away < best.away ? {dot, away} : best;
+      }, {away: Infinity}).dot;
+      if (closest && Math.hypot(closest[0] - x, closest[1] - y) > own) return;
+      const covered = stores.filter(([sx, sy]) => meets(box, [sx, sy, sx, sy], 2)).length;
+      // Dots between a point and its name, which would make the name look like another city's.
+      const near = [Math.min(box[2], Math.max(box[0], x)) - x, Math.min(box[3], Math.max(box[1], y)) - y], reach = Math.hypot(near[0], near[1]);
+      const between = stores.filter(([sx, sy]) => {
+        const along = ((sx - x) * near[0] + (sy - y) * near[1]) / reach;
+        return along > 0 && along < reach && Math.abs((sx - x) * near[1] - (sy - y) * near[0]) / reach < 9;
+      }).length;
+      const cost = covered * 30 + between * 4 + gap + turn;
+      if (covered <= most && cost < least) { least = cost; best = {spot: {dx, dy, gap, hit: 24}, box}; }
+    });
+    if (best) taken.push(best.box);
+    return best;
+  });
+  return placed.map((name, i) => {
+    if (!name) return undefined;
+    const middle = (box: Box) => (box[1] + box[3]) / 2;
+    const room = placed.reduce((least, other, j) => !other || j === i || other.box[0] > name.box[2] + 8 || other.box[2] < name.box[0] - 8 ? least : Math.min(least, Math.abs(middle(other.box) - middle(name.box))), 44);
+    return {...name.spot, hit: Math.round(Math.max(24, room))};
   });
 }
 
