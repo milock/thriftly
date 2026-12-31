@@ -15,7 +15,7 @@ import { holidayHoursLikely } from "@/lib/store-status";
 import type { LatLng } from "@/lib/types";
 import { useCurrentMinute } from "@/lib/use-current-minute";
 import { cn } from "@/lib/utils";
-import { CityStoreRow } from "./city-row";
+import { CityStoreRow, ROWS } from "./city-row";
 import type { CityRow } from "./rows";
 
 type Filter = "all" | "open" | "sunday";
@@ -167,7 +167,7 @@ export function CityList({ rows, city, brand, map, search, heading, children }: 
         {several && <Link href={search} className={cn(buttonVariants({ variant: "outline" }), "mt-3 w-full sm:hidden")}>{t("streetMap")}<ArrowRight aria-hidden className="rtl:rotate-180" /></Link>}
       </div>
       <div className="min-w-0 lg:col-start-1">
-        <ol>
+        <ol className={ROWS}>
           {ordered.map(row => <CityStoreRow key={row.id} row={row} city={city} alone={rows.length === 1} fromYou={!!me} hidden={!shown.has(row.id)} hideName={row.streetLeads && row.name === brand} onToggle={keepOpen} />)}
         </ol>
         {several && <p className="type-support mt-4 text-muted-foreground sm:hidden">{order}</p>}

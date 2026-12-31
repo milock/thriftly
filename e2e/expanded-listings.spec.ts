@@ -71,8 +71,10 @@ test('city pages separate all stores and Goodwill while retaining a visible sour
  await expect(brands.getByRole('link',{name:/All stores/})).toHaveAttribute('aria-current','page');
  await brands.getByRole('link',{name:/^Goodwill/}).click();
  await expect(page).toHaveURL(/\/goodwill\/san-diego-ca/);
- await page.getByRole('button',{name:'Listing source and verification',exact:true}).first().click();
- await expect(page.getByText(/Listing source/).first()).toBeVisible();
- await expect(page.getByText(/Source retrieved/).first()).toBeVisible();
+ const row=page.locator('li[data-store-id]').first();
+ await expect(row.getByText(/Listing source/)).toBeHidden();
+ await row.locator('summary').click();
+ await expect(row.getByText(/Listing source/).first()).toBeVisible();
+ await expect(row.getByText(/Source retrieved/).first()).toBeVisible();
  await expect(page.getByRole('heading',{level:3}).filter({hasText:'Buffalo Exchange'})).toHaveCount(0);
 });

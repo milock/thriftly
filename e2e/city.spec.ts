@@ -29,19 +29,23 @@ test.describe("local SEO hierarchy", () => {
     await expect(page.getByRole("heading", { name: /mapped goodwill locations near san diego/i })).toBeVisible();
     // Stores come from committed precomputed data, so they're in the SSR HTML.
     await expect(page.getByRole("link", { name: /directions/i }).first()).toBeVisible();
-    await expect(page.getByText(/we don.t have scored goodwill data/i)).toHaveCount(0);
+    await expect(page.getByText(/we list no goodwill stores/i)).toHaveCount(0);
   });
 
-  test("store cards lead with hours and directions, closest store first", async ({ page }) => {
+  test("store rows lead with directions and hours, closest store first", async ({ page }) => {
     await page.goto("/savers/phoenix-az");
     const cards = page.locator("li[data-store-id]");
     const card = cards.first();
-    await expect(card.locator('[data-store-hours="listed"]')).toContainText(/\d (AM|PM)–\d/);
+    await expect(card.locator('[data-store-hours="listed"]')).toContainText(/\d (AM|PM)/);
     const top = async (locator: import("@playwright/test").Locator) => (await locator.boundingBox())!.y;
+    // Directions sits beside the name. Hours follow, and everything else waits behind one control.
     const directions = await top(card.getByRole("link", { name: "Directions", exact: true }));
-    expect(await top(card.locator("[data-store-hours]"))).toBeLessThan(directions);
-    expect(directions).toBeLessThan(await top(card.getByRole("button", { name: /show score details/i })));
-    const miles = (await cards.getByText(/from the Phoenix search center/).allTextContents()).map(text => Number(text.match(/[\d.]+/)![0]));
+    expect(directions).toBeLessThan(await top(card.locator("[data-store-hours]")));
+    await expect(card.locator("summary")).toHaveCount(1);
+    await expect(card.getByText("Visit score")).toBeHidden();
+    await card.locator("summary").click();
+    await expect(card.getByText("Visit score")).toBeVisible();
+    const miles = (await cards.getByText(/from the center/).allTextContents()).map(text => Number(text.match(/[\d.]+/)![0]));
     expect(miles).toEqual([...miles].sort((a, b) => a - b));
     expect(miles.length).toBeGreaterThan(1);
   });

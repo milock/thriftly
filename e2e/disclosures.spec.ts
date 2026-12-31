@@ -70,18 +70,16 @@ test("the first mouse click from outside keeps listing provenance open", async (
   await expect(page.getByText(/^Source retrieved:/)).toBeVisible();
 });
 
-test("nested visit evidence opens its source and Escape returns to the evidence control", async ({ page }) => {
+test("one control on a city row shows its evidence, and nothing inside opens again", async ({ page }) => {
   await page.goto("/independent-thrift-stores/san-diego-ca");
   const store = page.locator("li[data-store-id]").filter({ hasText: "Father Joe's Villages Hillcrest Thrift Store" });
-  const details = store.getByRole("button", { name: "Visit details", exact: true });
-  await details.click();
-  await expect(details).toHaveAttribute("aria-expanded", "true");
-  const evidence = page.getByRole("button", { name: /^Source for / }).first();
-  await expect(evidence).toBeVisible();
-  await evidence.press("Enter");
-  await expect(page.getByText(/Source checked:/)).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByText(/Source checked:/)).toBeHidden();
-  await expect(details).toHaveAttribute("aria-expanded", "true");
-  await expect(evidence).toBeFocused();
+  await expect(store.getByText(/Source checked:/).first()).toBeHidden();
+  await expect(store.locator("summary")).toHaveCount(1);
+  await store.locator("summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(store.getByText(/Source checked:/).first()).toBeVisible();
+  await expect(store.getByRole("link", { name: "Father Joe's Villages official website" })).toHaveAttribute("href", /^https:/);
+  await page.keyboard.press("Enter");
+  await expect(store.getByText(/Source checked:/).first()).toBeHidden();
+  await expect(store.locator("summary")).toBeFocused();
 });
