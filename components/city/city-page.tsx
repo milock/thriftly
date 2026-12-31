@@ -8,7 +8,6 @@ import {buttonVariants} from '@/components/ui/button';
 import {cityCentroid} from '@/lib/city-data';
 import type {City} from '@/lib/cities';
 import {formatDistance} from '@/lib/format';
-import {parseHours} from '@/lib/hours';
 import {locateBundledStores, nearestStore} from '@/lib/locate';
 import {storeHref} from '@/lib/store-link';
 import {cn} from '@/lib/utils';
@@ -48,7 +47,6 @@ export function CityPage({jsonLd, crumbs, title, intro, city, stores, base, bran
   const gap = locale.startsWith('zh') ? '' : ' ';
   const center = cityCentroid(city.slug);
   const rows = cityRows(stores, locale);
-  const known = stores.filter(store => parseHours(store.openingHours)).length;
   const nearest = !stores.length && center ? nearestStore(center, brandIds) : null;
   const place = `${city.city}, ${city.state}`;
   const search = `/search?${center ? `lat=${center.lat}&lon=${center.lon}&radius=${city.radiusMiles}&` : ''}label=${encodeURIComponent(place)}${brandIds.length ? `&brands=${brandIds.join(',')}` : ''}`;
@@ -70,7 +68,7 @@ export function CityPage({jsonLd, crumbs, title, intro, city, stores, base, bran
         </nav>
         <h1 className="type-page mt-2 sm:mt-3">{title}</h1>
         <p className="type-body mt-3 max-w-3xl text-muted-foreground">
-          {intro}{stores.length > 0 && known < stores.length && `${gap}${known ? t('cityHoursSome', {count: known}) : t('cityHoursNone', {count: stores.length})}`}
+          {intro}
           {nearest && `${gap}${t('cityNearest', {distance: formatDistance(nearest.distanceMiles, locale), place: [nearest.locality, nearest.region].filter(Boolean).join(', ')})}`}
         </p>
         {!rows.length && <Link href={search} className={cn(buttonVariants({variant: 'outline'}), 'mt-5')}>{t('streetMap')}<ArrowRight aria-hidden className="rtl:rotate-180" /></Link>}

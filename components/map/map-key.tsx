@@ -25,13 +25,13 @@ export function MapKey({ stores, hasLocal, now, folded }: { stores: readonly Sco
   if (!stores.length) return null;
   const holiday = !!now && stores.every(store => holidayHoursLikely(now, store.timezone));
   const open = now && !holiday ? stores.filter(store => storeOpenNow(store, now)).length : null;
-  const count = (key: "mapStores" | "mapOpen" | "mapRest", n: number) => t(key, { n, count: formatCount(n, locale) });
+  const count = (key: "mapStores" | "mapOpen", n: number) => t(key, { n, count: formatCount(n, locale) });
   const item = (look: Look, text: string, square = false) => (
     <span className="flex items-baseline gap-1.5"><StoreMark look={look} local={square} className={`size-2.5 ${square ? "rounded-[3px]" : ""}`} />{text}</span>
   );
   const first = open === null ? item("rest", count("mapStores", stores.length)) : item("open", count("mapOpen", open));
   const rest = [
-    open !== null && stores.length > open && item("rest", count("mapRest", stores.length - open)),
+    open !== null && item("rest", count("mapStores", stores.length)),
     hasLocal && item("rest", directory("mapLocal"), true),
     <span key="center" className="flex items-center gap-1.5"><CenterMark className="size-3" />{directory("mapCenter")}</span>,
   ].filter(item => !!item);

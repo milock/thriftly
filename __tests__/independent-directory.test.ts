@@ -8,7 +8,6 @@ import * as locate from '@/lib/locate';
 import sitemap from '@/app/sitemap';
 import {GET} from '@/app/api/stores/route';
 import {BrandNavigation} from '@/components/city/brand-navigation';
-import {Coverage} from '@/components/city/coverage';
 import {cityOrder,cityRows} from '@/components/city/rows';
 import {getCity} from '@/lib/cities';
 import {generateMetadata,generateStaticParams} from '@/app/[locale]/independent-thrift-stores/[slug]/page';
@@ -59,11 +58,6 @@ describe('independent store pilot',()=>{
   expect(response.status).toBe(200);const result=await response.json();expect(result.stores).toHaveLength(4);expect(result.generatedAt).toBeNull();
   const all=await GET(new Request('http://localhost/api/stores?lat=32.7157&lon=-117.1611&radius=15'));
   expect((await all.json()).generatedAt).toBeNull();
- });
- it('omits source-updated copy when the source date is unknown',()=>{
-  const coverage=(generated:string|null)=>renderToStaticMarkup(createElement(Coverage,{city:getCity('san-diego-ca')!,generated,independent:'independentNote'}));
-  expect(coverage(null)).not.toContain('sourceDate');expect(coverage(null)).not.toContain('<time');
-  expect(coverage('2026-11-05T00:00:00Z')).toContain('sourceDate');
  });
  it('numbers city rows in the order of the structured data and leads with the street only where a chain repeats',()=>{
   const stores=locate.locateBundledStores({lat:32.7157,lon:-117.1611},15);

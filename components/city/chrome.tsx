@@ -78,7 +78,6 @@ export function CityFooter() {
           <FooterGroup title={p("sources")}>
             <FooterLink external href="https://www.alltheplaces.xyz/"><bdi>AllThePlaces</bdi></FooterLink>
             <FooterLink external href="https://www.openstreetmap.org/copyright"><bdi>OpenStreetMap</bdi></FooterLink>
-            <FooterLink external href="https://www.census.gov/programs-surveys/acs">{p("census")}</FooterLink>
           </FooterGroup>
         </div>
         <nav aria-label={t("language")} className="mt-8 flex flex-wrap gap-x-5 border-t border-border pt-3">

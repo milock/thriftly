@@ -7,7 +7,6 @@ import {localizedPath} from '@/i18n/routing';
 import {CityHeader, CityFooter} from '@/components/city/chrome';
 import {chainsIn, hubStates, hubStores} from '@/components/directory/data';
 import {AboutChain, EVERY_STORE, EveryStore, HubHero, OtherChains, TopCities} from '@/components/directory/hub';
-import {HubQuestions} from '@/components/directory/hub-questions';
 import {LocalShops, Section} from '@/components/directory/parts';
 import {StateGroups} from '@/components/directory/state-groups';
 import {JsonLd} from '@/components/json-ld';
@@ -43,13 +42,12 @@ export default async function DirectoryHub({params}: {params: Promise<{locale: s
         <div className="page-width page-body">
           <HubHero hub={id} brand={brand} title={title} here={title} states={states}/>
           {hubStores(id).length <= EVERY_STORE ? <EveryStore hub={id}/> : <>
-            <Section title={t('pickState')} note={t('pickStateNote')}><StateGroups hub={id} states={listed} chains={chains}/></Section>
+            <Section title={t('pickState')}><StateGroups hub={id} states={listed} chains={chains}/></Section>
             {!brand && <LocalShops/>}
             <TopCities hub={id}/>
           </>}
           {brand && <><AboutChain hub={id} brand={brand}/><LocalShops brief/></>}
           <OtherChains hub={id}/>
-          <HubQuestions brand={brand}/>
         </div>
       </main>
       <CityFooter/>

@@ -71,35 +71,15 @@ export function Fold({ title, open, note, children }: { title: string; open?: bo
   );
 }
 
-/** Explanations, closed. They stay in the HTML, so a search engine or find-in-page still reaches them. */
-export function Questions({ items }: { items: { question: string; answer: ReactNode }[] }) {
-  const t = useTranslations("directory");
-  return (
-    <Section title={t("questions")}>
-      <div className="border-t border-border">
-        {items.map(({ question, answer }) => (
-          <details key={question} className="group border-b border-border">
-            <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 py-3 font-medium active:bg-track [&::-webkit-details-marker]:hidden">
-              {question}<ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-open:rotate-180" />
-            </summary>
-            <div className="type-body max-w-[68ch] space-y-2 pb-5 text-muted-foreground [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">{answer}</div>
-          </details>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
 /**
  * Shops that belong to no chain. By name where someone is looking at every store or at their
  * state; on a chain's own page (`brief`) as a way in, so five pages do not repeat one list.
  */
 export function LocalShops({ limit = 4, brief }: { limit?: number; brief?: boolean }) {
   const t = useTranslations("directory");
-  const locale = useLocale();
   const shops = localShops();
   if (!shops.length) return null;
-  const intro = t("localIntro", { n: shops.length, count: formatCount(shops.length, locale), city: LOCAL_CITY.city });
+  const intro = t("localIntro");
   if (brief) return (
     <section className="section-gap surface flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-5 sm:p-6">
       <div>

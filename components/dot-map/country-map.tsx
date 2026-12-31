@@ -15,15 +15,13 @@ const REACH = 12;
  * the country, so there are no outlines. Alaska and Hawaii sit in the corner, as usual.
  *
  * The browser turns dots green when their store is open and keeps the count under the map.
- * `sweep` lights them from east to west and belongs to the home page only. `live={false}`
- * leaves all of that out.
+ * `live={false}` leaves that out.
  */
-export function CountryMap({ stores, label, live = true, sweep = false, className }: {
+export function CountryMap({ stores, label, live = true, className }: {
   stores: readonly Pick<Store, "location" | "openingHours" | "timezone">[];
   /** The text equivalent: what the picture shows, with its numbers. */
   label: string;
   live?: boolean;
-  sweep?: boolean;
   className?: string;
 }) {
   const shown = stores.flatMap(store => { const at = projectCountry(store.location); return at ? [{ store, at }] : []; });
@@ -32,7 +30,7 @@ export function CountryMap({ stores, label, live = true, sweep = false, classNam
   const dots = groupByHours(shown.map(({ store }, i) => ({ at: at[i], hours: store.openingHours, timezone: store.timezone })));
   return (
     <figure className={cn("@container", className)}>
-      <CountryFrame label={label}><LiveDots dots={dots} sweep={sweep} /></CountryFrame>
+      <CountryFrame label={label}><LiveDots dots={dots} /></CountryFrame>
       <DotsKey dots={dots} />
     </figure>
   );

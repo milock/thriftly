@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CityHeader, CityFooter } from "@/components/city/chrome";
-import { apart, chainsIn, hubCities, hubStores, knownHours, LOCAL_CITY, milesAcross, nearbyStates, otherTowns, sharedHours, stateOf } from "@/components/directory/data";
+import { apart, chainsIn, hubCities, hubStores, LOCAL_CITY, milesAcross, nearbyStates, otherTowns, sharedHours, stateOf } from "@/components/directory/data";
 import { Finder } from "@/components/directory/finder";
-import { HubQuestions } from "@/components/directory/hub-questions";
 import { LinkedMap } from "@/components/directory/linked-map";
 import { CountLinks, Crumbs, LocalShops, NearMe, Section } from "@/components/directory/parts";
 import type { Place } from "@/components/directory/places";
@@ -16,7 +15,6 @@ import { AreaMap } from "@/components/dot-map";
 import { JsonLd } from "@/components/json-ld";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { localizedPath } from "@/i18n/routing";
-import { getBrand } from "@/lib/brands";
 import { getState, STATES } from "@/lib/cities";
 import { cityCentroid } from "@/lib/city-data";
 import { formatCount } from "@/lib/format";
@@ -61,7 +59,6 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
   const stores = inside.length ? inside : cities.flatMap(({ stores }) => stores);
   const handful = stores.length <= HANDFUL
     ? [...stores].sort((a, b) => (a.locality ?? "").localeCompare(b.locality ?? "") || (a.street ?? "").localeCompare(b.street ?? "")) : null;
-  const known = knownHours(stores);
   const towns = otherTowns("goodwill", s.code, locale).map(({ place }) => place);
   const cityPlaces = cities.map(({ city, stores }): Place => [city.city, stores.length]);
   const places = [{ code: s.code, name: s.name, slug: s.slug, count: inside.length, places: [...cityPlaces, ...towns] }];
@@ -115,7 +112,6 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
               <h1 className="type-page wrap-break-word">{t("stateTitle", {place: s.name})}</h1>
               <p className="type-body mt-3 max-w-[60ch] text-muted-foreground">
                 {inside.length ? d("stateLead", { n: stores.length, count: n(stores.length) }) : d("stateOutside", { n: stores.length, count: n(stores.length), place: s.name, city: cities[0]?.city.city ?? s.name, miles })}
-                {" "}{known ? d("stateKnown", { n: known, known: n(known) }) : d("stateUnknown")}
               </p>
               <NearMe hub="goodwill" className="mt-6">{d("nearMe", { brand: "Goodwill" })}</NearMe>
               {handful ? (
@@ -124,7 +120,6 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                   <StoreRows stores={handful} lead="street" numbered className="mt-2 border-t border-border" />
                   {cities.length > 0 && <>
                     <h2 className="type-row mt-8">{d("byCity")}</h2>
-                    <p className="type-support mt-0.5 text-muted-foreground">{d("countNote", { miles })}</p>
                     <CountLinks className="mt-2 border-t border-border lg:grid-cols-2" links={cities.map(({ city, stores }) => ({ href: `/goodwill/${city.slug}`, name: city.city, count: stores.length }))} />
                   </>}
                 </section>
@@ -134,7 +129,6 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
                   <Finder hub="goodwill" states={places} label={d("findTown")} placeholder={d("findTownPlaceholder", { city: towns[0]?.[0] ?? cityPlaces[0]?.[0] ?? "" })} limit={12}>
                     <div className="mt-4"><StateCities code={s.code} cities={cityPlaces} hours={hours} counts={counts} /></div>
                   </Finder>
-                  <p className="type-support mt-3 text-muted-foreground">{d("countNote", { miles })}</p>
                 </section>
               )}
             </div>
@@ -151,7 +145,6 @@ export default async function StatePage({ params }: { params: Promise<{ state: s
             ]} />
           </Section>}
           {near.length > 0 && <Section title={d("nearStates")}><CountLinks className="border-t border-border sm:border-0" links={near.map(({ state, count }) => ({ href: `/goodwill/state/${state.slug}`, name: state.name, count }))} /></Section>}
-          <HubQuestions brand={getBrand("goodwill")} />
         </div>
       </main>
       <CityFooter />

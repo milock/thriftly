@@ -2,7 +2,7 @@
   "button": "Informar de un problema",
   "buttonFor": "Informar de un problema con {store}",
   "formFor": "Informe sobre {store}",
-  "intro": "Tu informe es privado y se envía a una cola de revisión. Los informes no cambian directamente la ficha pública.",
+  "intro": "Tu informe es privado. Lo revisamos antes de cambiar la ficha.",
   "reason": "¿Qué hay que corregir?",
   "details": "Detalles (opcionales)",
   "detailsRequired": "Detalles (al menos 10 caracteres)",
@@ -11,7 +11,7 @@
   "submit": "Enviar para revisión",
   "sending": "Enviando…",
   "cancel": "Cerrar",
-  "success": "Tu informe se guardó para revisión. La ficha pública no ha cambiado. Gracias.",
+  "success": "Gracias. Revisaremos tu informe antes de cambiar la ficha.",
   "rateLimited": "Has alcanzado el límite de informes. Inténtalo de nuevo en una hora.",
   "checkDetails": "Revisa los datos e inténtalo de nuevo.",
   "failed": "No pudimos confirmar que el informe se guardara. Inténtalo de nuevo. Reenviar el mismo informe no creará un duplicado.",
@@ -21,6 +21,6 @@
     "closed": "Cerrado o fuera de servicio",
     "duplicate": "Ficha duplicada",
     "incorrect-hours": "Horario incorrecto",
-    "other": "Otra corrección práctica"
+    "other": "Otra cosa"
   }
 }

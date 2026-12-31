@@ -9,25 +9,25 @@
     "title": [
       "Search thrift stores by city, ZIP code or address"
     ],
-    "description": "Enter a city, ZIP code or address to see the thrift stores around it on a map, with distance, directions, phone numbers, and opening hours where listed."
+    "description": "Enter a city, ZIP code or address to see the thrift stores around it on a map, with distance, hours, phone numbers and directions."
   },
   "all": {
     "title": [
       "Thrift stores by city: {count, number} US locations"
     ],
-    "description": "{count, number} thrift stores around {cities, number} US cities: {brands}. Pick a city for addresses, directions, phone numbers, and hours where listed."
+    "description": "{count, number} thrift stores around {cities, number} US cities: {brands}. Pick a city for hours, addresses, phone numbers and directions."
   },
   "goodwill": {
     "title": [
       "Goodwill locations: {count, number} stores by state and city"
     ],
-    "description": "{count, number} Goodwill stores across the US{known, select, all {, all with opening hours} some {, {hours, number} with opening hours} other {}}. Pick a state and a city for addresses, phone numbers and directions. Donation-only sites are left out."
+    "description": "{count, number} Goodwill stores across the US. Pick a state and a city for addresses, phone numbers and directions."
   },
   "brand": {
     "title": [
       "{brand} locations: {count, number} stores by city"
     ],
-    "description": "{count, number} {brand} stores across the US{known, select, all {, all with opening hours} some {, {hours, number} with opening hours} other {}}. Pick a city for addresses, phone numbers and directions. Donation-only sites are left out."
+    "description": "{count, number} {brand} stores across the US. Pick a city for addresses, phone numbers and directions."
   },
   "state": {
     "title": [
@@ -35,7 +35,7 @@
       "Goodwill stores in {state}: {count, plural, one {# location} other {# locations}}",
       "Goodwill stores in {state}"
     ],
-    "description": "{count, plural, one {# Goodwill store} other {# Goodwill stores}} in {state}{known, select, all {, all with opening hours} some {, {hours, number} with opening hours} other {}}. Start with {cities} for addresses, phone numbers and directions."
+    "description": "{count, plural, one {# Goodwill store} other {# Goodwill stores}} in {state}. Start with {cities} for addresses, phone numbers and directions."
   },
   "cityBrand": {
     "titleHours": [
@@ -50,8 +50,8 @@
       "{brand} near {place}: {count, plural, one {# store} other {# stores}}",
       "{brand} near {place}"
     ],
-    "description": "{count, plural, one {# {brand} store} other {# {brand} stores}} within {radius, number} miles of {place}. {hours, plural, =0 {} one {# lists its hours.} other {# list their hours.}}",
-    "descriptionAreas": "{count, plural, one {# {brand} store} other {# {brand} stores}} within {radius, number} miles of {place}, in {areas}. {hours, plural, =0 {} one {# lists its hours.} other {# list their hours.}}"
+    "description": "{count, plural, one {# {brand} store} other {# {brand} stores}} within {radius, number} miles of {place}.",
+    "descriptionAreas": "{count, plural, one {# {brand} store} other {# {brand} stores}} within {radius, number} miles of {place}, in {areas}."
   },
   "cityAll": {
     "titleHours": [
@@ -66,7 +66,7 @@
       "Thrift stores near {place}: {count, plural, one {# shop} other {# shops}}",
       "Thrift stores near {place}"
     ],
-    "description": "{count, plural, one {# thrift store} other {# thrift stores}} within {radius, number} miles of {place}: {brands}. {hours, plural, =0 {} one {# lists its hours.} other {# list their hours.}}"
+    "description": "{count, plural, one {# thrift store} other {# thrift stores}} within {radius, number} miles of {place}: {brands}."
   },
   "independent": {
     "title": [

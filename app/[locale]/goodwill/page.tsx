@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CityHeader, CityFooter } from "@/components/city/chrome";
 import { hubStates, hubStores } from "@/components/directory/data";
 import { AboutChain, HubHero, OtherChains, TopCities } from "@/components/directory/hub";
-import { HubQuestions } from "@/components/directory/hub-questions";
 import { CountedStates, LocalShops, Section } from "@/components/directory/parts";
 import { JsonLd } from "@/components/json-ld";
 import { getBrand } from "@/lib/brands";
@@ -61,7 +60,6 @@ export default async function GoodwillHub({params}: {params: Promise<{locale: st
           <AboutChain hub="goodwill" brand={brand} />
           <LocalShops brief />
           <OtherChains hub="goodwill" />
-          <HubQuestions brand={brand} />
         </div>
       </main>
       <CityFooter />

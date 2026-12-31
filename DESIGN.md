@@ -52,7 +52,7 @@ import { AreaMap, CountryMap } from "@/components/dot-map";
 ```
 
 - `label` is the text equivalent. Say what the picture shows, with its numbers, in the page's language.
-- `sweep` lights the country from east to west. Only the home page uses it. `live={false}` leaves out open and closed.
+- `live={false}` leaves out open and closed, and the key with them. The home page uses it.
 - Give a marker a `number` (a store) or a `name` (a city). A city is only its name, with no mark, so nothing but a store looks like a store. Names get room in the order given. One that does not fit, or has no store within 25 miles, is left out, and the list beside the map still has it.
 - Up to about 60 markers. A marker without an `href` is not a link. One that had to move more than its own width keeps a line to its real place.
 - Markers and names are sized in px, because their places are worked out in px. The list beside the map grows with the reader's text size.
@@ -96,7 +96,7 @@ Nothing people need is smaller than 13px. The classes set no color. They are not
 | `duration-slow` 360ms | A day bar drawing once, a map lighting |
 | `ease-out`, `ease-in-out` | Entering or answering. Moving across the screen. |
 
-Move only `transform` and `opacity`. No looping, no fade-in on scroll, nothing over 500ms except the home map. The largest text or image never starts hidden. Reduced motion is handled in `globals.css` and shows the end state.
+Move only `transform` and `opacity`. No looping, no fade-in on scroll, nothing over 500ms. The largest text or image never starts hidden. Reduced motion is handled in `globals.css` and shows the end state.
 
 ## Controls
 

@@ -66,10 +66,9 @@ function JumpToState({ states }: { states: readonly StatePlaces[] }) {
 
 export function TopCities({ hub, limit = 12 }: { hub: string; limit?: number }) {
   const t = useTranslations("directory");
-  const locale = useLocale();
   const cities = topCities(hub, limit);
   return (
-    <Section title={t("topCities")} note={t("countNote", { miles: formatCount(cities[0]?.city.radiusMiles ?? 15, locale) })}>
+    <Section title={t("topCities")}>
       <CountLinks className="border-t border-border sm:border-0" links={cities.map(({ city, stores }) => ({ href: `/${hub}/${city.slug}`, name: `${city.city}, ${city.state}`, count: stores.length }))} />
     </Section>
   );
@@ -90,25 +89,24 @@ export function EveryStore({ hub }: { hub: string }) {
       <Section title={t("everyStore", { n: stores.length, count: formatCount(stores.length, locale) })}>
         <StoreRows stores={sorted} lead="town" anchors={Object.fromEntries(states.map(({ code, slug }) => [code, slug]))} className="grid grid-cols-1 gap-x-10 border-t border-border sm:grid-cols-2 lg:grid-cols-3" />
       </Section>
-      <Fold title={t("nearCities", { n: cities.length, count: formatCount(cities.length, locale), miles })} note={t("countNote", { miles })}>
+      <Fold title={t("nearCities", { n: cities.length, count: formatCount(cities.length, locale), miles })}>
         <ul className={cn(PLACES, COLUMNS)}>{cities.map(({ code, place }) => <PlaceRow key={`${place[0]} ${code}`} place={place} code={code} hub={hub} state />)}</ul>
       </Fold>
     </>
   );
 }
 
-/** What we hold about a chain, and nothing we would have to take on trust. */
+/** A chain in a few facts. */
 export function AboutChain({ hub, brand }: { hub: string; brand: StoreBrand }) {
   const t = useTranslations("directory");
   const locale = useLocale();
   const n = (value: number) => formatCount(value, locale);
-  const { total, known, sunday, weekday, outlets, scopes, names } = chainFacts(hub);
+  const { weekday, outlets, scopes, names } = chainFacts(hub);
   const facts: [string, string][] = [
     ...(names.length > 1 ? [[t("factNames"), new Intl.ListFormat(locale, { type: "unit" }).format(names.map(([name, count]) => `${name} ${n(count)}`))] as [string, string]] : []),
     ...(scopes.length === 1 ? [[t("factSells"), t(scopes[0])] as [string, string]] : []),
     ...(weekday?.length ? [[t("factHours"), weekday.map(([open, close]) => `${clockTime(open, locale)}–${clockTime(close, locale)}`).join(", ")] as [string, string]] : []),
-    ...(known ? [[t("factSunday"), sunday === known ? t("factSundayAll", { known: n(known) }) : t("factSundayValue", { open: n(sunday), known: n(known) })] as [string, string]] : []),
-    ...(outlets > 1 ? [[t("factOutlets"), t("factOutletsValue", { count: n(outlets), total: n(total) })] as [string, string]] : []),
+    ...(outlets > 1 ? [[t("factOutlets"), n(outlets)] as [string, string]] : []),
   ];
   return (
     <Section title={t("about", { brand: brand.name })}>

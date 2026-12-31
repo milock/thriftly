@@ -9,25 +9,25 @@
     "title": [
       "Maghanap ng thrift store ayon sa lungsod o ZIP code"
     ],
-    "description": "Ilagay ang lungsod, ZIP code o address para makita sa mapa ang mga thrift store sa paligid, kasama ang layo, direksiyon, telepono, at oras kung nakalista."
+    "description": "Ilagay ang lungsod, ZIP code o address para makita sa mapa ang mga thrift store sa paligid, kasama ang layo, oras, telepono at direksiyon."
   },
   "all": {
     "title": [
       "{count, number} thrift store sa US, ayon sa lungsod"
     ],
-    "description": "{count, number} thrift store sa paligid ng {cities, number} lungsod sa US: {brands}. Pumili ng lungsod para sa address, telepono, direksiyon at oras."
+    "description": "{count, number} thrift store sa paligid ng {cities, number} lungsod sa US: {brands}. Pumili ng lungsod para sa oras, address, telepono at direksiyon."
   },
   "goodwill": {
     "title": [
       "Goodwill: {count, number} tindahan ayon sa estado at lungsod"
     ],
-    "description": "{count, number} tindahan ng Goodwill sa US{known, select, all {, lahat may nakalistang oras} some {, {hours, number} ang may nakalistang oras} other {}}. Pumili ng estado at lungsod para sa address, telepono at direksiyon. Hindi kasama ang mga lugar na para lang sa donasyon."
+    "description": "{count, number} tindahan ng Goodwill sa US. Pumili ng estado at lungsod para sa address, telepono at direksiyon."
   },
   "brand": {
     "title": [
       "{brand}: {count, number} tindahan ayon sa lungsod"
     ],
-    "description": "{count, number} tindahan ng {brand} sa US{known, select, all {, lahat may nakalistang oras} some {, {hours, number} ang may nakalistang oras} other {}}. Pumili ng lungsod para sa address, telepono at direksiyon. Hindi kasama ang mga lugar na para lang sa donasyon."
+    "description": "{count, number} tindahan ng {brand} sa US. Pumili ng lungsod para sa address, telepono at direksiyon."
   },
   "state": {
     "title": [
@@ -35,7 +35,7 @@
       "Goodwill sa {state}: {count, number} tindahan",
       "Goodwill sa {state}"
     ],
-    "description": "{count, number} tindahan ng Goodwill sa {state}{known, select, all {, lahat may nakalistang oras} some {, {hours, number} ang may nakalistang oras} other {}}. Magsimula sa {cities} para sa address, telepono at direksiyon."
+    "description": "{count, number} tindahan ng Goodwill sa {state}. Magsimula sa {cities} para sa address, telepono at direksiyon."
   },
   "cityBrand": {
     "titleHours": [
@@ -50,8 +50,8 @@
       "{brand} malapit sa {place}: {count, number} tindahan",
       "{brand} malapit sa {place}"
     ],
-    "description": "{count, number} tindahan ng {brand} sa loob ng {radius, number} milya mula sa {place}. {hours, plural, =0 {} other {# ang may nakalistang oras.}}",
-    "descriptionAreas": "{count, number} tindahan ng {brand} sa loob ng {radius, number} milya mula sa {place}, sa {areas}. {hours, plural, =0 {} other {# ang may nakalistang oras.}}"
+    "description": "{count, number} tindahan ng {brand} sa loob ng {radius, number} milya mula sa {place}.",
+    "descriptionAreas": "{count, number} tindahan ng {brand} sa loob ng {radius, number} milya mula sa {place}, sa {areas}."
   },
   "cityAll": {
     "titleHours": [
@@ -64,7 +64,7 @@
       "{count, number} thrift store malapit sa {place}: mapa",
       "{count, number} thrift store malapit sa {place}"
     ],
-    "description": "{count, number} thrift store sa loob ng {radius, number} milya mula sa {place}: {brands}. {hours, plural, =0 {} other {# ang may nakalistang oras.}}"
+    "description": "{count, number} thrift store sa loob ng {radius, number} milya mula sa {place}: {brands}."
   },
   "independent": {
     "title": [
@@ -108,7 +108,7 @@
     "cityAll": "Mga thrift store malapit sa {place}",
     "cityBrand": "{brand} malapit sa {place}",
     "state": "Mga tindahan ng Goodwill sa {place}",
-    "independent": "Mga\u00a0independiyenteng thrift store malapit sa {place}",
+    "independent": "Mga independiyenteng thrift store malapit sa {place}",
     "stores": "{count, number} tindahan",
     "country": "{count, number} tindahan sa US",
     "within": "{count, number} tindahan sa loob ng {radius, number} milya",

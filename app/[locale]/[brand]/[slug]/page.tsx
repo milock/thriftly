@@ -2,17 +2,15 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
-import {BRANDS, getBrand, matchesBrands} from '@/lib/brands';
+import {BRANDS, getBrand} from '@/lib/brands';
 import {CITIES, getCity} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
 import {mostShowHours, nearbyCities} from '@/lib/city-pages';
-import {datasetGeneratedAt, locateBundledStores} from '@/lib/locate';
+import {locateBundledStores} from '@/lib/locate';
 import {pageMetadata, SITE_URL} from '@/lib/seo';
 import {localizedPath} from '@/i18n/routing';
 import {CityPage, LocalShops} from '@/components/city/city-page';
-import {Coverage} from '@/components/city/coverage';
 import {NearbyCities} from '@/components/city/nearby-cities';
-import {Questions} from '@/components/city/questions';
 import {cityOrder} from '@/components/city/rows';
 import {storeSchema} from '@/lib/store-schema';
 
@@ -49,9 +47,7 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
   const t = await getTranslations({locale, namespace: 'directory'}); const p = await getTranslations({locale, namespace: 'pages'});
   const place = `${city.city}, ${city.state}`; const title = brand ? t('cityBrandTitle', {brand: brand.name, place}) : t('cityAllTitle', {place});
   const hubTitle = brand ? t('brandTitle', {brand: brand.name}) : t('allTitle');
-  const date = datasetGeneratedAt(brand ? [brand.id] : []);
   const nearby = nearbyCities(city, brand ? [brand.id] : []);
-  const representedBrands = BRANDS.filter(b => stores.some(store => matchesBrands(store, [b.id])));
   const url = (path: string) => SITE_URL + localizedPath(path, locale);
   const jsonLd = {'@context': 'https://schema.org', '@graph': [
     {'@type': 'BreadcrumbList', itemListElement: [
@@ -64,7 +60,6 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
   const count = stores.length, brandIds = brand ? [brand.id] : [];
   // "Try all brands" only helps where another brand has something.
   const elsewhere = !count && !!brand && resolve('thrift-stores', slug).stores.length > 0;
-  const onlyBrand = !brand && representedBrands.length === 1 && !stores.some(store => store.operatorType === 'independent') ? representedBrands[0].name : null;
   return <CityPage
     jsonLd={jsonLd} title={title} city={city} stores={stores} base={id} brandIds={brandIds} brand={brand?.name} listHeading={t('cityResults', {city: city.city})}
     crumbs={[{name: p('home'), href: '/'}, {name: hubTitle, href: `/${id}`}, {name: place}]}
@@ -74,6 +69,5 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
     <NearbyCities city={city} cities={nearby} base={id} brandIds={brandIds}>
       <Link href={`/${id}`} className="type-support inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4 hover:decoration-current">{t('browseCities')}</Link>
     </NearbyCities>
-    <Questions items={[{q: t('coverageLabel'), a: <Coverage city={city} generated={date} note={onlyBrand ? t('singleBrandCoverage', {brand: onlyBrand}) : t('coverageNote')} independent={t('independent')}/>}]}/>
   </CityPage>;
 }

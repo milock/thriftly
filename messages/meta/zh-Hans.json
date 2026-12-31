@@ -9,25 +9,25 @@
     "title": [
       "按城市、邮编或地址搜索二手店"
     ],
-    "description": "输入城市、邮政编码或地址，即可在地图上查看周边的二手店，包括距离、路线、电话，以及已知的营业时间。"
+    "description": "输入城市、邮政编码或地址，即可在地图上查看周边的二手店，包括距离、营业时间、电话和路线。"
   },
   "all": {
     "title": [
       "按城市查找二手店：全美 {count, number} 家"
     ],
-    "description": "全美 {cities, number} 座城市周边的 {count, number} 家二手店：{brands}。选择城市，查看地址、路线、电话和已知的营业时间。"
+    "description": "全美 {cities, number} 座城市周边的 {count, number} 家二手店：{brands}。选择城市，查看营业时间、地址、电话和路线。"
   },
   "goodwill": {
     "title": [
       "Goodwill 门店：按州和城市查找 {count, number} 家"
     ],
-    "description": "全美 {count, number} 家 Goodwill 门店{known, select, all {，全部列有营业时间} some {，其中 {hours, number} 家列有营业时间} other {}}。选择州和城市，查看地址、电话和路线。不含仅接收捐赠的站点。"
+    "description": "全美 {count, number} 家 Goodwill 门店。选择州和城市，查看地址、电话和路线。"
   },
   "brand": {
     "title": [
       "{brand} 门店：按城市查找 {count, number} 家"
     ],
-    "description": "全美 {count, number} 家 {brand} 门店{known, select, all {，全部列有营业时间} some {，其中 {hours, number} 家列有营业时间} other {}}。选择城市，查看地址、电话和路线。不含仅接收捐赠的站点。"
+    "description": "全美 {count, number} 家 {brand} 门店。选择城市，查看地址、电话和路线。"
   },
   "state": {
     "title": [
@@ -35,7 +35,7 @@
       "{state} 的 Goodwill 门店：{count, number} 家",
       "{state} 的 Goodwill 门店"
     ],
-    "description": "{state} 共有 {count, number} 家 Goodwill 门店{known, select, all {，全部列有营业时间} some {，其中 {hours, number} 家列有营业时间} other {}}。可先从 {cities} 查起，查看地址、电话和路线。"
+    "description": "{state} 共有 {count, number} 家 Goodwill 门店。可先从 {cities} 查起，查看地址、电话和路线。"
   },
   "cityBrand": {
     "titleHours": [
@@ -50,8 +50,8 @@
       "{place} 附近的 {brand}：{count, number} 家门店",
       "{place} 附近的 {brand}"
     ],
-    "description": "距 {place} {radius, number} 英里内有 {count, number} 家 {brand} 门店。{hours, plural, =0 {} other {其中 # 家列有营业时间。}}",
-    "descriptionAreas": "距 {place} {radius, number} 英里内有 {count, number} 家 {brand} 门店，位于 {areas}。{hours, plural, =0 {} other {其中 # 家列有营业时间。}}"
+    "description": "距 {place} {radius, number} 英里内有 {count, number} 家 {brand} 门店。",
+    "descriptionAreas": "距 {place} {radius, number} 英里内有 {count, number} 家 {brand} 门店，位于 {areas}。"
   },
   "cityAll": {
     "titleHours": [
@@ -65,7 +65,7 @@
       "{place} 附近的二手店：{count, number} 家",
       "{place} 附近的二手店"
     ],
-    "description": "距 {place} {radius, number} 英里内有 {count, number} 家二手店：{brands}。{hours, plural, =0 {} other {其中 # 家列有营业时间。}}"
+    "description": "距 {place} {radius, number} 英里内有 {count, number} 家二手店：{brands}。"
   },
   "independent": {
     "title": [
