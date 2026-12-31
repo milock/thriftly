@@ -19,6 +19,10 @@ updates:
       security:
         applies-to: security-updates
         patterns: ["*"]
+    ignore:
+      # The lint tools do not work with TypeScript 7 yet. Remove this once typescript-eslint supports it.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
