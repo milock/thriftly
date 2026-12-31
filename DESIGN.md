@@ -15,13 +15,15 @@ import { DayBar } from "@/components/day-bar";
 <DayBar hours={store.openingHours} timezone={store.timezone} size="card" />  // a card, with opening and closing times under the bar
 ```
 
-It brings its own words ("Open until 9 PM"), so do not add another status next to it. The prerendered page shows the week in words and the usual day in grey; the browser then adds the time now and the color. On a holiday it stays grey and says hours may differ. Without hours it says so and draws no bar. For a whole week, use the chart on the store page (`components/store-page/hours-chart.tsx`), which shares the scale code in `lib/day-bar.ts`.
+It brings its own words ("Open until 9 PM"), so do not add another status next to it. The prerendered page shows the week in words and the usual day in grey; the browser then adds the time now and the color. On a holiday it stays grey, gives the usual hours and says they may differ. When the next opening falls on a holiday it says only "Closed now". Without hours it says so and draws no bar. For a whole week, use the chart on the store page (`components/store-page/hours-chart.tsx`), which shares the scale code in `lib/day-bar.ts`.
+
+It keeps the same height before and after the browser answers. In a very narrow box that can mean an empty second line.
 
 A client component that renders it needs the `ui` and `store` messages.
 
 ## The dot map: place
 
-Every dot is a real store. No tiles, no requests, no outlines. A green dot is open now. Dots that would overlap move just far enough apart to be counted.
+Every dot is a real store. No tiles, no requests, no outlines. A green dot is open now. Dots that would overlap move just far enough apart to be counted, but on the country map no more than about 18 miles, so a big city keeps its shape. The key under a map gives the counts in words.
 
 ```tsx
 import { AreaMap, CountryMap } from "@/components/dot-map";
@@ -43,15 +45,18 @@ import { AreaMap, CountryMap } from "@/components/dot-map";
   }))}
 />
 
-// A state: every store as a dot, its cities as named links.
-<AreaMap label="132 thrift stores in Florida" stores={stores} markers={cities.map(city => ({
-  id: city.slug, location: city.center, name: city.name, label: city.name, href: city.href }))} />
+// A state: every store as a dot, its cities as named links, the largest first.
+<AreaMap label="132 thrift stores in Florida" stores={stores} markers={citiesInState("FL").map(city => ({
+  id: city.slug, location: cityCentroid(city.slug)!, name: city.city, label: city.city,
+  href: localizedPath(`/goodwill/${city.slug}`, locale) }))} />
 ```
 
 - `label` is the text equivalent. Say what the picture shows, with its numbers, in the page's language.
 - `sweep` lights the country from east to west. Only the home page uses it. `live={false}` leaves out open and closed.
+- Give a marker a `number` (a store) or a `name` (a city). A city is only its name, with no mark, so nothing but a store looks like a store. Names get room in the order given. One that does not fit, or has no store within 25 miles, is left out, and the list beside the map still has it.
 - Up to about 60 markers. A marker without an `href` is not a link. One that had to move more than its own width keeps a line to its real place.
-- The map takes the shape of the ground it covers. Set `aspect` (width over height) only to fit a fixed space.
+- Markers and names are sized in px, because their places are worked out in px. The list beside the map grows with the reader's text size.
+- The map takes the shape of the ground it covers, which can be tall. Give it half a desktop page, not all of it. Set `aspect` (width over height) only to fit a fixed space.
 - To connect a list, pass `activeId` and find markers with `[data-map-marker="<id>"]`.
 - Keep the list. The map never replaces it.
 
@@ -99,7 +104,7 @@ Use `Button` or `buttonVariants()` from `components/ui/button.tsx`. One `brand` 
 
 ## Header and footer
 
-`CityHeader` and `CityFooter` in `components/city/chrome.tsx` serve every page except search. On a phone the header keeps the language and the way to a store, both in words; the theme moves to the footer. Use `<CityHeader search={false} />` where the page opens with its own search.
+`CityHeader` and `CityFooter` in `components/city/chrome.tsx` serve every page except search, which has its own header, and for now the home and 404 pages, which still carry older copies. On a phone the header keeps the language and the way to a store, both in words; the theme moves to the footer. Its search button is outlined, so the page's own main action stays the strongest thing on screen. Use `<CityHeader search={false} />` where the page opens with its own search.
 
 ## Not here
 

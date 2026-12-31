@@ -20,5 +20,7 @@ People bring two questions: is it open, and where is it. Every page answers them
 - **One step at a time.** A closed card or row holds only that. Phone, the full week, website, score breakdown, departments, sources and reporting are one tap away, behind a label that says what is inside. A warning or an unknown, such as "Hours not listed", is never hidden.
 - **The Visit score is secondary.** It may appear as one small figure. Every live score opens its breakdown, and chain and independent filters stay distinguishable.
 - **Open now** is worked out in the visitor's browser, never prerendered, and never claimed on a holiday.
-- **Google.** Attribution stays visible wherever Google content appears. No space is set aside for reviews or photos we cannot show, and each store has at most one quiet link to them. Directions is a main action.
-- **Look.** Geist, neutral light and dark surfaces, simple list rows, and one green for the main action and for "open". Independent listings use the same interface, not an identity of their own.
+- **Google.** Star ratings and counts, review topics, hours and photos sit in the page like any other fact about a store. There are no written reviews and no prominent links out to Google Maps. Google's own maps and panels keep their attribution. Directions is a main action.
+- **Local shops.** A shop that is not part of a chain gets more visibility, free: it is listed as if it were a little closer, the distance shown is always the real one, and it carries its photo and the words "Local shop". Never green, never a pill.
+- **Missing data.** Anything can be missing, and a photo can fail in the browser. A page never shows a broken picture, an empty box or a blank heading.
+- **Look.** Geist, neutral light and dark surfaces, simple list rows, and one green for the main action and for "open".
