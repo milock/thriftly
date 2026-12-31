@@ -65,6 +65,9 @@ function Toggle({ pressed, onClick, off, describedBy, children }: { pressed: boo
   return <Button variant="outline" size="sm" aria-pressed={pressed} aria-disabled={off || undefined} aria-describedby={describedBy} onClick={onClick} className="aria-disabled:text-muted-foreground aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:inset-ring aria-pressed:inset-ring-foreground">{children}</Button>;
 }
 
+/** A phone on its side has little height, so the filters and the count share one line there. */
+const LANDSCAPE = "max-lg:[@media(max-height:500px)]:flex max-lg:[@media(max-height:500px)]:flex-wrap max-lg:[@media(max-height:500px)]:items-center max-lg:[@media(max-height:500px)]:gap-x-4 max-lg:[@media(max-height:500px)]:py-0 max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:flex-1 max-lg:[@media(max-height:500px)]:[&>.search-result-summary]:py-0";
+
 interface Props {
   initialStores?: ScoredStore[];
   initialQuery?: InitialSearchQuery | null;
@@ -186,6 +189,8 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   useLayoutEffect(() => {
     const box = list.current;
     if (!reveal.current || !ready || !box?.clientHeight) return;
+    // While the server's rows take over, what the entry remembers is not in the list yet.
+    if (reveal.current === "restore" && !saved && readSearchView()) return;
     if (reveal.current === "restore" && saved) box.scrollTop = saved.top;
     else if (selected) {
       const row = [...box.querySelectorAll<HTMLElement>("[data-store-card]")].find(card => card.dataset.storeId === selected);
@@ -254,7 +259,7 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   const show = t("showResults", { count: visible.length });
 
   const controls = (
-    <div className="search-controls site-gutter border-b pt-2.5 pb-1 lg:border-e lg:pt-3">
+    <div className={cn("site-gutter border-b pt-2.5 pb-1 lg:border-e lg:pt-3", LANDSCAPE)}>
       <div className="flex flex-wrap items-center gap-2">
         <Popover>
           <PopoverTrigger className={cn(buttonVariants({ variant: "outline", size: "sm" }), "max-lg:hidden")}>{filterLabel}</PopoverTrigger>
@@ -288,13 +293,14 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
             </button>
           </li>)}
         </ul>
-        {reset}
+        {/* An empty list has this button in its middle already. */}
+        {visible.length > 0 && reset}
       </div>}
-      <div className="search-result-summary flex items-center justify-between gap-x-3">
-        <div role="status" aria-live="polite" className="min-w-0 flex-1">
+      <div className="search-result-summary flex flex-wrap items-center gap-x-3">
+        <div role="status" aria-live="polite" className="min-w-0 flex-1 basis-32">
           <h1 className="py-1.5 text-[0.9375rem] leading-snug font-medium text-pretty">{loading ? t("searchNearby") : areaLabel ? t("resultsNear", { count: visible.length, place: areaLabel }) : t("results", { count: visible.length })}</h1>
         </div>
-        <div className="-me-3 flex shrink-0 items-center">
+        <div className="-me-3 ms-auto flex shrink-0 items-center">
           <Select value={filters.sort} onValueChange={value => changeFilters({ ...filters, sort: value as SortKey })}>
             <SelectTrigger aria-label={t("sort")} className="border-transparent bg-transparent px-2 text-muted-foreground"><SelectValue>{value => t(value as SortKey)}</SelectValue></SelectTrigger>
             <SelectContent align="end" alignItemWithTrigger={false} className="w-auto">
@@ -316,7 +322,11 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
         onPick={id => isDesktop ? select(id === selected ? null : id, "list") : toggleOpen(id)}
         onToggle={toggleOpen}
         nearest={stores.length === 0 ? nearest : null}
-        onExpand={() => nearest && changeFilters({ ...filters, radiusMiles: Math.min(100, Math.ceil(nearest.distanceMiles)) })}
+        onExpand={() => {
+          if (!nearest) return;
+          if (nearest.distanceMiles > 100) relocate(nearest.location);
+          else changeFilters({ ...filters, radiusMiles: Math.ceil(nearest.distanceMiles) });
+        }}
         onReset={() => changeFilters({ ...DEFAULT_FILTERS, radiusMiles: filters.radiusMiles, sort: filters.sort })}
         onRetry={() => search(center, filters.radiusMiles, filters.brandIds, true)}
         filteredOut={stores.length > 0}

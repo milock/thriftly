@@ -76,6 +76,7 @@
   "scoreAria": "到訪評分 {score, number}，滿分 100",
   "downtown": "距 {city} 搜尋中心 {distance}",
   "searchArea": "搜尋此區域",
+  "searchNearPlace": "在 {place} 附近搜尋",
   "close": "關閉",
   "Prime": "最高",
   "Excellent": "高",

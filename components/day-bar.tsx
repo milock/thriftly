@@ -16,8 +16,8 @@ const dayName = (day: number, locale: string) => new Intl.DateTimeFormat(locale,
  * days old. The browser fills in today, now and open. On a holiday it gives the usual hours
  * with a warning and claims nothing.
  *
- * - `row` for lists. The bar takes the second half of the line when there is room, and the line
- *   under the words on a phone. Either way the bars of a list start in the same place.
+ * - `row` for lists. The bar takes the end of the line when there is room, and the line under
+ *   the words on a phone. Either way the bars of a list start in the same place.
  * - `card` for one store with space around it. Adds today's opening and closing times.
  *
  * Every state takes the same height, so nothing moves when the browser answers. On a holiday
@@ -47,14 +47,14 @@ export function DayBar({ hours, timezone, size = "row", className }: {
     content = card
       ? <p className={font}><span className={cn("block", room)}>{usual}</span><Track day={day} card className="mt-3" /><span className={cn("mt-2 block min-h-5 leading-5", note)}>{warning}</span></p>
       : <p className={cn("@md:flex @md:items-center @md:gap-x-4", font)}>
-        <span className={cn("block @md:w-1/2", room)}>{usual}</span>
+        <span className={cn("block @3xl:w-5/8", room)}>{usual}</span>
         <span className="flex h-4.5 items-center gap-3 @md:min-w-0 @md:flex-1">
-          <Track day={day} className="flex-1 @max-2xs:hidden @md:hidden @2xl:block" />
-          <span className={note}>{warning}</span>
+          <Track day={day} className="flex-1 @max-2xs:hidden @md:hidden @3xl:block" />
+          <span className={cn("@md:ms-auto @3xl:ms-0", note)}>{warning}</span>
         </span>
       </p>;
   } else {
-    const text = <p className={cn(!card && "@md:w-1/2", font, room, day.state === "open" && "text-brand", waiting && "line-clamp-1 noscript:line-clamp-none")}>{words.answer(week, day)}</p>;
+    const text = <p className={cn(!card && "@md:w-5/8", font, room, day.state === "open" && "text-brand", waiting && "line-clamp-1 noscript:line-clamp-none")}>{words.answer(week, day)}</p>;
     content = card
       ? <>{text}<Track day={day} card className="mt-3" /><Times spans={day.spans} /></>
       : <div className="@md:flex @md:items-center @md:gap-x-4">
@@ -100,9 +100,9 @@ function useWords() {
   };
 }
 
-/** For words this wide (in px), the container widths where one line is enough. From @md a row gives the words half its width. */
+/** For words this wide (in px), the container widths where one line is enough. From @md a row gives the words five eighths of its width. */
 const ONE_LINE: { row: [number, string][]; card: [number, string][] } = {
-  row: [[216, "min-h-0"], [256, "@3xs:min-h-0 @md:min-h-[2lh] @lg:min-h-0"], [288, "@2xs:min-h-0 @md:min-h-[2lh] @xl:min-h-0"], [320, "@xs:min-h-0 @md:min-h-[2lh] @2xl:min-h-0"], [384, "@sm:min-h-0 @md:min-h-[2lh] @3xl:min-h-0"]],
+  row: [[216, "min-h-0"], [256, "@3xs:min-h-0"], [280, "@2xs:min-h-0"], [297, "@[18.6rem]:min-h-0 @md:min-h-[2lh] @[29.75rem]:min-h-0"], [320, "@xs:min-h-0 @md:min-h-[2lh] @lg:min-h-0"], [356, "@[22.25rem]:min-h-0 @md:min-h-[2lh] @xl:min-h-0"], [420, "@[26.25rem]:min-h-0 @md:min-h-[2lh] @2xl:min-h-0"]],
   card: [[200, "min-h-0"], [256, "@3xs:min-h-0"], [288, "@2xs:min-h-0"], [320, "@xs:min-h-0"], [384, "@sm:min-h-0"]],
 };
 

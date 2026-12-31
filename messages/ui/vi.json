@@ -76,6 +76,7 @@
   "scoreAria": "Điểm chuyến ghé thăm {score, number} trên 100",
   "downtown": "{distance} từ tâm tìm kiếm của {city}",
   "searchArea": "Tìm trong khu vực này",
+  "searchNearPlace": "Tìm gần {place}",
   "close": "Đóng",
   "Prime": "Cao nhất",
   "Excellent": "Cao",

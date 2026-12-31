@@ -21,7 +21,7 @@ interface Props {
   onToggle: (id: string) => void;
   /** The closest store when none are in range, so we can offer to jump to it. */
   nearest?: NearestHint | null;
-  /** Widen the search to include the nearest store (set radius to its distance). */
+  /** Widen the search to the nearest store, or move it there when that is too far. */
   onExpand: () => void;
   onReset: () => void;
   onRetry: () => void;
@@ -62,8 +62,8 @@ export function StoreList({ stores, loading, error, arriving, selectedId, openId
     if (nearest) {
       const miles = Math.ceil(nearest.distanceMiles);
       const place = [nearest.locality, nearest.region].filter(Boolean).join(", ");
-      // 100 miles is the widest search there is.
-      return <Message title={t("noStores")} action={miles <= 100 && <Button onClick={onExpand}>{t("within", { miles })}</Button>}><p>{t("nearest", { miles: Math.round(nearest.distanceMiles), place })}</p></Message>;
+      // 100 miles is the widest search there is. Past that, the search moves to the store.
+      return <Message title={t("noStores")} action={(miles <= 100 || place) && <Button onClick={onExpand}>{miles <= 100 ? t("within", { miles }) : t("searchNearPlace", { place })}</Button>}><p>{t("nearest", { miles: Math.round(nearest.distanceMiles), place })}</p></Message>;
     }
     return <Message title={t("noStores")}><p>{t("widen")}</p></Message>;
   }

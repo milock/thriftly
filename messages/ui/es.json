@@ -76,6 +76,7 @@
   "scoreAria": "Puntuación de visita: {score, number} de 100",
   "downtown": "A {distance} del centro de búsqueda de {city}",
   "searchArea": "Buscar en esta zona",
+  "searchNearPlace": "Buscar cerca de {place}",
   "close": "Cerrar",
   "Prime": "Más alto",
   "Excellent": "Alto",

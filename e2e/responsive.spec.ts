@@ -87,13 +87,14 @@ test('map search control cannot intercept the scoring popover', async ({page}) =
   expect(topHitIsPopover).toBe(true);
 });
 
-test('narrow cards give addresses the full content width', async ({page}) => {
+test('narrow cards keep an address on one readable line', async ({page}) => {
   await page.setViewportSize({width: 320, height: 740});
   await gotoClientSearch(page, '/ar/search?lat=32.84&lon=-117.27');
   const card = page.locator('[data-store-card]').first();
   await expect(card).toBeVisible();
   const address = card.locator('[data-store-address]');
-  expect((await address.boundingBox())!.width).toBeGreaterThan(250);
+  await expect(address).toHaveText('7631 Girard Avenue');
+  expect((await address.boundingBox())!.height).toBeLessThan(30);
   await card.locator('[data-store-toggle]').click();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

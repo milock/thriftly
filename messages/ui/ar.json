@@ -76,6 +76,7 @@
   "scoreAria": "تقييم الزيارة: ‏{score, number} من 100",
   "downtown": "على بُعد {distance} من مركز البحث في {city}",
   "searchArea": "البحث في هذه المنطقة",
+  "searchNearPlace": "ابحث بالقرب من {place}",
   "close": "إغلاق",
   "Prime": "الأعلى",
   "Excellent": "مرتفع",

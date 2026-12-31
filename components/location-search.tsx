@@ -154,7 +154,7 @@ export function LocationSearch({ onLocate, bias, className }: Props) {
           aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
           autoComplete="off"
           enterKeyHint="search"
-          className="h-11 ps-9 pe-11 text-base"
+          className="h-11 ps-9 pe-11 text-base text-ellipsis"
         />
         <button type="button" onClick={useMyLocation} disabled={locating} title={t("myLocation")} aria-label={t("myLocation")} className="press absolute end-0 top-0 grid size-11 place-items-center rounded-lg text-muted-foreground hover:text-foreground">
           {locating ? <LoaderCircle className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
