@@ -238,8 +238,13 @@ test("map markers open a keyboard-accessible store and score breakdown", async (
   const map = page.locator("[data-google-map][data-state=ready]");
   const marker = map.getByRole("button", { name: /Goodwill.*Girard.*Visit score 89/i });
   await expect(marker).toBeVisible();
-  expect((await marker.boundingBox())!.width).toBeGreaterThanOrEqual(44);
-  expect((await marker.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // A marker takes taps over 44px. Where another store is closer than that, it stops there, so a tap never opens the wrong one.
+  const areas = await map.locator("[data-map-marker]").evaluateAll(pins => pins.map(pin => { const { x, y, width, height } = pin.getBoundingClientRect(); return { x: x + width / 2, y: y + height / 2, width, height }; }));
+  expect(areas.length).toBeGreaterThan(1);
+  for (const [i, area] of areas.entries()) {
+    const nearest = Math.min(...areas.filter((_, j) => j !== i).map(other => Math.max(Math.abs(other.x - area.x), Math.abs(other.y - area.y))));
+    expect(Math.min(area.width, area.height)).toBeGreaterThanOrEqual(Math.max(24, Math.min(44, nearest) - 2));
+  }
   await expect(map.getByRole("button", { name: "", exact: true })).toHaveCount(0);
   await marker.press("Enter");
   const popup = map.getByRole("dialog", { name: "Goodwill", exact: true });
