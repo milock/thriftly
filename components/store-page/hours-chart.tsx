@@ -30,7 +30,7 @@ export function HoursChart({ hours, timezone, holidays = [] }: { hours?: string;
   const at = (minutes: number) => `${position(minutes, scale)}%`;
   const names = t("weekdaysShort").split(" ");
   return (
-    <table className={"w-full border-collapse text-[0.9375rem]"} data-hours-chart>
+    <div className="@container"><table className={"w-full border-collapse text-[0.9375rem]"} data-hours-chart>
       <caption className="sr-only">{t("weeklyHours")}</caption>
       <tbody>
         {week.map((intervals, day) => {
@@ -43,12 +43,13 @@ export function HoursChart({ hours, timezone, holidays = [] }: { hours?: string;
               <th scope="row" className={"w-12 py-2 pe-3 text-start [font-weight:inherit]"}>
                 <span aria-hidden>{names[day]}</span><span className="sr-only">{fullDay(day, locale)}{today ? `, ${t("today")}` : ""}</span>
               </th>
-              <td className="py-2" aria-hidden>
+              <td className="py-2 @max-[15rem]:hidden" aria-hidden>
                 <div className={"relative h-2 rounded-full bg-foreground/[0.07]"}>
                   {intervals.map(([start, end]) => (
                     <span key={start} className={cn("absolute inset-y-0 rounded-full", today ? "bg-foreground/60" : "bg-foreground/25")} style={{ insetInlineStart: at(start), width: `${position(end, scale) - position(start, scale)}%` }}>
-                      {/* Green fills the bar once, from opening time, when the browser finds the shop open. */}
-                      {today && confirmed && clock.minutes >= start && clock.minutes < end && <span className="absolute inset-0 origin-left rounded-full rtl:origin-right bg-brand transition-transform duration-[360ms] ease-out starting:scale-x-0 motion-reduce:transition-none" />}
+                      {/* Green fills the bar once, from opening time, when the browser finds the shop open.
+                          An animation, because the theme script cancels transitions while the page loads. */}
+                      {today && confirmed && clock.minutes >= start && clock.minutes < end && <span className="day-bar-left absolute inset-0 rounded-full bg-brand" />}
                     </span>
                   ))}
                   {today && clock && clock.minutes >= scale.from && clock.minutes <= scale.to && (
@@ -64,6 +65,6 @@ export function HoursChart({ hours, timezone, holidays = [] }: { hours?: string;
           );
         })}
       </tbody>
-    </table>
+    </table></div>
   );
 }

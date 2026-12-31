@@ -8,18 +8,18 @@ import { useCurrentMinute } from "./use-store-minute";
 
 const dayName = (day: number, locale: string) => new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 1 + day)));
 
-/** The line under the shop's name. Every wording fits one line on a phone, so nothing below it moves. */
+/** The line under the shop's name. It is a little smaller on the narrowest phones, so that nearly every wording fits the one line held for it and nothing below moves. */
 export function ListingStatus({ hours, timezone, holidays, canAsk, className }: ListedHours & { canAsk: boolean; className?: string }) {
   const t = useTranslations("store");
   const ui = useTranslations("ui");
   const locale = useLocale();
   const now = useCurrentMinute();
   if (!parseHours(hours)) return <p className={cn("text-lg font-medium", className)}>{canAsk ? ui("hoursNotListed") : t("hoursNotListed")}</p>;
-  const line = cn("min-h-7 text-xl font-semibold leading-7 tracking-[-0.015em] sm:min-h-8 sm:text-2xl sm:leading-8", className);
+  const line = cn("min-h-7 text-xl font-semibold leading-7 tracking-[-0.015em] max-[23rem]:text-lg max-[23rem]:leading-7 sm:min-h-8 sm:text-2xl sm:leading-8", className);
   const status = now ? listingStatus({ hours, timezone, holidays }, now) : null;
   // Keeps its place in the prerendered page; the week's hours carry the facts until then.
   if (!status) return <p className={line}><noscript>{t("hoursBelow")}</noscript></p>;
-  const arrived = cn(line, "animate-in fade-in duration-200");
+  const arrived = cn(line, "animate-in fade-in duration-base ease-out");
   if (status.kind === "holiday") return <p className={arrived}>{t("holidayToday")}</p>;
   if (status.kind === "unconfirmed") return <p className={arrived}>{t("dayUnconfirmed", { day: dayName(status.day, locale) })}</p>;
   if (status.kind === "open") return <p data-open-status="open" className={cn(arrived, "text-brand")}>{status.allDay ? ui("allDay") : status.closesAt === 1440 ? t("openUntilMidnight") : t("openUntil", { time: clockTime(status.closesAt, locale) })}</p>;

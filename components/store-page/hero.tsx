@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 // The top of every store page, whichever database the store comes from. Each part is optional
 // and leaves no gap, so a listing with only a name and an address still looks finished.
 
-/** What opens the page. `media` is a photo and leads on a phone. `side` follows the buttons there and sits beside them on a desktop. */
+/** What opens the page. `media` is a photo, leads on a phone and centers the text beside it. `side` follows the buttons on a phone. On a desktop it starts level with the name. */
 export function StoreHero({ media, side, children }: { media?: ReactNode; side?: ReactNode; children: ReactNode }) {
   return (
-    <div className={cn("grid items-center gap-x-12 gap-y-7", (media || side) && "lg:grid-cols-2")}>
+    <div className={cn("grid gap-x-12 gap-y-7", (media || side) && "lg:grid-cols-2", side ? "items-start" : "items-center")}>
       {media}
       <div className="min-w-0">{children}</div>
       {side}
@@ -31,7 +31,8 @@ export function StoreHeading({ name, place, gone }: { name: string; place?: stri
   );
 }
 
-const BUTTON = "inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-[scale,background-color] duration-100 ease-out motion-safe:active:scale-[0.97]";
+// As wide as its words, so two buttons part before either wraps. Words wider than the screen wrap.
+const BUTTON = "press inline-flex min-h-12 min-w-fit items-center justify-center gap-2 rounded-lg py-2 text-center font-medium";
 const MAIN = `${BUTTON} bg-foreground px-6 text-background hover:bg-foreground/90 active:bg-foreground/80 max-sm:flex-1`;
 
 /** Directions and Call. A shop that is not trading gets the way to its neighbors instead of directions. */
@@ -42,8 +43,8 @@ export function StoreActions({ closed, directions, phone, hasNearby, className }
   return (
     <div className={cn("flex flex-wrap gap-2", className)}>
       {closed ? hasNearby && <a href="#nearby" className={MAIN}>{page("seeOpenNearby")}</a>
-        : <a href={directions} target="_blank" rel="noopener noreferrer" className={MAIN}><Navigation className="size-4" aria-hidden />{t("directions")}</a>}
-      {phone && <a data-store-phone href={telUrl(phone)} className={`${BUTTON} bg-foreground/[0.07] px-4 hover:bg-foreground/[0.11] active:bg-foreground/[0.15] sm:px-5 max-sm:flex-1`}><Phone className="size-4" aria-hidden /><span className="sr-only">{t("call")} </span><bdi dir="ltr">{formatPhone(phone)}</bdi></a>}
+        : <a href={directions} target="_blank" rel="noopener noreferrer" className={MAIN}><Navigation className="size-4 shrink-0" aria-hidden />{t("directions")}</a>}
+      {phone && <a data-store-phone href={telUrl(phone)} className={`${BUTTON} bg-foreground/[0.07] px-4 hover:bg-foreground/[0.11] active:bg-foreground/[0.15] sm:px-5 max-sm:flex-1`}><Phone className="size-4 shrink-0" aria-hidden /><span className="sr-only">{t("call")} </span><bdi dir="ltr" className="whitespace-nowrap">{formatPhone(phone)}</bdi></a>}
     </div>
   );
 }
