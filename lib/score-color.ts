@@ -1,6 +1,6 @@
-// Value scale for the Goods Score. Interpolated in OKLCH (perceptually even, no
-// muddy olive/brown midpoints) and converted to sRGB so it renders identically in
-// CSS, inline SVG attributes, and Leaflet marker fills.
+// Color scale for the Thrift score. Half of all stores score from 65 to 78, so most of the
+// change is there. Interpolated in OKLCH, which avoids muddy browns between the colors, and
+// converted to sRGB.
 
 interface Stop {
   at: number;
@@ -11,11 +11,11 @@ interface Stop {
 
 // Lightness stays high through the amber/lime midrange so it reads golden, never brown.
 const STOPS: Stop[] = [
-  { at: 0, l: 0.7, c: 0.085, h: 25 }, // soft coral
-  { at: 35, l: 0.765, c: 0.115, h: 65 }, // golden amber
-  { at: 55, l: 0.79, c: 0.13, h: 120 }, // fresh lime
-  { at: 75, l: 0.695, c: 0.15, h: 150 }, // green
-  { at: 100, l: 0.575, c: 0.155, h: 158 }, // deep emerald
+  { at: 40, l: 0.7, c: 0.085, h: 25 }, // soft coral
+  { at: 55, l: 0.765, c: 0.115, h: 65 }, // golden amber
+  { at: 67, l: 0.79, c: 0.13, h: 120 }, // fresh lime
+  { at: 76, l: 0.695, c: 0.15, h: 150 }, // green
+  { at: 90, l: 0.575, c: 0.155, h: 158 }, // deep emerald
 ];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -40,7 +40,7 @@ function oklchToRgb(L: number, C: number, H: number): string {
 }
 
 function interp(score: number): { L: number; C: number; H: number } {
-  const s = Math.max(0, Math.min(100, score));
+  const s = Math.max(STOPS[0].at, Math.min(STOPS[STOPS.length - 1].at, score));
   let lo = STOPS[0];
   let hi = STOPS[STOPS.length - 1];
   for (let i = 0; i < STOPS.length - 1; i++) {
@@ -63,31 +63,3 @@ export function scoreColor(score: number): string {
 export function scoreInk(score: number): string {
   return interp(score).L > 0.66 ? "#1c1917" : "#ffffff";
 }
-
-export interface ScoreTier {
-  label: string;
-  blurb: string;
-}
-
-/** Human label for a score, so meaning is conveyed by words, not color alone. */
-export function scoreTier(score: number): ScoreTier {
-  if (score >= 82) return { label: "Prime", blurb: "Highest neighborhood score band" };
-  if (score >= 68) return { label: "Excellent", blurb: "Affluent catchment area" };
-  if (score >= 52) return { label: "Strong", blurb: "Comfortable surrounding area" };
-  if (score >= 36) return { label: "Fair", blurb: "Mixed-income catchment" };
-  return { label: "Lean", blurb: "Modest surrounding area" };
-}
-
-export const FACTOR_LABELS: Record<string, string> = {
-  medianHomeValue: "Median home value",
-  medianHouseholdIncome: "Median income",
-  pctBachelorsPlus: "College-educated",
-  medianGrossRent: "Median rent",
-};
-
-export const FACTOR_BLURB: Record<string, string> = {
-  medianHomeValue: "The median value of owner-occupied homes in the surrounding Census tracts.",
-  medianHouseholdIncome: "The median household income in the surrounding Census tracts.",
-  pctBachelorsPlus: "The share of adults with a bachelor’s degree or higher in nearby tracts.",
-  medianGrossRent: "The median gross rent in nearby Census tracts, including renter-heavy areas.",
-};

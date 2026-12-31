@@ -5,7 +5,7 @@ import {STATES} from '@/lib/cities';
 import {pageFingerprints} from '@/lib/indexnow';
 import {pageDate} from '@/lib/page-dates';
 import {SITE_URL} from '@/lib/seo';
-import {storesWithPages} from '@/lib/store-pages';
+import {isIndexed, storesWithPages} from '@/lib/store-pages';
 import {storeSlug} from '@/lib/store-link';
 
 /**
@@ -28,7 +28,7 @@ const regionOf = (state = '') => Object.keys(REGIONS).find(region => REGIONS[reg
 export function sitemapPaths(name: SitemapName, fingerprints = pageFingerprints()): string[] {
   if (name === 'pages') return ['/', '/search', '/privacy', '/terms', '/how-we-score'];
   if (name === 'directories') return ['/thrift-stores', ...BRANDS.map(brand => `/${brand.id}`), ...STATES.map(state => `/goodwill/state/${state.slug}`)];
-  if (name !== 'cities') return storesWithPages().filter(store => name === `stores-${regionOf(store.region)}`).map(store => `/stores/${storeSlug(store)}`);
+  if (name !== 'cities') return storesWithPages().filter(store => isIndexed(store) && name === `stores-${regionOf(store.region)}`).map(store => `/stores/${storeSlug(store)}`);
   // Fingerprints cover every page with stores: the directories, the store pages and these.
   const directories = new Set(sitemapPaths('directories', fingerprints));
   return Object.keys(fingerprints).filter(path => !path.startsWith('/stores/') && !directories.has(path));

@@ -66,28 +66,43 @@ export async function audit(root=process.cwd(),options={}){
  if(!urls.length)throw new Error('Sitemap contains no URLs.');
  const add=(path,code,detail)=>findings.push({path,code,detail});
  const seenUrls=new Set();
- for(const raw of urls){if(seenUrls.has(raw)){add(raw,'duplicate_sitemap_url','');continue;}seenUrls.add(raw);let url;try{url=new URL(raw);}catch{add(raw,'invalid_sitemap_url','');continue;}
-  if(url.origin!==ORIGIN||url.search||url.hash){add(raw,'sitemap_origin_or_suffix','');continue;}
+ const check=async raw=>{if(seenUrls.has(raw)){add(raw,'duplicate_sitemap_url','');return;}seenUrls.add(raw);let url;try{url=new URL(raw);}catch{add(raw,'invalid_sitemap_url','');return;}
+  if(url.origin!==ORIGIN||url.search||url.hash){add(raw,'sitemap_origin_or_suffix','');return;}
   const path=url.pathname;const {locale}=localePath(path);const buildPath=locale==='en'?`/en${path==='/'?'':path}`:path;
   const route=manifest.routes[buildPath];let html,status=200,source;
   if(route){
-   try{html=await readFile(join(app,`${buildPath.slice(1)}.html`),'utf8');}catch{add(path,'missing_prerender_html',buildPath);continue;}
+   try{html=await readFile(join(app,`${buildPath.slice(1)}.html`),'utf8');}catch{add(path,'missing_prerender_html',buildPath);return;}
    status=route.initialStatus??200;source='static';
   }else{
-   if(!recognizedDynamicRoute(buildPath,routes)){add(path,'missing_prerender_manifest',buildPath);continue;}
-   if(!liveOrigin){add(path,'dynamic_origin_required',buildPath);continue;}
+   if(!recognizedDynamicRoute(buildPath,routes)){add(path,'missing_prerender_manifest',buildPath);return;}
+   if(!liveOrigin){add(path,'dynamic_origin_required',buildPath);return;}
    try{
     const response=await fetcher(new URL(path,liveOrigin),{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(10000)});
     status=response.status;html=await response.text();source='live';
     if(!response.headers.get('content-type')?.toLowerCase().includes('text/html'))add(path,'live_content_type',response.headers.get('content-type')??'');
-   }catch{add(path,'live_fetch_failed',buildPath);continue;}
+   }catch{add(path,'live_fetch_failed',buildPath);return;}
   }
   const page=inspectHtml(html);parsed++;if(source==='static')staticParsed++;else liveParsed++;
   for(const issue of evaluatePage(page,path,status))add(path,issue.code,issue.detail);
   pages.set(path,{ids:page.ids});
   for(const href of new Set(page.hrefs)){let target;try{target=new URL(href,raw);}catch{add(path,'invalid_href',href);continue;}if(target.origin===ORIGIN&&!target.pathname.startsWith('/_next/')&&!target.pathname.startsWith('/api/'))refs.push({from:path,target:target.pathname,hash:target.hash});}
- }
- for(const ref of refs){const target=pages.get(ref.target);if(!target){const {locale}=localePath(ref.target);const key=locale==='en'?`/en${ref.target==='/'?'':ref.target}`:ref.target;if(!manifest.routes[key])add(ref.from,'internal_target_unverified',ref.target);continue;}
+ };
+ // Pages made on their first visit are asked for a few at a time. One after another took too long.
+ const queue=[...urls];
+ const eachOf=(items,run)=>Promise.all(Array.from({length:8},async()=>{for(let item=items.shift();item!==undefined;item=items.shift())await run(item);}));
+ await eachOf(queue,check);
+ // The sitemap leaves out store pages with few facts, and lists the others in English only. Links to them
+ // are checked here: the English page has to open, and its translations come from the same store.
+ const englishOf=target=>localePath(target).base;
+ const isStore=target=>/^\/stores\/[^/]+$/.test(englishOf(target));
+ const opens=new Set();
+ if(liveOrigin)await eachOf([...new Set(refs.filter(ref=>!pages.has(ref.target)&&isStore(ref.target)).map(ref=>englishOf(ref.target)))].filter(path=>!pages.has(path)),async path=>{
+  try{const response=await fetcher(new URL(path,liveOrigin),{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(10000)});await response.arrayBuffer?.();if(response.status===200)opens.add(path);}catch{/* Reported below as unverified. */}
+ });
+ const verified=target=>isStore(target)&&(opens.has(englishOf(target))||(!!liveOrigin&&pages.has(englishOf(target))));
+ const order=new Map(urls.map((url,index)=>[url.slice(ORIGIN.length)||'/',index]));
+ findings.sort((a,b)=>(order.get(a.path)??-1)-(order.get(b.path)??-1));
+ for(const ref of refs){const target=pages.get(ref.target);if(!target){const {locale}=localePath(ref.target);const key=locale==='en'?`/en${ref.target==='/'?'':ref.target}`:ref.target;if(!manifest.routes[key]&&!verified(ref.target))add(ref.from,'internal_target_unverified',ref.target);continue;}
   if(ref.hash){let id;try{id=decodeURIComponent(ref.hash.slice(1));}catch{add(ref.from,'invalid_fragment',ref.hash);continue;}if(id&&!target.ids.has(id))add(ref.from,'missing_fragment',`${ref.target}${ref.hash}`);}
  }
  /** @type {Record<string,number>} */

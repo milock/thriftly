@@ -9,32 +9,32 @@
     "title": [
       "Busca tiendas de segunda mano por ciudad o código postal"
     ],
-    "description": "Escribe una ciudad, un código postal o una dirección para ver en el mapa las tiendas de segunda mano cercanas, con distancia, cómo llegar, teléfono y horario si se conoce."
+    "description": "Escribe una ciudad, un código postal o una dirección para ver en el mapa las tiendas de segunda mano cercanas, con distancia, horario, teléfono y cómo llegar."
   },
   "all": {
     "title": [
       "{count, number} tiendas de segunda mano en EE. UU., por ciudad"
     ],
-    "description": "{count, number} tiendas de segunda mano en torno a {cities, number} ciudades de EE. UU.: {brands}. Elige una ciudad para ver direcciones, teléfonos y horarios."
+    "description": "{count, number} tiendas de segunda mano en torno a {cities, number} ciudades de EE. UU.: {brands}. Elige una ciudad para ver horarios, direcciones y teléfonos."
   },
   "goodwill": {
     "title": [
       "Goodwill: {count, number} tiendas por estado y ciudad"
     ],
-    "description": "{count, number} tiendas Goodwill en EE. UU.{known, select, all {, todas con horario} some {, {hours, number} con horario} other {}}. Elige un estado y una ciudad para ver direcciones, teléfonos y cómo llegar. Sin los centros que solo reciben donaciones."
+    "description": "{count, number} tiendas Goodwill en EE. UU. Elige un estado y una ciudad para ver direcciones, teléfonos y cómo llegar."
   },
   "brand": {
     "title": [
       "{brand}: {count, number} tiendas por ciudad"
     ],
-    "description": "{count, number} tiendas {brand} en EE. UU.{known, select, all {, todas con horario} some {, {hours, number} con horario} other {}}. Elige una ciudad para ver direcciones, teléfonos y cómo llegar. Sin los centros que solo reciben donaciones."
+    "description": "{count, number} tiendas {brand} en EE. UU. Elige una ciudad para ver direcciones, teléfonos y cómo llegar."
   },
   "state": {
     "title": [
       "{count, plural, one {# tienda} other {# tiendas}} Goodwill en {state}, por ciudad",
       "{count, plural, one {# tienda} other {# tiendas}} Goodwill en {state}"
     ],
-    "description": "{count, plural, one {# tienda Goodwill} other {# tiendas Goodwill}} en {state}{known, select, all {, todas con horario} some {, {hours, number} con horario} other {}}. Empieza por {cities} para ver direcciones, teléfonos y cómo llegar."
+    "description": "{count, plural, one {# tienda Goodwill} other {# tiendas Goodwill}} en {state}. Empieza por {cities} para ver direcciones, teléfonos y cómo llegar."
   },
   "cityBrand": {
     "titleHours": [
@@ -49,8 +49,8 @@
       "{brand} cerca de {place}: {count, plural, one {# tienda} other {# tiendas}}",
       "{brand} cerca de {place}"
     ],
-    "description": "{count, plural, one {# tienda {brand}} other {# tiendas {brand}}} a menos de {radius, number} millas de {place}. {hours, plural, =0 {} one {# indica su horario.} other {# indican su horario.}}",
-    "descriptionAreas": "{count, plural, one {# tienda {brand}} other {# tiendas {brand}}} a menos de {radius, number} millas de {place}, en {areas}. {hours, plural, =0 {} one {# indica su horario.} other {# indican su horario.}}"
+    "description": "{count, plural, one {# tienda {brand}} other {# tiendas {brand}}} a menos de {radius, number} millas de {place}.",
+    "descriptionAreas": "{count, plural, one {# tienda {brand}} other {# tiendas {brand}}} a menos de {radius, number} millas de {place}, en {areas}."
   },
   "cityAll": {
     "titleHours": [
@@ -63,7 +63,7 @@
       "{count, plural, one {# tienda} other {# tiendas}} de segunda mano cerca de {place}: mapa",
       "{count, plural, one {# tienda} other {# tiendas}} de segunda mano cerca de {place}"
     ],
-    "description": "{count, plural, one {# tienda de segunda mano} other {# tiendas de segunda mano}} a menos de {radius, number} millas de {place}: {brands}. {hours, plural, =0 {} one {# indica su horario.} other {# indican su horario.}}"
+    "description": "{count, plural, one {# tienda de segunda mano} other {# tiendas de segunda mano}} a menos de {radius, number} millas de {place}: {brands}."
   },
   "independent": {
     "title": [

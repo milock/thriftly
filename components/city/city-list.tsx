@@ -33,7 +33,7 @@ const round = (degrees: number) => Math.round(degrees * 1000) / 1000;
  * The map is drawn on the server and passed in, so its layout code stays off the page.
  * Rows and markers find each other through data attributes instead of React state.
  */
-export function CityList({ rows, city, brand, map, search, heading, children }: {
+export function CityList({ rows, city, brand, map, search, heading, total, children }: {
   rows: CityRow[];
   city: string;
   /** On a page about one brand its name is not repeated on every row. */
@@ -42,11 +42,14 @@ export function CityList({ rows, city, brand, map, search, heading, children }: 
   /** The search page with this city and these brands. */
   search: string;
   heading: string;
+  /** How many stores there are in all, when the list has only the best of them. */
+  total: number;
   /** Shown under the list, in its column. */
   children?: ReactNode;
 }) {
   const t = useTranslations("pages");
   const ui = useTranslations("ui");
+  const thrift = useTranslations("thrift");
   const locale = useLocale();
   const now = useCurrentMinute();
   const [filter, setFilter] = useState<Filter>("all");
@@ -155,7 +158,7 @@ export function CityList({ rows, city, brand, map, search, heading, children }: 
   );
   // Chinese sets no space between sentences.
   const gap = locale.startsWith("zh") ? "" : " ";
-  const order = `${me ? t("orderYou") : t("orderCenter", { city })}${rows.some(row => row.local) && !rows.every(row => row.local) ? `${gap}${t("orderLocal")}` : ""}`;
+  const order = me ? `${t("orderYou")}${rows.some(row => row.local) && !rows.every(row => row.local) ? `${gap}${t("orderLocal")}` : ""}` : total > rows.length ? thrift("top", { shown: count(rows.length), total: count(total) }) : thrift("order");
   const leftOut = by !== "all" && known.length < rows.length ? t("filterLeftOut", { count: rows.length - known.length }) : "";
   const noneOpen = by === "open" && !!now && !matching.length;
   // The two answers a pressed button cannot give by itself. The rest is a quiet line, and on a phone it waits under the list.

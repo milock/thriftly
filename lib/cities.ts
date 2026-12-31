@@ -4,9 +4,8 @@
  *   /goodwill/state/[state]    -> lists that state's cities
  *   /goodwill/[citySlug]       -> ranked Goodwills for the city
  *
- * Source of truth is `BY_STATE` (city names only). Coordinates are resolved by
- * the precompute job (`scripts/build-city-data.mjs`) via the Census geocoder and
- * stored in `data/cities/<slug>.json`, so we don't hand-maintain ~450 lat/lons.
+ * Source of truth is `BY_STATE` (city names only). `scripts/build-city-centroids.ts` looks up
+ * the coordinates, so we don't hand-maintain ~450 lat/lons.
  * Slugs are `<city>-<state>` (lowercased), which keeps the original metro URLs
  * (e.g. `san-diego-ca`) stable.
  */

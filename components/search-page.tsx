@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type UIEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownWideNarrow, List as ListIcon, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
-import { AddToOsm } from "@/components/add-to-osm";
 import { COFFEE_URL } from "@/components/coffee-link";
 import { FilterPanel } from "@/components/filter-panel";
 import { REPO_URL } from "@/components/github-link";
@@ -27,7 +26,6 @@ import { getBrand, parseStoreFilterIds } from "@/lib/brands";
 import { applyFilters, DEFAULT_FILTERS, parseDepartments, SORT_LABELS, type Filters, type SortKey } from "@/lib/filters";
 import { formatCount, formatDistance, formatWholeMiles } from "@/lib/format";
 import { reverseLabel } from "@/lib/geocode-client";
-import { localShopTest } from "@/lib/local-shops";
 import type { InitialSearchQuery } from "@/lib/search-query";
 import { readSearchView, writeSearchView, type SearchView } from "@/lib/search-view";
 import { documentedDepartments } from "@/lib/store-evidence";
@@ -68,18 +66,22 @@ function Toggle({ pressed, onClick, off, describedBy, children }: { pressed: boo
 /** What had the focus inside this page last. Outside the component, because a link to a city replaces the whole page. */
 let lastFocused: Element | null = null;
 
+const isLocal = (store: ScoredStore) => !!store.local;
+
 interface Props {
   initialStores?: ScoredStore[];
+  initialTotal?: number;
   initialQuery?: InitialSearchQuery | null;
   initialNearest?: NearestHint | null;
   /** Places to start from while there is no location. */
   cities?: { name: string; href: string }[];
 }
 
-export default function SearchPage({ initialStores = [], initialQuery = null, initialNearest = null, cities = [] }: Props) {
+export default function SearchPage({ initialStores = [], initialTotal, initialQuery = null, initialNearest = null, cities = [] }: Props) {
   const t = useTranslations("ui");
   const d = useTranslations("directory");
   const l = useTranslations("listing");
+  const thrift = useTranslations("thrift");
   const locale = useLocale();
   const [center, setCenter] = useState<LatLng | null>(initialQuery?.center ?? null);
   const [locating, setLocating] = useState(!initialQuery);
@@ -87,15 +89,11 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
   const [selectedId, setSelectedId] = useState<string | null>(initialQuery?.selectedId ?? null);
   const [areaLabel, setAreaLabel] = useState<string | null>(initialQuery?.label ?? null);
   const [hoursNote, setHoursNote] = useState(false);
-  const { stores, loading, error, nearest, search } = useStores({ stores: initialStores, query: initialQuery, nearest: initialNearest });
+  const { stores, total, loading, error, nearest, search } = useStores({ stores: initialStores, total: initialTotal, query: initialQuery, nearest: initialNearest });
   const isDesktop = useIsDesktop();
   const now = useCurrentMinute();
 
-  const isLocal = useMemo(() => {
-    const local = localShopTest(stores);
-    return (store: ScoredStore) => store.operatorType === "independent" && local(store);
-  }, [stores]);
-  const visible = useMemo(() => applyFilters(stores, filters, { now: now ?? undefined, isLocal }), [stores, filters, now, isLocal]);
+  const visible = useMemo(() => applyFilters(stores, filters, { now: now ?? undefined }), [stores, filters, now]);
   const selected = resolveSelectedStoreId(visible, selectedId);
 
   // On first load without a shared place: read the address once more, because a client
@@ -342,6 +340,7 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
           <div role="status" aria-live="polite"><h1 ref={heading} tabIndex={-1} className="text-[0.9375rem] font-medium text-pretty outline-none">{loading ? t("searchNearby") : error ? t("loadError") : areaLabel ? t("resultsNear", { count: visible.length, place: areaLabel }) : t("results", { count: visible.length })}</h1></div>
           {/* Any other radius has a chip, which says it and takes it off again. */}
           {filters.radiusMiles === DEFAULT_FILTERS.radiusMiles && <p className={cn("text-[0.8125rem] text-muted-foreground", onMap && "max-lg:[@media(max-height:500px)]:hidden")}>{t("withinDistance", { distance: formatWholeMiles(filters.radiusMiles, locale) })}</p>}
+          {!loading && total > stores.length && <p className={cn("text-[0.8125rem] text-muted-foreground", onMap && "max-lg:hidden")}>{thrift("closest", { shown: formatCount(stores.length, locale), total: formatCount(total, locale) })}</p>}
         </div>
         <div className="-me-3 ms-auto flex shrink-0 items-center">
           <Select value={filters.sort} onValueChange={value => changeFilters({ ...filters, sort: value as SortKey })}>
@@ -377,7 +376,7 @@ export default function SearchPage({ initialStores = [], initialQuery = null, in
       />
       {!loading && <div className="flex flex-wrap gap-x-5 border-t px-4 py-3 text-[0.8125rem] text-muted-foreground sm:px-5">
         <Link href="/how-we-score" className={linkClass}>{t("howScoreStores")}</Link>
-        <AddToOsm lat={center.lat} lon={center.lon} />
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className={linkClass}><bdi>© OpenStreetMap</bdi></a>
         <Link href="/privacy" className={linkClass}>{d("privacy")}</Link>
         <Link href="/terms" className={linkClass}>{d("terms")}</Link>
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>{t("github")}</a>

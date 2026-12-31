@@ -6,7 +6,7 @@ import {fetchCountyDemographics} from '../lib/census';
 import {tractsWithinRadius,aggregateCatchment} from '../lib/catchment';
 import {computeGoodsScore} from '../lib/scoring';
 import {CATCHMENT_RADIUS_MILES} from '../lib/reference-ranges';
-import type {ScoredStore,TractCentroid,TractDemographics} from '../lib/types';
+import type {SourceStore,TractCentroid,TractDemographics} from '../lib/types';
 import {assertSourceSnapshot} from '../lib/refresh-quality';
 import {ATP_MAX_AGE_DAYS,failureReason,recordSourceHealth,retentionStatus} from '../lib/source-health';
 import {parseIndependentStores} from '../lib/independent-stores';
@@ -19,10 +19,10 @@ async function main(){
  const corrections=new Map((read('data/provenance/store-coordinate-corrections.json') as StoreCoordinateCorrection[]).map(correction=>[correction.id,correction]));
  const correctedBaseIds=new Set<string>();
  // Correct first, then withhold what still fails review, so a reviewed pin can replace a placeholder.
- const base:ScoredStore[]=(goodwill.stores as ScoredStore[]).map(store=>{
+ const base:SourceStore[]=(goodwill.stores as SourceStore[]).map(store=>{
   const corrected=applyStoreCoordinateCorrection(store,corrections.get(store.id));
   if(corrected!==store)correctedBaseIds.add(store.id);
-  return {...corrected,brandId:'goodwill',brand:'Goodwill',sourcingModel:'donation',merchandiseScope:'general'} as ScoredStore;
+  return {...corrected,brandId:'goodwill',brand:'Goodwill',sourcingModel:'donation',merchandiseScope:'general'} as SourceStore;
  }).filter(s=>!goodwillCoordinateReviewReason(s));
  const sources:Record<string,unknown>[]=[];const added:ExpandedStore[]=[];const exclusions:{brandId:string;records:{sourceId:string;reason:string}[]}[]=[];
  const published=existsSync('data/stores-us.json')?read('data/stores-us.json'):{sources:[],stores:[]};
@@ -66,9 +66,9 @@ async function main(){
  sources.push({brandId:'independent',source:'official-independent-website',sourceUpdatedAt:undefined,fetchedAt:undefined,publicCount:independent.length,rejectedCount:0,coverage:'curated San Diego pilot; independent local operators; individual website-review dates are preserved, not refreshed automatically'});
  for(let i=0;i<added.length;i++)added[i]=applyStoreCoordinateCorrection(added[i],corrections.get(added[i].id));
  if(!added.length||new Set([...base,...added].map(s=>s.id)).size!==base.length+added.length)throw new Error('Empty or duplicate store IDs');
- const previous:ScoredStore[]=published.stores;
+ const previous:SourceStore[]=published.stores;
  const prior=new Map(previous.map(s=>[s.id,s]));
- const reusable=(s:Pick<ScoredStore,'id'|'location'>)=>{const old=prior.get(s.id);return old&&old.location.lat===s.location.lat&&old.location.lon===s.location.lon&&old.score?.catchment.tractCount>0?old:undefined;};
+ const reusable=(s:Pick<SourceStore,'id'|'location'>)=>{const old=prior.get(s.id);return old&&old.location.lat===s.location.lat&&old.location.lon===s.location.lon&&old.score?.catchment.tractCount>0?old:undefined;};
  const centroids:TractCentroid[]=readdirSync('data/tract-centroids').filter(f=>f.endsWith('.json')).flatMap(f=>read(join('data/tract-centroids',f)));
  const scoringInputs=[...base.filter(s=>correctedBaseIds.has(s.id)),...added];
  const catchments=scoringInputs.map(s=>reusable(s)?[]:tractsWithinRadius(s.location,centroids,CATCHMENT_RADIUS_MILES));
@@ -82,7 +82,7 @@ async function main(){
   if(!list)failed.push(county);else for(const d of list)demographics.set(d.geoid,d);
   completed++;if(completed%100===0)console.log(`Census counties: ${completed}/${counties.length}`);await sleep(100);
  }};await Promise.all(Array.from({length:4},worker));if(failed.length)throw new Error(`Incomplete Census scoring: ${failed.length} failed counties`);
- const scored=scoringInputs.map((s,i):ScoredStore=>({...s,distanceMiles:0,score:reusable(s)?.score??computeGoodsScore(aggregateCatchment(catchments[i].flatMap(t=>{const demo=demographics.get(t.centroid.geoid);return demo?[{demo,distanceMiles:t.distanceMiles}]:[]})))}));
+ const scored=scoringInputs.map((s,i):SourceStore=>({...s,distanceMiles:0,score:reusable(s)?.score??computeGoodsScore(aggregateCatchment(catchments[i].flatMap(t=>{const demo=demographics.get(t.centroid.geoid);return demo?[{demo,distanceMiles:t.distanceMiles}]:[]})))}));
  const rescoredGoodwill=new Map(scored.slice(0,correctedBaseIds.size).map(store=>[store.id,store]));
  const stores=[...base.map(store=>rescoredGoodwill.get(store.id)??store),...scored.slice(correctedBaseIds.size)];
  for(const brandId of ['savers','buffalo-exchange','salvation-army','out-of-the-closet']){const count=added.filter(s=>s.brandId===brandId).length;const old=previous.filter(s=>(s as ExpandedStore).brandId===brandId).length;if(count<Math.max(1,old*.9))throw new Error(`Coverage regression for ${brandId}`);}

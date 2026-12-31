@@ -11,7 +11,7 @@ export function useOpenGroups({ zones, groups }: Pick<HoursGroups, "zones" | "gr
 }
 
 /** Dots as SVG paths, one for each set of stores that open and close together. Open sets are drawn again on top, green (and a little larger on an area map, so color is not the only sign). */
-export function LiveDots({ dots: { zones, groups, unknown }, sweep }: { dots: HoursGroups; sweep?: boolean }) {
+export function LiveDots({ dots: { zones, groups, unknown } }: { dots: HoursGroups }) {
   const open = useOpenGroups({ zones, groups });
   return <>
     <g className="stroke-dot">
@@ -19,7 +19,7 @@ export function LiveDots({ dots: { zones, groups, unknown }, sweep }: { dots: Ho
       {groups.map(({ d }, i) => <path key={i} d={d} />)}
     </g>
     {open && zones.map((zone, z) => (
-      <g key={zone} className="map-light stroke-brand" style={sweep ? { animationDelay: `${z * 60}ms` } : undefined}>
+      <g key={zone} className="map-light stroke-brand">
         {groups.map((group, i) => group.zone === z && open.has(i) && <path key={i} d={group.d} />)}
       </g>
     ))}

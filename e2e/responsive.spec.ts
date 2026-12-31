@@ -1,7 +1,6 @@
 import {test, expect} from './test';
 import {gotoClientSearch, blockStoreDetails, storesResponse, photonReverseResponse} from './fixtures';
 import {mockGoogleMaps} from './google-maps-fixture';
-import {computeVisitScore} from '../lib/visit-score';
 
 test.beforeEach(async ({page}) => {
   await page.route('**/api/stores**', r => r.fulfill({json: storesResponse}));
@@ -33,7 +32,7 @@ test('phone filters have a reachable completion action and return focus', async 
   await expect(page.locator('[data-store-card]').first()).toBeVisible();
   const filters = page.getByRole('button', {name: /^Filters/});
   await filters.click();
-  const slider = page.getByRole('slider', {name: 'Minimum Visit score'});
+  const slider = page.getByRole('slider', {name: 'Minimum Thrift score'});
   await slider.focus(); await page.keyboard.press('ArrowRight');
   await expect(page).toHaveURL(/minScore=1/);
   const done = page.getByRole('button', {name: 'Show 3 stores', exact: true});
@@ -101,9 +100,9 @@ test('narrow cards keep an address on one readable line', async ({page}) => {
 
 const scoreLayouts = [
   { locale: 'English', prefix: '', direction: 'ltr', colorScheme: 'light', map: 'Map',
-    score: /Show score details/i, neighborhood: 'Neighborhood signal', method: 'How we score stores' },
+    method: 'How the score works' },
   { locale: 'Arabic dark mode', prefix: '/ar', direction: 'rtl', colorScheme: 'dark', map: 'خريطة',
-    score: /عرض التفاصيل/, neighborhood: 'مؤشر الحي', method: 'كيف نقيّم المتاجر' },
+    method: 'كيف يُحسب التقييم' },
 ] as const;
 
 for (const layout of scoreLayouts) {
@@ -113,10 +112,6 @@ for (const layout of scoreLayouts) {
     const height = 667;
     await page.setViewportSize({width, height});
     await page.emulateMedia({colorScheme: layout.colorScheme});
-    // Published stores carry a Visit score breakdown, which adds its component table.
-    const scored = structuredClone(storesResponse);
-    for (const store of scored.stores) Object.assign(store.score, {visit: computeVisitScore({neighborhood: store.score.total, googleRatings: null, walkability: 12})});
-    await page.route('**/api/stores**', r => r.fulfill({json: scored}));
     await gotoClientSearch(page, `${layout.prefix}/search?lat=32.84&lon=-117.27&radius=8`);
     await expect(page.locator('html')).toHaveAttribute('dir', layout.direction);
     if (layout.colorScheme === 'dark') await expect(page.locator('html')).toHaveClass(/\bdark\b/);
@@ -126,7 +121,7 @@ for (const layout of scoreLayouts) {
     await page.getByRole('tab', {name: layout.map, exact: true}).click();
     const map = page.locator('[data-google-map][data-state=ready]');
     await map.getByRole('button', {name: /Goodwill.*Girard Avenue/i}).click();
-    await map.getByRole('dialog').getByRole('button', {name: layout.score}).click();
+    await map.getByRole('dialog').locator('[data-score-button]').click();
     const breakdown = page.locator('[data-slot="popover-content"][data-open]').filter({
       has: page.locator('[data-score-total]'),
     });
@@ -140,7 +135,7 @@ for (const layout of scoreLayouts) {
     await expect.poll(fits).toBe(true);
     // Everything is there at once: nothing inside a breakdown has to be opened.
     await expect(breakdown.locator('details')).toHaveCount(0);
-    await expect(breakdown.locator('[data-score-component=neighborhood]')).toContainText(layout.neighborhood);
+    await expect(breakdown.locator('[data-score-part]')).toHaveCount(4);
     const method = breakdown.getByRole('link', {name: layout.method});
     await method.scrollIntoViewIfNeeded();
     await expect(method).toBeInViewport();

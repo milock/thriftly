@@ -1,46 +1,56 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowRight, ChevronDown, ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink, Star } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { localizedPath } from "@/i18n/routing";
 import { CityFooter, CityHeader } from "@/components/city/chrome";
-import { AreaMap } from "@/components/dot-map";
 import { JsonLd } from "@/components/json-ld";
 import { ReportListing } from "@/components/report-listing";
+import { StarBars, TopicBars } from "@/components/store-page/bars";
 import { ClosedNotice } from "@/components/store-page/closed-notice";
-import { GooglePanel } from "@/components/store-page/google-panel";
 import { Section, StoreActions, StoreHeading, StoreHero } from "@/components/store-page/hero";
 import { HoursChart } from "@/components/store-page/hours-chart";
-import { ListingStatus } from "@/components/store-page/listing-status";
+import { ListingStatus, NearbyStatus } from "@/components/store-page/listing-status";
 import { LocalMark } from "@/components/store-page/local-mark";
 import { NearbyRows } from "@/components/store-page/nearby-rows";
+import { StoreMap } from "@/components/store-page/store-map";
+import { StorePhoto } from "@/components/store-page/store-photo";
+import { ScoreParts, ScoreTile } from "@/components/thrift-score";
 import { getBrand, storeBrandId } from "@/lib/brands";
-import { directionsUrl, formatCount, formatCurrency, formatPercent, formatWholeMiles, prettyDomain, safeWebsiteUrl } from "@/lib/format";
+import { directionsUrl, formatCount, formatDistance, prettyDomain, safeWebsiteUrl } from "@/lib/format";
 import { parseHours } from "@/lib/hours";
 import { streetName } from "@/lib/listed-store";
-import { CATCHMENT_RADIUS_MILES } from "@/lib/reference-ranges";
-import { hasNeighborhoodBaseline } from "@/lib/scoring";
+import { movedPage, storeDetail } from "@/lib/locate";
+import { googleReviewsUrl } from "@/lib/review-profiles";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
-import { localizedPath } from "@/i18n/routing";
-import { documentedDepartments } from "@/lib/store-evidence";
+import { MIN_RATINGS } from "@/lib/store-score";
+import { starCounts, topTopics, visitFacts } from "@/lib/store-facts";
 import { storeHref, storeLabel, storeSlug } from "@/lib/store-link";
-import { cityPageFor, closedStoresWithPages, independentCityFor, isIndexed, isLocalShop, storeBySlug, storeServices, storesNearby, storesWithPages } from "@/lib/store-pages";
+import { cityPageFor, independentCityFor, isIndexed, popularStores, storeBySlug, storesNearby } from "@/lib/store-pages";
+import { storePhoto } from "@/lib/store-photo";
 import { storeSchema } from "@/lib/store-schema";
+import type { ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Params = { slug: string; locale: string };
 
-// Stores with hours are built with the site. The rest, whose hours nobody lists, are built on
-// their first visit and stay out of search results (lib/store-pages.ts).
+/** The stores most people look for are made with the site. Every other page is made on its first visit and kept. */
 export function generateStaticParams() {
-  return [...storesWithPages(), ...closedStoresWithPages()].map(store => ({ slug: storeSlug(store) }));
+  return popularStores().map(store => ({ locale: "en", slug: storeSlug(store) }));
+}
+
+/** The store at this address. An address whose store turned out to be another one leads there. */
+function findStore(slug: string, locale: string): ScoredStore {
+  const store = storeBySlug(slug), moved = store ? undefined : movedPage(slug);
+  if (moved) permanentRedirect(localizedPath(`/stores/${moved}`, locale));
+  return store ?? notFound();
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug, locale } = await params;
-  const store = storeBySlug(slug);
   setRequestLocale(locale);
-  if (!store) notFound();
+  const store = findStore(slug, locale);
   const t = await getTranslations({ locale, namespace: "store" });
   const hours = parseHours(store.openingHours) !== null, phone = !!store.phone;
   const values = { store: storeLabel(store), place: [store.street, store.locality].filter(Boolean).join(", ") };
@@ -50,149 +60,103 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     : store.closure ? [t("pausedTitle", values), t("pausedDescription", values)]
     : hours ? [t(phone ? "title" : "titleNoPhone", values), t(phone ? "description" : "descriptionNoPhone", wide)]
     : [t(phone ? "titlePhone" : "titleAddress", values), t(phone ? "descriptionPhone" : "descriptionAddress", wide)];
-  const full = [description, storesNearby(store).length > 0 && t("descriptionNearby")].filter(Boolean).join(locale.startsWith("zh") ? "" : " ");
+  const written = locale === "en" && !store.closure ? storeDetail(store.id).text?.searchDescription : undefined;
+  const full = written ?? [description, storesNearby(store).length > 0 && t("descriptionNearby")].filter(Boolean).join(locale.startsWith("zh") ? "" : " ");
   // A store that is gone leaves search engines. Its page stays for people who follow an old link.
   return pageMetadata(title, full, `/stores/${slug}`, isIndexed(store), locale, `/stores/${slug}.md`);
 }
 
 export default async function StorePage({ params }: { params: Promise<Params> }) {
   const { slug, locale } = await params;
-  const store = storeBySlug(slug);
   setRequestLocale(locale);
-  if (!store) notFound();
+  const store = findStore(slug, locale);
   const t = await getTranslations({ locale, namespace: "ui" });
   const pages = await getTranslations({ locale, namespace: "pages" });
   const directory = await getTranslations({ locale, namespace: "directory" });
-  const listing = await getTranslations({ locale, namespace: "listing" });
   const page = await getTranslations({ locale, namespace: "store" });
+  const x = await getTranslations({ locale, namespace: "thrift" });
+  const detail = storeDetail(store.id);
+  const count = (value: number) => formatCount(value, locale);
 
-  const brandId = storeBrandId(store);
-  const brand = brandId ? getBrand(brandId) : undefined;
-  const city = cityPageFor(store), independentCity = independentCityFor(store);
-  const label = storeLabel(store);
-  const local = isLocalShop(store);
-  const street = streetName(store.street);
-  const address = [store.street, store.locality, [store.region, store.sourceTags?.["addr:postcode"]].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  const brandId = storeBrandId(store), brand = brandId ? getBrand(brandId) : undefined;
+  const label = storeLabel(store), street = streetName(store.street), local = !!store.local;
+  const address = [store.street, store.locality, [store.region, store.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const closed = !!store.closure, gone = store.closure === "permanent";
   const hasHours = !closed && parseHours(store.openingHours) !== null;
   const phone = gone ? undefined : store.phone, website = gone ? null : safeWebsiteUrl(store.website);
+  // The written descriptions are in English, so only the English page has them.
+  const text = gone || locale !== "en" ? undefined : detail.text;
 
   const nearby = storesNearby(store);
-  // One neighbor is not a map. A neighbor a few steps away needs the room the street's name would take.
-  const miles = nearby.map(other => other.distanceMiles);
-  const crowded = Math.min(...miles) < Math.max(...miles) * 0.12;
-  const map = nearby.length >= 2 && (
-    <AreaMap
-      label={page("mapLabel", { count: formatCount(nearby.length, locale) })}
-      center={store.location}
-      centerName={crowded ? undefined : street}
-      // Beside the name it is no taller than the name, address and buttons need.
-      aspect={hasHours ? 4 / 3 : 8 / 5}
-      markers={nearby.map((other, i) => ({
-        id: other.id, location: other.location, number: i + 1,
-        label: `${formatCount(i + 1, locale)}. ${[storeLabel(other), other.street].filter(Boolean).join(", ")}`,
-        href: storeHref(other, locale) ?? undefined, hours: other.openingHours, timezone: other.timezone,
-      }))}
-    />
-  );
+  // Cards need pictures. With fewer than three, every shop goes in one list and local ones say so.
+  const pictured = nearby.filter(other => other.local && other.photo);
+  const cards = pictured.length >= 3 ? pictured.slice(0, 3) : [];
+  const others = nearby.filter(other => !cards.includes(other)).slice(0, cards.length ? 6 : 8);
 
-  const services = storeServices(store);
-  const shopAndDonations = !closed && !!brand && services.retail && services.donations;
-  // The sentence around it ends with its own full stop.
-  const operator = gone ? undefined : store.sourceTags?.operator?.replace(/\.$/, "");
-  const departments = gone ? [] : documentedDepartments(store).map(item => listing(item).toLocaleLowerCase(locale));
-  const about = !!(shopAndDonations || operator || website || departments.length);
+  const photo = storePhoto(store, "large");
+  // No photo: the shop among its neighbors, from our own coordinates. One neighbor is not a map.
+  const map = nearby.length >= 2 ? <StoreMap location={store.location} street={street} nearby={nearby.slice(0, 6).map(other => ({ location: other.location, name: storeLabel(other), local: !!other.local, miles: other.distanceMiles }))} /> : undefined;
 
-  const { factors } = store.score;
-  const hasArea = !closed && hasNeighborhoodBaseline(store.score);
-  const income = factors.medianHouseholdIncome.value, home = factors.medianHomeValue.value;
-  // Arabic text would otherwise turn "US$" around.
-  const money = (value: number) => locale === "ar" ? `\u2066${formatCurrency(value, { locale })}\u2069` : formatCurrency(value, { locale });
-  const rounded = (value: number, step: number) => money(Math.round(value / step) * step);
-  const figures = [
-    { label: t("medianHouseholdIncome"), value: income === null ? null : money(income) },
-    { label: t("medianHomeValue"), value: home === null ? null : money(home) },
-    { label: t("medianGrossRent"), value: factors.medianGrossRent.value === null ? null : t("monthly", { amount: money(factors.medianGrossRent.value) }) },
-    { label: t("pctBachelorsPlus"), value: factors.pctBachelorsPlus.value === null ? null : formatPercent(factors.pctBachelorsPlus.value, locale) },
-    { label: t("score"), value: `${formatCount(Math.round(store.score.total), locale)}/${formatCount(100, locale)}` },
-  ].filter(figure => figure.value !== null);
+  const rated = !gone && !!store.rating && !!store.reviewCount;
+  const showRatings = rated && store.reviewCount! >= MIN_RATINGS;
+  const rating = rated ? new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, numberingSystem: locale === "ar" ? "arab" : "latn" }).format(store.rating!) : "";
+  const ratingText = rated ? x("rating", { rating, count: store.reviewCount!, n: count(store.reviewCount!) }) : "";
+  const topics = topTopics(detail), stars = starCounts(detail);
+  const { access, plan } = gone ? { access: [], plan: [] } : visitFacts(detail);
+  const about = !gone && !!(text || website || access.length || plan.length);
 
-  const checked = store.provenance?.sourceUpdatedAt ?? store.provenance?.fetchedAt;
-  const date = checked && new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC", numberingSystem: locale === "ar" ? "arab" : "latn" }).format(new Date(checked));
-
+  const holidays = hasHours ? [...store.holidays ?? []].sort() : [];
+  const dayName = (day: number) => new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, 0, 1 + day)));
+  const checked = detail.sourceUpdatedAt && new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC", numberingSystem: locale === "ar" ? "arab" : "latn" }).format(new Date(detail.sourceUpdatedAt));
   // Chinese sentences follow each other without a space.
   const gap = locale.startsWith("zh") ? "" : " ";
 
+  const cityPage = cityPageFor(store), independentCity = independentCityFor(store);
+  const cityLink = independentCity ? { href: `/independent-thrift-stores/${independentCity.slug}`, name: directory("independentCityTitle", { place: independentCity.city }), text: directory("independentCityTitle", { place: independentCity.city }) }
+    : cityPage && { href: `/${cityPage.base}/${cityPage.city.slug}`, name: `${cityPage.city.city}, ${cityPage.city.state}`, text: brand ? page("allNear", { brand: brand.name, city: cityPage.city.city }) : x("allNear", { city: cityPage.city.city }) };
   const crumbs = [
     { name: pages("home"), href: "/" },
     ...(brand ? [{ name: brand.name, href: `/${brand.id}` }] : []),
-    ...(brand && city ? [{ name: `${city.city}, ${city.state}`, href: `/${brand.id}/${city.slug}` }] : []),
-    ...(independentCity ? [{ name: directory("independentCityTitle", { place: independentCity.city }), href: `/independent-thrift-stores/${independentCity.slug}` }] : []),
+    ...(cityLink ? [{ name: cityLink.name, href: cityLink.href }] : []),
   ];
-  const here = local ? label : store.street ?? label;
-  const allLike = brand && city ? { href: `/${brand.id}/${city.slug}`, text: page("allNear", { brand: brand.name, city: city.city }) }
-    : independentCity ? { href: `/independent-thrift-stores/${independentCity.slug}`, text: directory("independentCityTitle", { place: independentCity.city }) } : null;
+  const here = brand && store.street ? store.street : label;
+  const url = SITE_URL + localizedPath(`/stores/${slug}`, locale);
 
-  // A list of chain stores repeats a few names. The street tells them apart, so it leads, as it does on city pages. The town is named only where it is another one.
-  const rowText = (other: typeof nearby[number]) => {
-    const name = storeLabel(other), lead = isLocalShop(other) || !other.street ? name : other.street, rest = lead === name ? other.street : name;
+  // A list of chain stores repeats a few names. The street tells them apart, so it leads. The town is named only where it is another one.
+  const rowText = (other: ScoredStore) => {
+    const name = storeLabel(other), lead = !storeBrandId(other) || !other.street ? name : other.street, rest = lead === name ? other.street : getBrand(storeBrandId(other)!)!.name;
     const town = other.locality === store.locality ? undefined : other.locality;
     return { name: lead, place: (rest || town) && <>{rest && <span className="text-foreground">{rest}</span>}{rest && town && ", "}{town}</> };
   };
-  const nearbyStores = (nearby.length > 0 || allLike) && (
-    <div id="nearby" className="mt-14 scroll-mt-20 lg:mt-20">
-      {nearby.length > 0 && (
-        <Section title={page("nearby")}>
-          {/* With no hours to show, the map is already at the top of the page. */}
-          <div className={cn("grid gap-x-12 gap-y-4", hasHours && map && "mt-5 lg:grid-cols-2")}>
-            {hasHours && map}
-            <NearbyRows
-              showUnknown
-              className={hasHours && map ? "content-start lg:-mt-2.5" : "sm:grid-cols-2"}
-              rows={nearby.map((other, i) => ({
-                id: other.id, ...rowText(other), miles: other.distanceMiles, local: isLocalShop(other),
-                href: storeHref(other, locale), directions: directionsUrl(other), number: map ? i + 1 : undefined, hours: other.openingHours, timezone: other.timezone,
-              }))}
-            />
-          </div>
-        </Section>
-      )}
-      {allLike && <p className="mt-4"><Link href={allLike.href} className="inline-block py-2.5 font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current">{allLike.text}<ArrowRight className="ms-1.5 inline size-4 align-[-0.125em] rtl:rotate-180" aria-hidden /></Link></p>}
-    </div>
-  );
 
-  // With no hours, map or photo, what is known about the store sits beside its name instead of leaving half a desktop empty.
-  const beside = !closed && !hasHours && !map;
-  const details = (hasArea || about) && (
-    <div className={cn("grid gap-x-12 gap-y-12", hasArea && about && !beside && "lg:grid-cols-2", !(hasArea && about) && "max-w-prose")}>
-      {about && (
-        <Section title={page("about")}>
-          {(shopAndDonations || operator || departments.length > 0) && <p className="mt-3 max-w-prose text-pretty text-[1.0625rem] leading-relaxed">
-            {departments.length > 0 && <>{page("sells", { items: new Intl.ListFormat(locale).format(departments) })}{gap}</>}
-            {shopAndDonations && <>{page("services", { brand: brand!.name })}{gap}</>}
-            {operator && page.rich("runBy", { operator, name: chunks => <bdi>{chunks}</bdi> })}
-          </p>}
-          {website && <a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex min-h-11 max-w-full items-center gap-1.5 text-[0.9375rem] font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current"><span className="sr-only">{t("website")}: </span><bdi dir="ltr" className="[overflow-wrap:anywhere]">{prettyDomain(website)}</bdi><ExternalLink className="size-4 shrink-0" aria-hidden /></a>}
+  const nearbyStores = (nearby.length > 0 || cityLink) && (
+    <div id="nearby" className="scroll-mt-20">
+      {cards.length > 0 && (
+        <Section title={x("localNearby")} className="mt-14 lg:mt-20">
+          <ul className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-5 sm:mt-6 sm:grid-cols-3">
+            {cards.map(other => (
+              <li key={other.id} data-store-id={other.id} className="group relative flex items-center gap-4 sm:block">
+                <StorePhoto src={storePhoto(other, "small")} alt="" className="max-sm:w-28 max-sm:shrink-0 max-sm:rounded-xl" />
+                <div className="min-w-0 flex-1 text-[0.9375rem] sm:mt-3 sm:flex sm:items-start sm:justify-between sm:gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-lg leading-snug font-semibold"><a data-store-page href={storeHref(other, locale) ?? directionsUrl(other)} className="underline decoration-foreground/25 underline-offset-4 group-hover:decoration-current after:absolute after:inset-0 after:rounded-2xl active:after:bg-foreground/[0.06]"><bdi>{storeLabel(other)}</bdi></a></h3>
+                    <p className="tabular mt-0.5">{t("away", { distance: formatDistance(other.distanceMiles, locale) })}</p>
+                    <NearbyStatus hours={other.openingHours} timezone={other.timezone} holidays={other.holidays} className="font-medium" />
+                  </div>
+                  <ScoreTile score={other.score} className="max-sm:hidden" />
+                </div>
+                <ScoreTile score={other.score} className="sm:hidden" />
+              </li>
+            ))}
+          </ul>
         </Section>
       )}
-      {hasArea && (
-        <Section title={page("neighborhood")}>
-          <p className="mt-3 max-w-prose text-pretty text-[1.0625rem] leading-relaxed">
-            {income === null ? page("scoreNote") : home === null ? page("areaIncome", { income: rounded(income, 1000) }) : page("areaBoth", { income: rounded(income, 1000), home: rounded(home, 10_000) })}
-          </p>
-          <details className="group mt-1 max-w-prose">
-            <summary className="inline-block cursor-pointer list-none py-[0.6875rem] text-[0.9375rem] font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current [&::-webkit-details-marker]:hidden">
-              {page("areaFigures")}<ChevronDown className="ms-1.5 inline size-4 align-[-0.125em] transition-transform duration-base group-open:rotate-180" aria-hidden />
-            </summary>
-            <dl className="mt-2 text-[0.9375rem]">
-              {figures.map(figure => <div key={figure.label} className="flex flex-wrap justify-between gap-x-6 border-t border-border py-2.5"><dt>{figure.label}</dt><dd className="tabular font-medium">{figure.value}</dd></div>)}
-            </dl>
-            <p className="type-support border-t border-border pt-3 text-muted-foreground">
-              {page("areaSource", { distance: formatWholeMiles(CATCHMENT_RADIUS_MILES, locale) })}{gap}{income !== null && <>{page("scoreNote")}{gap}</>}<Link href="/how-we-score" className="underline underline-offset-2 hover:text-foreground">{t("howScoreStores")}</Link>
-            </p>
-          </details>
+      {others.length > 0 && (
+        <Section title={cards.length ? page("nearby") : x("nearby")} className="mt-14 lg:mt-16">
+          <NearbyRows className="lg:grid-cols-2" rows={others.map(other => ({ id: other.id, ...rowText(other), miles: other.distanceMiles, local: !!other.local, score: other.score, href: storeHref(other, locale), directions: directionsUrl(other), hours: other.openingHours, timezone: other.timezone, holidays: other.holidays }))} />
         </Section>
       )}
+      {cityLink && <p className={nearby.length ? "mt-4" : "mt-12"}><Link href={cityLink.href} className="inline-block py-2.5 font-medium underline decoration-foreground/25 underline-offset-4 hover:decoration-current">{cityLink.text}<ArrowRight className="ms-1.5 inline size-4 align-[-0.125em] rtl:rotate-180" aria-hidden /></Link></p>}
     </div>
   );
 
@@ -202,7 +166,8 @@ export default async function StorePage({ params }: { params: Promise<Params> })
         "@context": "https://schema.org",
         "@graph": [
           { "@type": "BreadcrumbList", itemListElement: [...crumbs, { name: here, href: `/stores/${slug}` }].map((crumb, i) => ({ "@type": "ListItem", position: i + 1, name: crumb.name, item: SITE_URL + (crumb.href === "/" && locale === "en" ? "" : localizedPath(crumb.href, locale)) })) },
-          storeSchema(closed ? { ...store, openingHours: undefined } : store, store.locality ? `${label}, ${store.locality}` : label),
+          { "@type": "WebPage", "@id": url, url, name: label, inLanguage: locale, isPartOf: { "@id": `${SITE_URL}#website` }, mainEntity: { "@id": `${SITE_URL}/stores/${storeSlug(store)}#store` }, ...(detail.sourceUpdatedAt ? { dateModified: detail.sourceUpdatedAt.slice(0, 10) } : {}) },
+          storeSchema(store, store.locality ? `${label}, ${store.locality}` : label, { description: text?.summary, image: photo ?? undefined, access: access.map(key => x(`access_${key}`)) }),
         ],
       }} />
       <CityHeader />
@@ -215,32 +180,74 @@ export default async function StorePage({ params }: { params: Promise<Params> })
             <span className="text-foreground max-sm:hidden" aria-current="page"><bdi>{here}</bdi></span>
           </nav>
 
-          <div className="mt-6 lg:mt-10">
-            {/* A photo goes in `media` when the data has one. Until then the week's hours take its side, and without hours the map does. */}
-            <StoreHero side={hasHours
-              ? <Section title={t("hours")} className="max-lg:mt-5"><div className="mt-3"><HoursChart hours={store.openingHours} timezone={store.timezone} /></div></Section>
-              : map || (beside && details && <div className="max-lg:mt-7">{details}</div>)}>
-              <StoreHeading name={label} place={local ? undefined : street} gone={gone} />
-              {!closed && <ListingStatus hours={store.openingHours} timezone={store.timezone} canAsk={!!(phone || website)} className="mt-4" />}
+          <div className="mt-4 lg:mt-8">
+            {/* On a phone a photo opens the page. A map we already know we need waits below the buttons. */}
+            <StoreHero media={(photo || map) && <StorePhoto src={photo} size="large" fallback={map} alt={street ? `${label}, ${street}` : label} priority className={cn("lg:order-2", gone && "data-[photo=shown]:opacity-60 data-[photo=shown]:grayscale", !photo && "max-lg:order-2")} />}>
+              <StoreHeading name={label} place={brand ? street : undefined} gone={gone} />
+              {!closed && <ListingStatus hours={store.openingHours} timezone={store.timezone} holidays={holidays} canAsk={!!(phone || website)} className="mt-4" />}
               <p className="mt-3 text-lg"><bdi dir="ltr">{address}</bdi></p>
               {local && !gone && <LocalMark className="mt-1 text-lg">{page("localShopLong")}</LocalMark>}
+              {store.unlisted && <p className="mt-3 max-w-prose font-medium">{x("unlisted")}</p>}
+              {showRatings ? (
+                <a href="#ratings" className="group mt-5 flex w-fit items-center gap-4">
+                  <ScoreTile score={store.score} size="lg" />
+                  <span className="text-lg leading-snug"><span className="block font-semibold">{x("name")}</span><span className="tabular flex items-center gap-1.5 underline decoration-foreground/30 underline-offset-4 group-hover:decoration-current"><Star className="size-[1em] fill-current" aria-hidden />{ratingText}</span></span>
+                </a>
+              ) : rated && <p className="tabular mt-1 flex items-center gap-1.5 text-lg"><Star className="size-[1em] fill-current" aria-hidden />{ratingText}</p>}
               <StoreActions closed={closed} directions={directionsUrl(store)} phone={phone} hasNearby={nearby.length > 0} className="mt-6" />
             </StoreHero>
           </div>
 
           {closed && nearbyStores}
 
-          {details && !beside && <div className="mt-14 lg:mt-20">{details}</div>}
+          {(hasHours || about) && <div className={cn("mt-12 grid gap-x-16 gap-y-12 lg:mt-20", hasHours && about && (text ? "lg:grid-cols-[minmax(0,1fr)_24rem]" : "lg:grid-cols-2"), !(hasHours && about) && "max-w-prose")}>
+            {hasHours && (
+              <Section title={t("hours")} className={text ? "lg:order-2" : undefined}>
+                <div className="mt-3"><HoursChart hours={store.openingHours} timezone={store.timezone} holidays={holidays} /></div>
+                {holidays.length > 0 && <p className="mt-3 text-[0.9375rem] leading-snug">{x("holiday", { days: new Intl.ListFormat(locale).format(holidays.map(dayName)) })}</p>}
+              </Section>
+            )}
+            {about && <Section title={x(text ? "expect" : "details")}>
+              {text && <p className="mt-4 max-w-prose text-xl leading-relaxed text-pretty">{text.summary}</p>}
+              {text && text.goodToKnow.length > 0 && <ul className="mt-6 max-w-prose list-disc space-y-2 ps-5 text-[1.0625rem] leading-snug marker:text-muted-foreground">{text.goodToKnow.map(item => <li key={item.tip}>{item.tip}</li>)}</ul>}
+              <dl className={cn("flex max-w-prose flex-wrap gap-x-12 gap-y-4 text-[0.9375rem]", text ? "mt-8" : "mt-4")}>
+                {access.length > 0 && <div><dt className="font-medium">{x("access")}</dt>{access.map(key => <dd key={key} className="mt-0.5">{x(`access_${key}`)}</dd>)}</div>}
+                {plan.length > 0 && <div><dt className="font-medium">{x("plan")}</dt>{plan.map(key => <dd key={key} className="mt-0.5">{x(`plan_${key}`)}</dd>)}</div>}
+                {website && <div className="min-w-0"><dt className="font-medium">{t("website")}</dt><dd><a data-store-website href={website} target="_blank" rel="noopener noreferrer" className="-mt-2 inline-flex min-h-11 max-w-full items-center gap-1.5 underline decoration-foreground/25 underline-offset-4 hover:decoration-current"><bdi dir="ltr" className="[overflow-wrap:anywhere]">{prettyDomain(website)}</bdi><ExternalLink className="size-3.5 shrink-0" aria-hidden /></a></dd></div>}
+              </dl>
+            </Section>}
+          </div>}
+
+          {showRatings && (
+            <section id="ratings" className="mt-14 scroll-mt-20 lg:mt-20">
+              <h2 className="text-2xl font-semibold tracking-tight">{x("reviews")}</h2>
+              <div className="mt-5 grid gap-x-16 gap-y-10 lg:grid-cols-2">
+                <div>
+                  <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="tabular text-6xl leading-none font-semibold tracking-[-0.04em]">{rating}</span><span className="text-[1.0625rem]">{x("outOf", { count: store.reviewCount!, n: count(store.reviewCount!) })}</span></p>
+                  {text?.reviews && <p className="mt-5 max-w-prose text-[1.0625rem] leading-relaxed text-pretty">{text.reviews}</p>}
+                  {stars.length > 0 && <div className="mt-6 max-w-md"><StarBars stars={stars} label={x("stars")} locale={locale} name={star => x("star", { count: star, n: count(star) })} /></div>}
+                </div>
+                <div>
+                  <h3 className="flex items-center gap-3 text-[1.0625rem] font-medium"><ScoreTile score={store.score} />{x("name")}</h3>
+                  <ScoreParts score={store.score} className="mt-5" />
+                  <Link href="/how-we-score" className="mt-2 inline-flex min-h-11 items-center text-[0.9375rem] underline decoration-foreground/25 underline-offset-4 hover:decoration-current">{x("how")}</Link>
+                </div>
+              </div>
+              {topics.length > 0 && <div className="mt-12">
+                <h3 className="text-xl font-semibold tracking-tight">{x("mention")}</h3>
+                <TopicBars topics={topics} label={x("mention")} locale={locale} mentions={value => x("mentions", { count: value, n: count(value) })} />
+              </div>}
+              <p className="mt-4 flex flex-wrap items-center gap-x-4 text-[0.8125rem] text-muted-foreground">{x("counts")}{store.googlePlaceId && <a data-store-reviews href={googleReviewsUrl(store.googlePlaceId)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline decoration-foreground/25 underline-offset-4 hover:text-foreground">{x("readOn", { site: "Google" })}</a>}</p>
+            </section>
+          )}
 
           {!closed && nearbyStores}
-          {!gone && store.googlePlaceId && <GooglePanel placeId={store.googlePlaceId} className="mt-14 lg:mt-20" />}
 
           <footer className="type-support mt-14 max-w-prose text-muted-foreground lg:mt-20">
             <p>
-              {hasHours && <>{store.hoursSource === "openstreetmap"
-                ? page.rich("sourceHoursMap", { link: chunks => <a className="underline underline-offset-2 hover:text-foreground" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{chunks}</a> })
-                : page("sourceHoursOperator")}{gap}</>}
-              {date && (brand ? page("sourceLocator", { brand: brand.name, date }) : page("sourceWebsite", { date }))}
+              {checked && <>{x("source", { date: checked })}{gap}</>}
+              {text && <>{x("ai")}{gap}</>}
+              {hasHours && store.hoursSource === "openstreetmap" && page.rich("sourceHoursMap", { link: chunks => <a className="underline underline-offset-2 hover:text-foreground" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">{chunks}</a> })}
             </p>
             <ReportListing storeId={store.id} storeName={store.name} label={page("report")} />
           </footer>

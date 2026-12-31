@@ -13,10 +13,6 @@ export async function gotoClientSearch(page: Page, path: string) {
 }
 
 // Deterministic API fixtures so e2e tests never depend on live Overpass/Census.
-function factor(value: number, normalized: number, weight: number) {
-  return { value, normalized, weight, contribution: Math.round(normalized * weight * 10) / 10 };
-}
-
 function makeStore(
   id: string,
   locality: string,
@@ -39,16 +35,9 @@ function makeStore(
     website: "https://sdgoodwill.org",
     phone: "+1-858-555-0100",
     distanceMiles,
-    score: {
-      total,
-      factors: {
-        medianHomeValue: factor(1200000, total, 0.4),
-        medianHouseholdIncome: factor(150000, total, 0.35),
-        pctBachelorsPlus: factor(60, total, 0.15),
-        medianGrossRent: factor(2500, total, 0.1),
-      },
-      catchment: { tractCount: 12, population: 40000 },
-    },
+    rating: 4.4,
+    reviewCount: 120,
+    score: { total, sort: total, parts: { ratings: total, reviews: total, hours: total, range: total } },
   };
 }
 

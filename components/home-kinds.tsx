@@ -35,7 +35,6 @@ export function HomeKinds({ brands, stores }: { brands: readonly StoreBrand[]; s
     <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-3 sm:gap-y-10 lg:grid-cols-5">
       {brands.map(brand => {
         const own = stores.filter(store => storeBrandId(store) === brand.id);
-        const states = new Set(own.map(store => store.region)).size;
         return (
           <li key={brand.id}>
             <Link href={`/${brand.id}`} prefetch={false} className="group grid -m-3 grid-cols-[38%_minmax(0,1fr)] items-center gap-x-[min(1rem,4%)] rounded-lg p-3 transition-colors active:bg-accent sm:block">
@@ -45,7 +44,7 @@ export function HomeKinds({ brands, stores }: { brands: readonly StoreBrand[]; s
               </svg>
               <div className="sm:mt-3">
                 <h3 className="type-row underline-offset-4 group-hover:underline"><bdi>{brand.name}</bdi></h3>
-                <p className="type-support">{t("landing.kindCount", { n: own.length, count: formatCount(own.length, locale), states, stateCount: formatCount(states, locale) })}</p>
+                <p className="type-support">{t("landing.kindCount", { n: own.length, count: formatCount(own.length, locale) })}</p>
                 <p className="type-support text-muted-foreground">{d(brand.sourcingModel)}</p>
               </div>
             </Link>

@@ -28,7 +28,7 @@ export default async function LosAngelesOutlets({params}: {params: Promise<{loca
   >
     <div className="section-gap grid gap-x-12 gap-y-10 md:grid-cols-2">
       <section><h2 className="type-section">{t('checkOperator')}</h2><p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{t('operatorBody')}</p><div className={links}><a href="https://www.goodwillsocal.org/outlet-store/">{t('operatorPage')}</a><a href="https://www.goodwillsocal.org/shop/goodwill-locator/">{t('operatorLocator')}</a></div></section>
-      <section><h2 className="type-section">{t('regularTitle')}</h2><p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{t('regularBody')}</p><div className={links}><Link href="/goodwill/los-angeles-ca">{t('compareLA')}</Link><Link href="/how-we-score">{t('understand')}</Link></div></section>
+      <section><h2 className="type-section">{t('regularTitle')}</h2><p className="mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted-foreground">{t('regularBody')}</p><div className={links}><Link href="/goodwill/los-angeles-ca">{t('compareLA')}</Link><Link href="/how-we-score">{t('scoreHow')}</Link></div></section>
     </div>
     <Questions items={[{q: t('sources'), a: <p>{t('outletSource')}</p>}]}/>
   </CityPage>;

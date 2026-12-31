@@ -39,7 +39,6 @@ jobs:
           path: |
             .cache/atp
             .cache/expanded
-            .cache/store-access
             .cache/osm
           key: thrift-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: thrift-
@@ -63,8 +62,6 @@ jobs:
         run: node --import tsx scripts/build-expanded-stores.ts
         env:
           CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
-      - name: Join published EPA walkability data
-        run: node --import tsx scripts/fetch-store-access.ts
       - name: Fetch OpenStreetMap second-hand shops
         run: node --import tsx scripts/fetch-osm-thrift.ts
       - name: Keep and corroborate listing identities (no Google calls)
@@ -81,7 +78,6 @@ jobs:
           path: |
             .cache/atp
             .cache/expanded
-            .cache/store-access
             .cache/osm
           key: thrift-${{ github.run_id }}-${{ github.run_attempt }}
       - run: npm run build
@@ -92,7 +88,6 @@ jobs:
           path: |
             data/goodwill-us.json
             data/stores-us.json
-            data/store-access.json
             data/google-place-ids.json
             data/store-corroborations.json
             data/provenance/*.json
@@ -103,7 +98,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/goodwill-us.json data/stores-us.json data/store-access.json data/google-place-ids.json data/store-corroborations.json data/provenance lib/page-dates.json
+          git add data/goodwill-us.json data/stores-us.json data/google-place-ids.json data/store-corroborations.json data/provenance lib/page-dates.json
           if git diff --cached --quiet; then
             echo "No data changes."
           else

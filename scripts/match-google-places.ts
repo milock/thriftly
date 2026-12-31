@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { allCandidateStores } from '../lib/locate';
+import {allCandidateStores} from '../lib/source-stores';
 import { findGooglePlaceMatch, type GoogleMatchDecision } from '../lib/google-places';
 import { confirmedPlaceIds, listingIdentityFingerprint, parseGooglePlaceRegistry, type GooglePlaceRegistry, type GooglePlaceConfirmation } from '../lib/google-place-registry';
 import { haversineMiles } from '../lib/distance';

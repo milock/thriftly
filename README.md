@@ -10,53 +10,50 @@
 
 </div>
 
-Thriftly lists about 2,500 thrift and resale stores across the United States: Goodwill, Salvation Army, Savers / Value Village, Buffalo Exchange, Out of the Closet, and a hand-checked set of independent shops in San Diego. It is free, needs no account, and comes in English, Spanish, Simplified and Traditional Chinese, Filipino, Vietnamese and Arabic.
+Thriftly lists about 26,000 thrift and resale stores across the United States: Goodwill, Salvation Army, Savers / Value Village, Buffalo Exchange, Out of the Closet and more than 18,000 local shops. It is free, needs no account, and comes in English, Spanish, Simplified and Traditional Chinese, Filipino, Vietnamese and Arabic.
 
 ## What it does
 
-- **Search** by ZIP code, address or current location, and compare stores by distance or Visit score. Filter by chain, radius and what is open now.
-- **Pages for cities, states, chains and single stores**, rendered ahead of time. Stores with listed hours have their own page.
+- **Search** by ZIP code, address or current location, and compare stores by Thrift score or distance. Filter by chain, radius and what is open now.
+- **A page for every store**, with its hours, photo, ratings, what shoppers mention and what to expect. Cities, states and chains have pages too.
 - **Closed stores** leave every list. If one had a page, the page stays and says so.
 - **Corrections** from visitors go to a private queue and are reviewed by hand before anything changes.
 - **Seven languages**, including Arabic with a right-to-left layout.
 - **Readable by AI tools.** Add `.md` to a store page's address for a plain text copy. `/llms.txt` explains the site.
 
-## The Visit score
+## The Thrift score
 
-The score is a rule of thumb for comparing stores. It does not predict what is on the shelves.
+A number from 0 to 100 for comparing stores. It does not predict what is on the shelves.
 
-Its base is the neighborhood: the census tracts within 3 miles of the store, weighted by population and by closeness.
-
-| Measure | Weight in the base | Range scored |
+| Part | Weight | What it looks at |
 | --- | :---: | --- |
-| Median home value | 40% | $100,000 to $1.5 million, on a log scale |
-| Median household income | 35% | $25,000 to $200,000 |
-| Adults with a bachelor's degree | 15% | 0% to 70% |
-| Median rent | 10% | $700 to $3,000 |
+| Shopper ratings | 50% | The average star rating, adjusted for how many people rated the store |
+| What reviews mention | 20% | Points for praise such as friendly staff or good prices, points off for repeated complaints |
+| Opening hours | 15% | Days open each week, weekends and evenings |
+| Range of goods | 15% | How many kinds of things the store is known for |
 
-Walkability adds 5% where the EPA has a figure for the place. Without census data a store has no score. The weights are in `lib/reference-ranges.ts` and `lib/visit-score.ts`, and the site explains them at [/how-we-score](https://www.thriftly.xyz/how-we-score).
+A store needs five ratings to get a score. The code is in `lib/store-score.ts`, and the site explains it at [/how-we-score](https://www.thriftly.xyz/how-we-score).
 
 ## How it works
 
 ```
- weekly GitHub Action                         the site
- store sources ─┐
- census figures ─┼─▶ match, check, score ─▶ data/*.json ─▶ search and pages
- walkability ───┘         │
-                          └─ fails safely: a source that breaks keeps its last good records
+ private storage                    each build                        the site
+ store listings ─┐
+ descriptions ───┼─▶ clean, match, score ─▶ data/site (not in git) ─▶ search and pages
+ photo list ─────┘         │
+                           └─ stops the build if the data is missing or too small
 ```
 
-The list of stores is a file in this repository, so an ordinary search makes no outside calls. A listing is public only when a second source confirms it: a known Google Place ID, or an OpenStreetMap shop of the same brand at the same place. [PRODUCT.md](PRODUCT.md) has the full rules.
+The build turns the listings into files that the site reads, so an ordinary search makes no outside calls. The listings are not in this repository. `data/stores-us.json` holds a smaller public list of about 2,500 stores, which keeps old page addresses working and is what you see when you run the project yourself.
 
 | Source | Used for |
 | --- | --- |
-| [All The Places](https://www.alltheplaces.xyz/) and the chains' own store finders | Names, addresses, hours, phone numbers |
-| OpenStreetMap | Confirming listings, filling in some hours |
-| U.S. Census ACS and Gazetteer | Neighborhood figures, tract and city positions |
-| EPA National Walkability Index | Walkability |
-| Google Maps | The map on the search page and the optional live details |
+| Google Business listings | Names, addresses, hours, ratings, review topics, photos |
+| [All The Places](https://www.alltheplaces.xyz/), the chains' own store finders and OpenStreetMap | The public list in this repository |
+| U.S. Census Gazetteer | City positions |
+| Google Maps | The map on the search page |
 
-A larger database of about 26,000 stores is being prepared. It is kept in private storage, not in this repository, and only the example pages under `/stores/examples/` show what it adds.
+The first pages of each kind are made with the site. The rest are made on their first visit and kept until the next release, which keeps a release quick.
 
 ## Run it
 
@@ -70,14 +67,13 @@ npm install
 npm run dev
 ```
 
-The site opens at http://localhost:3000. The data is in the repository, so it works without any keys. Without a Google Maps key, the search page draws its own simple map with the stores in their real positions.
+The site opens at http://localhost:3000. The public list is in the repository, so it works without any keys. Without a Google Maps key, the search page draws its own simple map with the stores in their real positions.
 
 Put optional settings in `.env.local`, which git ignores:
 
 | Setting | Needed for |
 | --- | --- |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | The map. Restrict this key to your own domains |
-| `GOOGLE_PLACES_API_KEY`, `GOOGLE_PLACES_ENABLED` | Live store details from Google |
 | `BLOB_READ_WRITE_TOKEN`, `REPORTS_ADMIN_TOKEN` | Storing and reviewing visitors' corrections |
 | `CRON_SECRET` | The daily cleanup of temporary files |
 | `CENSUS_API_KEY` | Rebuilding the store data |
@@ -102,7 +98,7 @@ GitHub runs all of them on every pull request. Browser tests use a stand-in for 
 | `app/` | Pages, API routes, sitemaps and preview images |
 | `components/` | Interface parts. `ui/` has the basic controls, `day-bar` and `dot-map` draw hours and places |
 | `lib/` | Logic without interface: scoring, hours, search, data loading, structured data |
-| `data/` | The store list and its evidence. Written by the scripts, not by hand |
+| `data/` | The public store list and its evidence. Written by the scripts, not by hand |
 | `messages/` | All text on the site, in seven languages |
 | `scripts/` | Data jobs. Each file starts with how to run it |
 | `services/store-data/` | A small helper that lets our GitHub jobs reach private storage |
@@ -135,6 +131,6 @@ Dependabot opens one combined pull request a month for routine updates. Security
 
 ## Known limits
 
-- The list is not complete, and hours are known for about a third of the stores.
+- The list is not complete, and some stores have no listed hours or photo.
 - Hours can be out of date, and the site says "hours may differ" on holidays. Call before a long trip.
-- Census figures describe a neighborhood, not a store.
+- Ratings and hours are as recent as the date at the bottom of a store's page.

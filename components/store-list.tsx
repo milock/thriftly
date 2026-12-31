@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { StoreCard } from "@/components/store-card";
 import { Button } from "@/components/ui/button";
@@ -74,18 +74,32 @@ export function StoreList({ stores, loading, error, arriving, fadeOpened, select
     }
     return <Message title={t("noStores")}><p>{t("widen")}</p></Message>;
   }
+  return <Rows {...{ stores, arriving, fadeOpened, selectedId, openIds, isLocal, onPick, onToggle }} />;
+}
+
+/** Rows at first, and with each press of the button. */
+const BATCH = 50;
+
+function Rows({ stores, arriving, fadeOpened, selectedId, openIds, isLocal, onPick, onToggle }: Pick<Props, "stores" | "arriving" | "fadeOpened" | "selectedId" | "openIds" | "isLocal" | "onPick" | "onToggle">) {
+  const t = useTranslations("ui");
+  const thrift = useTranslations("thrift");
+  const [more, setMore] = useState(BATCH);
+  // A store chosen on the map, or open when Back brought the list, has its row however far down.
+  const needed = stores.reduce((last, store, i) => store.id === selectedId || openIds.includes(store.id) ? i + 1 : last, 0);
+  const shown = stores.slice(0, Math.max(more, needed));
   const places = distinctPlaces(stores);
   const region = new Set(stores.map(store => store.region)).size > 1;
   return (
     <>
     <h2 className="sr-only">{t("storesHeading")}</h2>
     <ul className={cn("divide-y", arriving && "animate-in fade-in-0 duration-base ease-out")}>
-      {stores.map((store, i) => (
+      {shown.map((store, i) => (
         <li key={store.id}>
           <StoreCard store={store} number={i + 1} fade={fadeOpened} place={places.get(store.id)} region={region} local={isLocal(store)} selected={store.id === selectedId} open={openIds.includes(store.id)} onPick={() => onPick(store.id)} onToggle={() => onToggle(store.id)} />
         </li>
       ))}
     </ul>
+    {shown.length < stores.length && <div className="border-t px-4 py-4 sm:px-5"><Button variant="outline" className="w-full" onClick={() => setMore(shown.length + BATCH)}>{thrift("more")}</Button></div>}
     </>
   );
 }

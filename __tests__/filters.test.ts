@@ -1,11 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 import { applyFilters, DEFAULT_FILTERS } from "@/lib/filters";
 import type { ScoredStore } from "@/lib/types";
+import { testScore, UNSCORED } from "./helpers";
 
 function store(id: string, total: number, distanceMiles: number): ScoredStore {
   return {
     id, name: id, location: { lat: 0, lon: 0 }, distanceMiles,
-    score: { total, factors: {} as ScoredStore["score"]["factors"], catchment: { tractCount: 1, population: 100 } },
+    score: testScore(total),
   };
 }
 
@@ -15,6 +16,12 @@ describe("applyFilters", () => {
   it("filters by radius and min score, sorts by score", () => {
     const out = applyFilters(stores, { ...DEFAULT_FILTERS, radiusMiles: 10, minScore: 50 });
     expect(out.map((s) => s.id)).toEqual(["a"]);
+  });
+
+  it("breaks a tie by distance, puts unscored stores last, and leaves them out only under a minimum score", () => {
+    const mixed = [store("far", 80, 9), store("near", 80, 1), { ...store("new", 0, 2), score: UNSCORED }, store("low", 40, 1)];
+    expect(applyFilters(mixed, DEFAULT_FILTERS).map((s) => s.id)).toEqual(["near", "far", "low", "new"]);
+    expect(applyFilters(mixed, { ...DEFAULT_FILTERS, minScore: 50 }).map((s) => s.id)).toEqual(["near", "far"]);
   });
 
   it("sorts by distance", () => {

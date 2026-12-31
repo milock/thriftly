@@ -2,13 +2,11 @@
 
 import { forwardRef, useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Navigation, X } from "lucide-react";
+import { Navigation, X } from "lucide-react";
 import { DayBar } from "@/components/day-bar";
-import { ScoreBreakdown } from "@/components/score-breakdown";
+import { ScoreButton } from "@/components/thrift-score";
 import { buttonVariants } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { directionsUrl, formatCount, formatDistance } from "@/lib/format";
-import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { storeHref, storeLabel } from "@/lib/store-link";
 import type { ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -29,7 +27,6 @@ export const StorePanel = forwardRef<HTMLDivElement, {
   onClose: () => void; className?: string;
 }>(function StorePanel({ store, number, local, shared, low, wide, most, onClose, className }, ref) {
   const t = useTranslations("ui");
-  const listing = useTranslations("listing");
   const directory = useTranslations("directory");
   const locale = useLocale();
   const nameId = useId();
@@ -79,18 +76,7 @@ export const StorePanel = forwardRef<HTMLDivElement, {
         <a href={directionsUrl(store)} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants(), "grow")}>
           <Navigation aria-hidden />{t("directions")}
         </a>
-        {hasNeighborhoodBaseline(store.score) && (
-          <Popover>
-            <PopoverTrigger aria-label={listing("openScore", { score: Math.round(store.score.total) })} className={cn(buttonVariants({ variant: "ghost" }), "max-w-full gap-1.5 px-2.5 font-normal text-muted-foreground")}>
-              {t("score")} <span className="tabular font-medium text-foreground">{formatCount(Math.round(store.score.total), locale)}</span>
-              <ChevronDown aria-hidden className="size-3.5!" />
-            </PopoverTrigger>
-            <PopoverContent align="end" className="max-h-[min(var(--available-height),75vh,36rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto">
-              <PopoverTitle>{listing("visitScore")}</PopoverTitle>
-              <ScoreBreakdown score={store.score} />
-            </PopoverContent>
-          </Popover>
-        )}
+        <ScoreButton score={store.score} />
       </div>
     </div>
   );

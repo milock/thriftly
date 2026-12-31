@@ -2,9 +2,8 @@ import {describe,it,expect} from 'vitest';
 import {parseChainAtp,parseSalvation,parseOutOfCloset,isAcceptedChainSnapshot} from '@/lib/expanded-store-sources';
 import type {AtpSnapshot} from '@/lib/atp-stores';
 import {applyStoreCoordinateCorrection,goodwillCoordinateReviewReason,type StoreCoordinateCorrection} from '@/lib/store-coordinate-integrity';
-import {accessForStore,type StoreAccessRecord} from '@/lib/store-access';
 import {haversineMiles} from '@/lib/distance';
-import type {ScoredStore} from '@/lib/types';
+import type {SourceStore} from '@/lib/types';
 const snapshot=(properties:Record<string,string>):AtpSnapshot=>({sourceUrl:'https://example.org/source',sourceUpdatedAt:'2026-10-29T00:00:00Z',fetchedAt:'2026-11-05T00:00:00Z',sha256:'hash',runId:'run',data:{features:[{geometry:{type:'Point',coordinates:[-117.1,32.7]},properties:{ref:'123','addr:country':'US','addr:state':'CA','addr:street_address':'123 Main St',...properties}}]}});
 describe('multi-brand source classification',()=>{
  it('keeps retail Savers and excludes standalone donation pins',()=>{
@@ -49,11 +48,11 @@ describe('published combined registry',()=>{
  it('preserves Goodwill inputs except for sourced corrections and quarantines',async()=>{
   const {readFileSync}=await import('node:fs');
   const combined=JSON.parse(readFileSync('data/stores-us.json','utf8'));
-  const original=JSON.parse(readFileSync('data/goodwill-us.json','utf8')) as {stores:ScoredStore[];sourceUpdatedAt:string};
+  const original=JSON.parse(readFileSync('data/goodwill-us.json','utf8')) as {stores:SourceStore[];sourceUpdatedAt:string};
   const corrections=JSON.parse(readFileSync('data/provenance/store-coordinate-corrections.json','utf8')) as StoreCoordinateCorrection[];
-  const quarantined=JSON.parse(readFileSync('data/provenance/goodwill-coordinate-quarantine.json','utf8')).records as {id:string;reason:string;location:ScoredStore['location']}[];
+  const quarantined=JSON.parse(readFileSync('data/provenance/goodwill-coordinate-quarantine.json','utf8')).records as {id:string;reason:string;location:SourceStore['location']}[];
   expect(new Set(combined.stores.map((s:{id:string})=>s.id)).size).toBe(combined.stores.length);
-  const published=new Map<string,ScoredStore>(combined.stores.map((s:ScoredStore)=>[s.id,s]));
+  const published=new Map<string,SourceStore>(combined.stores.map((s:SourceStore)=>[s.id,s]));
   for(const old of original.stores){
    const issue=goodwillCoordinateReviewReason(old);
    if(issue){
@@ -72,20 +71,15 @@ describe('published combined registry',()=>{
   expect(combined.stores.some((s:{name:string})=>/Pittsburgh salvation army warehouse|idlewild|814 Lanes|Donation Drop Box/i.test(s.name))).toBe(false);
  });
 
- it('removes the Maple Shade pin and its stale accessibility score from the NYC area',async()=>{
+ it('removes the Maple Shade pin from the NYC area',async()=>{
   const {readFileSync}=await import('node:fs');
   const id='goodwill/4cc8d8b9-1520-e911-80e0-00505689ac90';
-  const combined=JSON.parse(readFileSync('data/stores-us.json','utf8')) as {stores:ScoredStore[]};
+  const combined=JSON.parse(readFileSync('data/stores-us.json','utf8')) as {stores:SourceStore[]};
   const city=JSON.parse(readFileSync('data/city-centroids.json','utf8'))['new-york-ny'];
-  const access=JSON.parse(readFileSync('data/store-access.json','utf8')).records as StoreAccessRecord[];
   const store=combined.stores.find(s=>s.id===id)!;
   expect(store.location).toEqual({lat:39.941173047519,lon:-74.975206634816});
   expect(haversineMiles(city,store.location)).toBeGreaterThan(70);
   expect(store.score.catchment.tractCount).toBeGreaterThan(0);
   expect(store.score.total).not.toBe(82.2);
-  const currentAccess=accessForStore(store,access)!;
-  expect(currentAccess.location).toEqual(store.location);
-  expect(currentAccess.blockGroupId).not.toBe('360610056002');
-  if(currentAccess.score===null) expect(currentAccess.reason).toBeTruthy();
  });
 });

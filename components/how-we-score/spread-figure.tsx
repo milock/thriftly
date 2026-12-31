@@ -1,5 +1,5 @@
 import {scoreColor} from '@/lib/score-color';
-import type {ScoreSpread} from '@/lib/score-parts';
+import type {ScoreSpread} from '@/lib/score-view';
 
 /** Every scored store, counted by score. The text beside it gives the numbers. */
 export function SpreadFigure({spread, label, half, number}: {

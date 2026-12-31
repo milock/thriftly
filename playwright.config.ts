@@ -37,6 +37,8 @@ export default defineConfig({
   ],
   webServer: {
     env: {
+      // The committed stores with made-up ratings, so a run never depends on the private database.
+      THRIFTLY_SAMPLE: "1",
       NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: realGoogle ? browserKey! : "deterministic-google-test-key",
     },
     // Use an isolated port and always launch this checkout’s production build.

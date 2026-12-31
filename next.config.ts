@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { PHOTO_HOST } from "./lib/store-photo";
 
 const isDev = process.env.NODE_ENV !== "production";
 // Google's own list for Analytics without ad features. Allowed only when it is switched on.
@@ -15,7 +16,7 @@ const ContentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com${analytics.script}${isDev ? " 'unsafe-eval'" : ""}`,
   "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  `img-src 'self' data: blob: https://maps.gstatic.com https://maps.googleapis.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com https://streetviewpixels-pa.googleapis.com${analytics.img}`,
+  `img-src 'self' data: blob: ${PHOTO_HOST} https://maps.gstatic.com https://maps.googleapis.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com https://streetviewpixels-pa.googleapis.com${analytics.img}`,
   "font-src 'self' data: https://fonts.gstatic.com",
   // Geocoding runs in the browser (the user's own IP) against the OSM geocoders —
   // the server's datacenter IP gets rate-limited/blocked, so client-side is the
@@ -28,12 +29,6 @@ const ContentSecurityPolicy = [
   "object-src 'none'",
   "upgrade-insecure-requests",
 ].join("; ");
-
-// Store pages show Google's own place panel, which fetches its content from the browser
-// and serves photos from Google's image host. Every other page keeps the tighter policy.
-const StorePageSecurityPolicy = ContentSecurityPolicy
-  .replace("connect-src 'self'", "connect-src 'self' https://places.googleapis.com https://placewidgets.googleapis.com")
-  .replace("img-src 'self'", "img-src 'self' https://lh3.googleusercontent.com https://places.googleapis.com");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: ContentSecurityPolicy },
@@ -57,22 +52,17 @@ const nextConfig: NextConfig = {
   // old page's canonical tag behind in Safari.
   htmlLimitedBots: /.*/,
   experimental: {globalNotFound: true},
-  // Bundle independent scores plus durable Google identity confirmations.
+  // The store database is read from disk on first use. Only a store's own page needs the details.
   outputFileTracingIncludes: {
-    "/*": ["./data/stores-us.json", "./data/store-access.json", "./data/google-place-ids.json"],
-    // Public results require the same confirmed registry on every route.
-    "/api/enrich": ["./data/stores-us.json", "./data/google-place-ids.json"],
-    "/api/stores": ["./data/stores-us.json", "./data/google-place-ids.json"],
-    "/[locale]/goodwill/[slug]": [
-      "./data/stores-us.json",
-      "./data/city-centroids.json",
-      "./data/google-place-ids.json",
-    ],
+    "/*": ["./data/site/stores.json"],
+    "/[locale]/stores/[slug]": ["./data/site/details/*.json"],
+    "/md/stores/[slug]": ["./data/site/details/*.json"],
   },
+  // What the stores are made from is read only while building.
+  outputFileTracingExcludes: {"/*": ["./.cache/**", "./data/*-us.json", "./data/provenance/**", "./data/tract-centroids/**"]},
   async rewrites() {
     // Every store page has a Markdown copy at the same address plus ".md".
     return [
-      {source: "/stores/examples/:slug([a-z0-9-]+)\\.md", destination: "/md/stores/examples/:slug"},
       {source: "/stores/:slug([a-z0-9-]+)\\.md", destination: "/md/stores/:slug"},
     ];
   },
@@ -87,9 +77,6 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      ...["/stores/:path*", "/:locale(es|zh-Hans|zh-Hant|tl|vi|ar)/stores/:path*"].map(source => (
-        { source, headers: [{ key: "Content-Security-Policy", value: StorePageSecurityPolicy }] }
-      )),
     ];
   },
 };

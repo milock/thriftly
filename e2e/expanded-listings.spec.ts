@@ -69,7 +69,7 @@ test('problem reports enter pending review without changing the listing',async({
  await expect(card.locator('[data-store-address]')).toHaveText(address!);
 });
 
-test('city pages separate all stores and Goodwill while retaining a visible source',async({page})=>{
+test('city pages separate all stores and Goodwill and keep the details behind one control',async({page})=>{
  await page.goto('/thrift-stores/san-diego-ca');
  await expect(page.getByRole('heading',{level:1})).toHaveText('Thrift and resale stores in San Diego, CA');
  const brands=page.getByRole('navigation',{name:'Browse store brands in San Diego'});
@@ -77,9 +77,8 @@ test('city pages separate all stores and Goodwill while retaining a visible sour
  await brands.getByRole('link',{name:/^Goodwill/}).click();
  await expect(page).toHaveURL(/\/goodwill\/san-diego-ca/);
  const row=page.locator('li[data-store-id]').first();
- await expect(row.getByText(/Listing source/)).toBeHidden();
+ await expect(row.getByText('Shopper ratings')).toBeHidden();
  await row.locator('summary').click();
- await expect(row.getByText(/Listing source/).first()).toBeVisible();
- await expect(row.getByText(/Source retrieved/).first()).toBeVisible();
+ await expect(row.getByText('Shopper ratings')).toBeVisible();
  await expect(page.getByRole('heading',{level:3}).filter({hasText:'Buffalo Exchange'})).toHaveCount(0);
 });

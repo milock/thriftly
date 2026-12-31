@@ -8,11 +8,10 @@ import { ArrowRight } from "lucide-react";
 import { getCity, STATES, CITIES, type City } from "@/lib/cities";
 import { mostShowHours, nearbyCities } from "@/lib/city-pages";
 import { cityCentroid } from "@/lib/city-data";
-import { locateBundledStores, datasetGeneratedAt } from "@/lib/locate";
+import { locateBundledStores } from "@/lib/locate";
 import type { ScoredStore } from "@/lib/types";
 import { parseHours, summarizeWeek } from "@/lib/hours";
 import { CityPage as CityLayout, LocalShops } from "@/components/city/city-page";
-import { Coverage } from "@/components/city/coverage";
 import { NearbyCities } from "@/components/city/nearby-cities";
 import { Questions } from "@/components/city/questions";
 import { cityOrder } from "@/components/city/rows";
@@ -21,13 +20,12 @@ import { nearestFirst } from "@/lib/distance";
 
 const SITE_URL = "https://www.thriftly.xyz";
 
-export const revalidate = 86400;
-export const dynamicParams = false;
 
 // Pre-render every city. Each just filters the bundled national dataset by the
 // bundled centroid — no Overpass/Census/geocoding at build or request time.
+/** English pages are made with the site. Other languages are made on their first visit and kept, so a deploy stays quick. Naming the language matters: one empty list here and Next.js makes none at all. */
 export function generateStaticParams() {
-  return CITIES.map((c) => ({ slug: c.slug }));
+  return CITIES.map((c) => ({ locale: "en", slug: c.slug }));
 }
 
 interface CityResult {
@@ -51,7 +49,6 @@ type Translator = Awaited<ReturnType<typeof getTranslations>>;
 function buildFaqs(c: City, stores: ScoredStore[], locale: string, t: Translator, ui: Translator) {
   // Counts and rankings of nothing answer nobody. The page says what is missing at the top.
   if (!stores.length) return [];
-  const top = stores.find(store => store.score.catchment.tractCount > 0 && Object.values(store.score.factors).some(factor => factor.value != null));
   // The first question people have, answered with the closest store that lists its hours.
   const known = nearestFirst(stores).find(store => parseHours(store.openingHours));
   const week = known && parseHours(known.openingHours);
@@ -66,8 +63,6 @@ function buildFaqs(c: City, stores: ScoredStore[], locale: string, t: Translator
   return [
     ...hours,
     {q: t("faqCountQ", {city: c.city}), a: t("faqCountA", {city: c.city, count: stores.length, radius: c.radiusMiles})},
-    {q: t("faqBestQ", {city: c.city}), a: top ? t("faqBestA", {place: [top.street, top.locality ?? c.city].filter(Boolean).join(", "), score: Math.round(top.score.total)}) : t("faqNoScore")},
-    {q: t("faqScoreQ", {city: c.city}), a: t("faqScoreA")},
   ];
 }
 
@@ -141,7 +136,6 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
     ],
   };
 
-  const generated = datasetGeneratedAt(["goodwill"]);
   const linkRow = "type-support inline-flex min-h-11 items-center gap-1.5 font-medium underline decoration-border underline-offset-4 hover:decoration-current";
 
   return (
@@ -165,13 +159,10 @@ export default async function CityPage({ params }: { params: Promise<{ slug: str
       <NearbyCities city={c} cities={related} base="goodwill" brandIds={["goodwill"]}>
         {stateSlug && <Link href={`/goodwill/state/${stateSlug}`} className={linkRow}>{t("allCities", {place: c.stateName})}<ArrowRight className="size-4 rtl:rotate-180" aria-hidden /></Link>}
       </NearbyCities>
-      <Questions
-        title={faqs.length ? t("faqTitle", {city: c.city}) : undefined}
-        items={[
-          ...faqs.map(({q, a}) => ({q, a: <p>{a}</p>})),
-          {q: directory("coverageLabel"), a: <Coverage city={c} generated={generated} independent={t("independent")} />},
-        ]}
-      />
+      {faqs.length > 0 && <Questions
+        title={t("faqTitle", {city: c.city})}
+        items={faqs.map(({q, a}) => ({q, a: <p>{a}</p>}))}
+      />}
     </CityLayout>
   );
 }

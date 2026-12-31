@@ -4,27 +4,22 @@ import { useId, useState, type MouseEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, Globe, Navigation, Phone } from "lucide-react";
 import { DayBar } from "@/components/day-bar";
-import { ListingEvidence, ListingSource } from "@/components/listing-details";
+import { ListingEvidence } from "@/components/listing-details";
 import { ReportListing } from "@/components/report-listing";
-import { ScoreBreakdown } from "@/components/score-breakdown";
-import { ScoreFigure } from "@/components/score-details";
 import { HoursChart } from "@/components/store-page/hours-chart";
 import { LocalMark } from "@/components/store-page/local-mark";
 import { StorePhoto } from "@/components/store-page/store-photo";
+import { ScoreButton, ScoreParts } from "@/components/thrift-score";
 import { StoreTitle } from "@/components/store-title";
 import { buttonVariants } from "@/components/ui/button";
-import type { ListedStore } from "@/lib/enriched-store";
 import { directionsUrl, formatCount, formatDistance, formatPhone, prettyDomain, safeWebsiteUrl, telUrl } from "@/lib/format";
 import { parseHours } from "@/lib/hours";
-import { hasNeighborhoodBaseline } from "@/lib/scoring";
 import { evidenceForStore } from "@/lib/store-evidence";
 import { storeLabel } from "@/lib/store-link";
+import { storePhoto } from "@/lib/store-photo";
 import type { StorePlace } from "@/lib/store-names";
 import type { ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-/** The photo and rating come with the listings database. Until then a row simply has none. */
-export type CardStore = ScoredStore & Partial<Pick<ListedStore, "image" | "rating" | "reviewCount">>;
 
 /** Fewer ratings than this say too little to show a number. */
 const MIN_RATINGS = 5;
@@ -34,7 +29,7 @@ const MIN_RATINGS = 5;
  * how far, and how to get there. Everything else is behind one control that says what it holds.
  */
 export function StoreCard({ store, number, place, region, local, selected, open, fade, onPick, onToggle }: {
-  store: CardStore;
+  store: ScoredStore;
   /** Its place in the list, which is the number of its marker on the map. */
   number: number;
   /** What tells it apart when another result has the same name. */
@@ -51,17 +46,16 @@ export function StoreCard({ store, number, place, region, local, selected, open,
   onToggle: () => void;
 }) {
   const t = useTranslations("ui");
-  const l = useTranslations("listing");
   const locale = useLocale();
   const id = useId();
   const name = storeLabel(store);
-  const scored = hasNeighborhoodBaseline(store.score);
   const listed = parseHours(store.openingHours) !== null;
   const rated = !!store.rating && (store.reviewCount ?? 0) >= MIN_RATINGS;
   const town = [store.locality, region && store.region].filter(Boolean).join(", ");
   // What the heading already says is not said again.
   const address = place?.is === "street" ? town : place?.is === "locality" ? store.street : [store.street, town].filter(Boolean).join(", ") || store.address;
-  const inside = `${listed ? "h" : ""}${store.phone ? "p" : ""}${scored ? "s" : ""}` || "other";
+  const inside = `${listed ? "h" : ""}${store.phone ? "p" : ""}s`;
+  const photo = local ? storePhoto(store, "small") : null;
   const full = [name, place?.text ?? store.street].filter(Boolean).join(", ");
 
   const pick = (event: MouseEvent<HTMLElement>) => {
@@ -78,21 +72,18 @@ export function StoreCard({ store, number, place, region, local, selected, open,
         <span aria-hidden className={cn("tabular flex size-6 shrink-0 items-center justify-center rounded-full border text-[0.8125rem] leading-none font-semibold transition-colors max-lg:hidden", selected ? "border-foreground bg-foreground text-background" : "border-foreground/50")}>{formatCount(number, locale)}</span>
         <div className="min-w-0 flex-1">
           <h3 className="type-row relative w-fit break-words"><StoreTitle store={store} place={place?.text} /></h3>
-          <div className="mt-0.5 flex items-start justify-between gap-x-3">
-            <p className="min-w-0 text-[0.9375rem] leading-snug text-muted-foreground">
-              <span className="tabular text-foreground">{formatDistance(store.distanceMiles, locale)}</span>
-              {address && <> · <bdi data-store-address dir="ltr" className="break-words">{address}</bdi></>}
-              {store.facilityType === "outlet" && !/outlet/i.test(name) && <> · {t("outlet")}</>}
-            </p>
-            {/* The tap area reaches down over the day bar, away from the name above it. */}
-            {scored && <ScoreFigure score={store.score} className="-mb-6 shrink-0 items-start" />}
-          </div>
+          <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted-foreground">
+            <span className="tabular text-foreground">{formatDistance(store.distanceMiles, locale)}</span>
+            {address && <> · <bdi data-store-address dir="ltr" className="break-words">{address}</bdi></>}
+            {store.facilityType === "outlet" && !/outlet/i.test(name) && <> · {t("outlet")}</>}
+          </p>
           {(local || rated) && <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[0.9375rem] leading-snug">
             {local && <LocalMark>{t("localShop")}</LocalMark>}
-            {rated && <p className="tabular text-muted-foreground">{store.rating!.toLocaleString(locale, { minimumFractionDigits: 1 })} · {l("googleRatingCount", { count: store.reviewCount! })}</p>}
+            {rated && <p className="tabular text-muted-foreground">★ {store.rating!.toLocaleString(locale, { minimumFractionDigits: 1 })} ({formatCount(store.reviewCount!, locale)})</p>}
           </div>}
         </div>
-        {local && store.image && <StorePhoto src={store.image} alt="" street={store.street} widths={[160, 320]} sizes="6rem" className="w-24 shrink-0 rounded-xl" />}
+        {photo && <StorePhoto src={photo} alt="" className="w-20 shrink-0 rounded-xl" />}
+        <ScoreButton score={store.score} />
       </div>
       <div data-store-hours={listed ? "listed" : "unknown"} className="mt-1 lg:ps-9"><DayBar hours={store.openingHours} timezone={store.timezone} /></div>
       {/* Directions moves to its own line when the longest word beside it no longer fits, as in very large text. */}
@@ -111,11 +102,12 @@ export function StoreCard({ store, number, place, region, local, selected, open,
   );
 }
 
-function Panel({ id, store, fade }: { id: string; store: CardStore; fade?: boolean }) {
+function Panel({ id, store, fade }: { id: string; store: ScoredStore; fade?: boolean }) {
   // Once. Without this it would fade again whenever the list is sorted or its tab is opened.
   const [fading, setFading] = useState(fade);
   const t = useTranslations("ui");
   const l = useTranslations("listing");
+  const score = useTranslations("thrift");
   const website = safeWebsiteUrl(store.website);
   const title = "text-[0.9375rem] font-semibold";
   return (
@@ -126,21 +118,17 @@ function Panel({ id, store, fade }: { id: string; store: CardStore; fade?: boole
       </div>}
       {parseHours(store.openingHours) && <section>
         <h4 className={title}>{t("weeklyHours")}</h4>
-        <div className="mt-1"><HoursChart hours={store.openingHours} timezone={store.timezone} holidays={[]} /></div>
+        <div className="mt-1"><HoursChart hours={store.openingHours} timezone={store.timezone} holidays={store.holidays ?? []} /></div>
       </section>}
       {evidenceForStore(store).length > 0 && <section>
         <h4 className={title}>{l("details")}</h4>
         <div className="mt-1"><ListingEvidence store={store} /></div>
       </section>}
       <section>
-        <h4 className={title}>{l("visitScore")}</h4>
-        <div className="mt-1"><ScoreBreakdown score={store.score} /></div>
+        <h4 className={title}>{score("name")}</h4>
+        <ScoreParts score={store.score} className="mt-2" />
       </section>
-      <section>
-        <h4 className={title}>{l("listingInfo")}</h4>
-        <div className="mt-1 space-y-0.5 text-[0.8125rem] text-muted-foreground"><ListingSource store={store} /></div>
-        <div className="mt-1"><ReportListing storeId={store.id} storeName={storeLabel(store)} label={l("correction")} /></div>
-      </section>
+      <ReportListing storeId={store.id} storeName={storeLabel(store)} label={l("correction")} />
     </div>
   );
 }
