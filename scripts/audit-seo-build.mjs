@@ -1,5 +1,6 @@
 /** Audit local prerender output and explicitly configured live dynamic pages. */
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import {resolve, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -91,15 +92,16 @@ export async function audit(root=process.cwd(),options={}){
  const queue=[...urls];
  const eachOf=(items,run)=>Promise.all(Array.from({length:8},async()=>{for(let item=items.shift();item!==undefined;item=items.shift())await run(item);}));
  await eachOf(queue,check);
- // The sitemap leaves out store pages with few facts, and lists the others in English only. Links to them
+ // The sitemap leaves out store pages with few facts and towns with few stores, and lists the other stores and towns in English only. Links to them
  // are checked here: the English page has to open, and its translations come from the same store.
  const englishOf=target=>localePath(target).base;
- const isStore=target=>/^\/stores\/[^/]+$/.test(englishOf(target));
+ const isListed=target=>/^\/(stores|thrift-stores)\/[^/]+$/.test(englishOf(target))||/^\/thrift-stores\/[^/]+\/[^/]+$/.test(englishOf(target));
+ const isPicture=target=>/^\/maps\/[\w-]+\.png$/.test(target)&&existsSync(join(root,'public',target));
  const opens=new Set();
- if(liveOrigin)await eachOf([...new Set(refs.filter(ref=>!pages.has(ref.target)&&isStore(ref.target)).map(ref=>englishOf(ref.target)))].filter(path=>!pages.has(path)),async path=>{
+ if(liveOrigin)await eachOf([...new Set(refs.filter(ref=>!pages.has(ref.target)&&isListed(ref.target)).map(ref=>englishOf(ref.target)))].filter(path=>!pages.has(path)),async path=>{
   try{const response=await fetcher(new URL(path,liveOrigin),{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(10000)});await response.arrayBuffer?.();if(response.status===200)opens.add(path);}catch{/* Reported below as unverified. */}
  });
- const verified=target=>isStore(target)&&(opens.has(englishOf(target))||(!!liveOrigin&&pages.has(englishOf(target))));
+ const verified=target=>isPicture(target)||isListed(target)&&(opens.has(englishOf(target))||(!!liveOrigin&&pages.has(englishOf(target))));
  const order=new Map(urls.map((url,index)=>[url.slice(ORIGIN.length)||'/',index]));
  findings.sort((a,b)=>(order.get(a.path)??-1)-(order.get(b.path)??-1));
  for(const ref of refs){const target=pages.get(ref.target);if(!target){const {locale}=localePath(ref.target);const key=locale==='en'?`/en${ref.target==='/'?'':ref.target}`:ref.target;if(!manifest.routes[key]&&!verified(ref.target))add(ref.from,'internal_target_unverified',ref.target);continue;}
