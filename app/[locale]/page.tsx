@@ -32,6 +32,9 @@ function nearCity(slug: string) {
   return city && center ? { city, center, stores: locateBundledStores(center, city.radiusMiles) } : null;
 }
 
+/** Only the site's own languages. A file name such as /robots2.txt also lands here and is a 404. */
+export const dynamicParams = false;
+
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
