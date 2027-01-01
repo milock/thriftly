@@ -1,0 +1,115 @@
+<!doctype html>
+<!--
+THE LAST TRIP, 60 s (120 BPM: a beat is .5 s, a bar is 2 s)
+The white dot is the person. The thin line is their afternoon.
+ 0- 4    dark   One free afternoon. 117 stores near you, all the same gray dot.
+ 4- 9    white  THE OLD WAY. "So you google it": sponsored rows, then results that all look alike.
+ 9-18    dark   Three guesses. Each dead end goes back to the search box: Closed, Mostly furniture, Cash only.
+18-22    dark   5:30 PM. Time for one more. The dot becomes the cursor: 92104.
+22-28    dark   The same 117 dots get scores. Filters leave eight.
+28-33    dark   Eight rows. "Sponsored" and "Featured" barge in and get crushed.
+33-38    dark   The score chart from the site: close on the first bar, then all ten.
+38-40    green  BIG MOMENT: 91.
+40-48    dark   Google and Yelp, the summary, and "Cash only" comes back as "Bring cash".
+48-51    dark   Local shops pull ahead.
+51-55.5  dark   The last trip, filmed like the bad ones. It arrives. Worth the trip.
+55.5-60  dark   The card becomes the logo. Trips all over the country.
+-->
+<html lang="en"><head><meta charset="utf-8"><title>Thriftly launch</title>
+<style>
+@font-face{font-family:Geist;src:url(assets/Geist-Variable.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{font-family:Geist;font-feature-settings:"cv11","ss01";color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+canvas{position:absolute;inset:0;width:1920px;height:1080px}
+.abs{position:absolute;left:0;top:0;will-change:transform}
+.line{position:absolute;left:0;top:0;width:1920px;text-align:center;font-weight:600;letter-spacing:-.045em;line-height:1.04;white-space:nowrap}
+.line.side{width:auto;text-align:left}
+.line span{display:inline-block}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.bar{position:relative}.bar i{position:absolute;top:0;bottom:0;border-radius:9px}.bar u{position:absolute;width:5px;margin-left:-2px;border-radius:3px}
+#hero{overflow:hidden}
+#hero .in{position:absolute;left:50%;top:50%;width:1040px;height:430px;margin:-215px 0 0 -520px;color:#f7f7f8}
+#hero .tl{position:absolute;right:48px;top:46px;width:150px;height:150px;border-radius:38px;background:#009354;display:grid;place-items:center;font-size:76px;font-weight:600;letter-spacing:-.05em}
+#hero h2{position:absolute;left:52px;top:44px;font-size:54px;letter-spacing:-.04em;font-weight:600;white-space:nowrap}
+#hero .m{position:absolute;left:52px;font-size:34px;letter-spacing:-.02em;color:#a9a9b2;white-space:nowrap}
+#hero .o{position:absolute;left:52px;top:236px;font-size:38px;font-weight:600;letter-spacing:-.02em;color:#35bd84}
+#hero .bar{position:absolute;left:52px;width:600px;top:306px;height:18px;background:#38383d}
+#hero .bar u{background:#fff;top:-11px;bottom:-11px;width:5px}
+#hero .tm{position:absolute;top:338px;font-size:31px;letter-spacing:-.01em;color:#a9a9b2}
+#dir{position:absolute;right:48px;bottom:48px;height:92px;width:278px;border-radius:26px;background:#35bd84;color:#0b1f16;font-size:38px;font-weight:600;letter-spacing:-.025em;display:flex;align-items:center;justify-content:center;gap:14px}
+#mark{position:absolute;left:50%;top:50%;width:168px;height:168px;margin:-84px 0 0 -84px}
+#word{font-size:168px;font-weight:600;letter-spacing:-.05em;line-height:1;white-space:nowrap;color:#f7f7f8}
+.touch{width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgb(120 120 130/.38);border:3px solid rgb(255 255 255/.75);box-shadow:0 6px 20px rgb(0 0 0/.18)}
+
+.big{position:absolute;left:0;top:0;width:1920px;text-align:center;font-weight:650;white-space:nowrap;line-height:1}
+#wall{position:absolute;left:0;top:0;width:1920px;height:1080px;perspective:1500px;overflow:hidden}
+#grid{position:absolute;left:-900px;top:-900px;width:3720px;display:grid;grid-template-columns:repeat(20,164px);gap:22px;transform-origin:50% 50%}
+#grid div{height:164px;border-radius:40px;display:grid;place-items:center;font-size:74px;font-weight:600;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#green{position:absolute;background:#009354}
+#tick{position:absolute;left:-200px;top:-90px;width:2320px;height:1260px;transform:rotate(-6deg)}
+#tick div{position:absolute;white-space:nowrap;font-weight:650;font-size:196px;line-height:1;letter-spacing:-.055em;color:#55555d}
+#tick .w{color:#f7f7f8}
+#field{position:absolute;width:1560px;height:300px;border-radius:78px;background:#202023;border:3px solid #38383d;overflow:hidden}
+#field .z{position:absolute;left:96px;top:0;line-height:290px;font-size:212px;font-weight:600;letter-spacing:-.05em;color:#f7f7f8}
+#field .k{position:absolute;top:62px;width:9px;height:170px;border-radius:5px;background:#35bd84}
+#field .g{position:absolute;right:38px;top:38px;width:218px;height:218px;border-radius:54px;background:#35bd84;display:grid;place-items:center}
+.hb{position:absolute;left:0;width:1920px;height:38px}
+.hb i{position:absolute;top:0;bottom:0;border-radius:19px}
+#nowl{position:absolute;top:0;width:5px;height:1080px;background:#18181b;margin-left:-2px}
+#strip{position:absolute;left:120px;top:900px;width:1680px;height:64px;display:flex;gap:8px}
+#strip div{height:64px;border-radius:14px;background:#242428;overflow:hidden}#strip i{display:block;height:64px;border-radius:14px;background:#35bd84}
+#pill{position:absolute;left:112px;top:230px;height:172px;border-radius:52px;background:#009354;overflow:hidden}
+#pt{position:absolute;left:56px;top:0;line-height:166px;font-size:104px;font-weight:600;letter-spacing:-.045em;color:#fff;white-space:nowrap}
+#f1{position:absolute;left:100px;top:420px;font-size:440px;line-height:1;font-weight:650;letter-spacing:-.07em}
+#f2{position:absolute;left:120px;top:868px;font-size:60px;line-height:1;font-weight:500;letter-spacing:-.03em;color:#6b6b75}
+.src{position:absolute;top:250px;width:960px;text-align:center;color:#f7f7f8;line-height:1}.src b{display:block;font-size:400px;font-weight:650;letter-spacing:-.065em}.src i{font-style:normal;display:block;font-size:92px;font-weight:600;letter-spacing:-.04em;margin-top:18px}.src u{text-decoration:none;display:block;font-size:54px;font-weight:450;color:#a9a9b2;margin-top:18px;letter-spacing:-.025em}
+#g2{left:960px}#g3 i{display:none}#g3 u{font-size:96px;color:#f7f7f8;font-weight:550;margin-top:26px;letter-spacing:-.04em}
+#topics span{position:absolute;white-space:nowrap;font-weight:550;letter-spacing:-.03em;color:#6d6d77}
+#sum{top:344px;font-size:116px;line-height:1.08;letter-spacing:-.047em;color:#f7f7f8}#sum>div{width:1780px;margin:0 auto;text-wrap:balance;white-space:normal}
+.chip{position:absolute;top:716px;height:116px;line-height:112px;padding:0 48px;border-radius:36px;background:#26262a;color:#f7f7f8;font-size:58px;font-weight:550;letter-spacing:-.03em;white-space:nowrap}
+#ad{position:absolute;left:260px;width:1400px;height:420px;top:330px;border-radius:64px;background:#dedee3;display:grid;place-items:center;font-size:190px;font-weight:600;letter-spacing:-.05em;color:#8f8f99;overflow:hidden}
+#pay{position:absolute;left:0;width:1920px;top:310px;text-align:center;font-size:216px;line-height:1.04;font-weight:650;letter-spacing:-.058em}
+#g1 b,#g2 b,#g3 b{letter-spacing:-.035em}#goo{position:absolute;inset:0;background:#fff;color:#202124;transform-origin:30% 55%}
+#gbar{position:absolute;left:210px;top:70px;width:1500px;height:136px;border-radius:68px;border:3px solid #dfe1e5;background:#fff;box-shadow:0 6px 22px rgb(32 33 36/.13);display:flex;align-items:center;gap:30px;padding:0 48px;box-sizing:border-box;z-index:2}
+#gq{font-size:66px;letter-spacing:-.02em;font-weight:450;white-space:nowrap}
+#gwin{position:absolute;left:0;top:240px;width:1920px;height:840px;overflow:hidden}
+.gr{position:absolute;left:258px;width:1400px;height:216px}.gr em{font-style:normal;font-weight:650;font-size:34px;display:block;height:46px;color:#202124}.gr b{display:block;font-weight:500;font-size:62px;line-height:1.1;color:#1a0dab;letter-spacing:-.025em}.gr u{display:block;text-decoration:none;font-size:38px;color:#70757a;margin-top:8px}.gr u s{text-decoration:none;color:#fbbc04;letter-spacing:.02em}.gr q{display:block;quotes:none;height:18px;border-radius:9px;background:#e8eaed;margin-top:16px;width:1080px}
+#gdot{position:absolute;width:56px;height:56px;border-radius:50%;background:#18181b;box-shadow:0 0 0 8px rgb(255 255 255/.9)}
+#wall2{position:absolute;top:506px;width:280px;height:368px;border-radius:44px;background:#3a3a41}
+#aft{position:absolute;left:160px;top:986px;width:1600px;height:12px;border-radius:6px;background:#2a2a2f}#aft i{position:absolute;right:0;top:0;bottom:0;border-radius:6px;background:#f7f7f8}#aft u{position:absolute;top:-16px;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff}
+#clk{position:absolute;left:158px;top:886px;font-size:68px;line-height:1;font-weight:550;letter-spacing:-.035em;color:#a9a9b2}
+#rows>div{position:absolute;left:250px;width:1420px;height:104px;white-space:nowrap}#rows b{position:absolute;left:0;top:0;width:104px;height:104px;border-radius:28px;display:grid;place-items:center;font-size:50px;font-weight:600;letter-spacing:-.045em}#rows i{position:absolute;font-style:normal;left:142px;top:0;line-height:100px;font-size:62px;font-weight:550;letter-spacing:-.04em;color:#f7f7f8}#rows u{position:absolute;right:0;top:0;text-decoration:none;line-height:100px;font-size:46px;color:#a9a9b2;letter-spacing:-.025em}
+#cash{position:absolute;inset:0}#cash span{position:absolute;top:156px;left:0;font-size:300px;line-height:1;font-weight:650;letter-spacing:-.06em;color:#f7f7f8;white-space:nowrap}
+#pay{color:#f7f7f8}#n1{color:#f7f7f8}#pill{background:#35bd84}#pt{color:#0b1f16}#f1{color:#f7f7f8}#f2{color:#a9a9b2}
+#ad{left:250px;width:1420px;border-radius:40px;background:#55555d;color:#d6d6dc;font-size:110px}
+#chart{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;color:#f7f7f8}#chart h3{position:absolute;left:200px;top:74px;font-size:66px;line-height:1;font-weight:600;letter-spacing:-.045em}
+.cr{position:absolute;left:200px;width:1520px;height:76px;line-height:76px}.cr span{position:absolute;left:0;font-size:50px;font-weight:500;letter-spacing:-.035em;white-space:nowrap}.cr div{position:absolute;left:690px;top:23px;width:620px;height:30px;border-radius:15px}.cr i{position:absolute;left:0;top:0;background:#009354}.cr u{position:absolute;right:0;text-decoration:none;font-size:46px;color:#a9a9b2;letter-spacing:-.03em}.cr b{color:#f7f7f8;font-weight:600}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="line" id="o1" style="top:392px;font-size:190px;letter-spacing:-.056em;color:#f7f7f8;line-height:1.1"><div data-w>One free afternoon</div></div>
+
+<div id="goo"><div id="gbar"><svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#5f6368" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span id="gq"></span></div><div id="gwin"><div id="glist"></div></div></div><div id="gdot"></div>
+<div class="big" id="w1" style="color:#f7f7f8;letter-spacing:-.06em"></div><div id="wall2"></div>
+<div id="aft"><i></i><u></u></div><div class="num" id="clk"></div>
+<div class="big num" id="five" style="top:350px;font-size:380px;color:#f7f7f8;letter-spacing:-.06em">5:30 PM</div>
+<div class="line" id="one" style="top:112px;font-size:168px;letter-spacing:-.055em;color:#f7f7f8;line-height:1.1"><div data-w>Time for one more</div></div>
+<div id="chart"></div>
+<div id="pill"><span id="pt"></span></div><div class="num" id="f1"></div><div id="f2"></div>
+<div id="rows"></div><div id="ad"><span></span></div><div class="big" id="n1" style="letter-spacing:-.06em"></div><div id="pay">Stores can’t pay<br>for a higher score</div>
+<div id="green"></div><div class="big num" id="d1" style="top:150px;font-size:760px;color:#fff;letter-spacing:-.07em"></div>
+<div class="src" id="g1"><b class="num">4.8</b><i>Google</i><u class="num">2,227 reviews</u></div><div class="src" id="g2"><b class="num">4.0</b><i>Yelp</i><u class="num">102 reviews</u></div><div class="src" id="g3" style="width:1920px;left:0"><b class="num">4.8</b><i></i><u class="num">from 2,329 reviews</u></div>
+<div class="line" id="sum"><div data-w>Helpful staff comes up most often. Some reviewers also mention cash only.</div></div>
+<div id="cash"><span>Bring</span><span>Cash</span><span>only</span></div><div class="big" id="dress" style="top:560px;font-size:76px;font-weight:500;letter-spacing:-.035em;color:#a9a9b2">No dressing rooms</div>
+<div id="tick"></div><div class="line" id="loc" style="top:458px;font-size:140px;letter-spacing:-.055em;color:#f7f7f8;line-height:1"><div data-w>Local shops get a head start</div></div>
+<div id="field"><div class="z num" id="zip"></div><div class="k" id="caret"></div><div class="g" id="go"><svg width="112" height="112" viewBox="0 0 24 24" fill="none" stroke="#0b1f16" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div></div><div class="big" id="site" style="top:790px;font-size:60px;font-weight:550;letter-spacing:-.03em;color:#a9a9b2">thriftly.xyz</div>
+<div class="line" id="h1" style="top:104px;font-size:206px;letter-spacing:-.056em;color:#f7f7f8"><div data-w>Worth the trip</div></div>
+<div style="position:absolute;inset:0;perspective:1700px" id="stage"><div class="abs" id="hero"><div class="in"><h2>Red White &amp; Blue Thrift Store</h2><div class="m" style="top:118px">1655 Euclid Ave, San Diego</div><div class="m" style="top:166px">★ 4.8 (2,329)</div><div class="tl num" id="s94">91</div><div class="o">Open until 9 PM</div><div class="bar"><i id="hb1" style="background:rgb(53 189 132/.35)"></i><i id="hb2" style="background:#35bd84"></i><u id="hbn"></u></div><div class="tm" style="left:140px">9 AM</div><div class="tm" style="left:498px;width:90px;text-align:right" id="t9">9 PM</div><div id="dir"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/></svg>Directions</div></div>
+<svg id="mark" viewBox="0 0 32 32"><path fill-rule="evenodd" fill="#101012" d="M16 7c-3.314 0-6 2.6-6 5.8 0 4.05 4.78 9.2 5.55 10.01a.62.62 0 0 0 .9 0C17.22 22 22 16.85 22 12.8 22 9.6 19.314 7 16 7Zm0 3.6a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2Z"/></svg></div>
+</div>
+<div class="abs" id="wclip" style="overflow:hidden;height:220px;width:700px"><div id="word">Thriftly</div></div>
+<div class="line" id="l8" style="top:606px;font-size:64px;letter-spacing:-.025em;font-weight:500;color:#f7f7f8"><div data-w>thriftly.xyz</div></div>
+<div class="line" id="l9" style="top:704px;font-size:36px;letter-spacing:-.012em;font-weight:450;color:#a9a9b2"><div data-w>A free guide to US thrift stores</div></div>
+<script src="assets/data.js"></script><script src="assets/cities.js"></script><script src="assets/filters.js"></script><script src="assets/outline.js"></script><script src="/kit/piece.js"></script>
+<script src="film.js"></script></body></html>

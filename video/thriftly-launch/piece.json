@@ -1,0 +1,186 @@
+{
+  "name": "Thriftly launch",
+  "duration": 60,
+  "fps": 60,
+  "loop": false,
+  "sizes": [
+    "landscape"
+  ],
+  "sound": {
+    "music": "music/disco-33.wav",
+    "start": 0,
+    "gain": 0,
+    "cues": [
+      {
+        "file": "assets/key.wav",
+        "at": 5.62,
+        "gain": -19
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 5.715,
+        "gain": -21
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 5.81,
+        "gain": -19
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 5.905,
+        "gain": -21
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 6.0,
+        "gain": -19
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 6.095,
+        "gain": -21
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 6.19,
+        "gain": -19
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 6.285,
+        "gain": -21
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 6.38,
+        "gain": -19
+      },
+      {
+        "file": "assets/tap.wav",
+        "at": 8.58,
+        "gain": -13
+      },
+      {
+        "file": "assets/tap.wav",
+        "at": 12.08,
+        "gain": -13
+      },
+      {
+        "file": "assets/tap.wav",
+        "at": 15.58,
+        "gain": -13
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 11.15,
+        "gain": -19
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 11.25,
+        "gain": -21
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 11.35,
+        "gain": -19
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 11.45,
+        "gain": -21
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 14.65,
+        "gain": -19
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 14.75,
+        "gain": -21
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 14.85,
+        "gain": -19
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 14.95,
+        "gain": -21
+      },
+      {
+        "file": "assets/bonk.wav",
+        "at": 10,
+        "gain": -12
+      },
+      {
+        "file": "assets/bonk.wav",
+        "at": 13,
+        "gain": -12
+      },
+      {
+        "file": "assets/bonk.wav",
+        "at": 16.5,
+        "gain": -12
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 20.25,
+        "gain": -15
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 20.5,
+        "gain": -17
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 20.75,
+        "gain": -15
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 21.0,
+        "gain": -17
+      },
+      {
+        "file": "assets/key.wav",
+        "at": 21.25,
+        "gain": -15
+      },
+      {
+        "file": "assets/tap.wav",
+        "at": 21.6,
+        "gain": -13
+      },
+      {
+        "file": "assets/pop.wav",
+        "at": 22,
+        "gain": -15
+      },
+      {
+        "file": "assets/bonk.wav",
+        "at": 30.75,
+        "gain": -15
+      },
+      {
+        "file": "assets/bonk.wav",
+        "at": 32.25,
+        "gain": -15
+      },
+      {
+        "file": "assets/pop.wav",
+        "at": 38,
+        "gain": -15
+      },
+      {
+        "file": "assets/pop.wav",
+        "at": 52.5,
+        "gain": -15
+      }
+    ]
+  }
+}
