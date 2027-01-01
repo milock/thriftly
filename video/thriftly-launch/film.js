@@ -52,7 +52,7 @@ function line(id, t, a, b, { gap = 0.05, r = 0.45 } = {}) {
   el.querySelectorAll('span').forEach((s, i) => {
     const k = spring(t, a + i * gap, r)
     s.style.opacity = cl((t - a - i * gap) / 0.2)
-    s.style.transform = `translateY(${(1 - k) * 0.4}em) scale(${mix(0.92, 1, k)})`
+    s.style.transform = k > 0.9995 ? 'none' : `translateY(${(1 - k) * 0.4}em) scale(${mix(0.92, 1, k)})`
     s.style.filter = k < 0.985 ? `blur(${(1 - k) * 18}px)` : 'none'
   })
 }
@@ -90,7 +90,7 @@ $('#tick').innerHTML = chains
   )
   .join('')
 const PTS = PARTS.map((p) => Math.floor((p[1] * p[2]) / 100)),
-  CY = (i) => 200 + i * 84
+  CY = (i) => 195 + i * 84
 ;[...PARTS.keys()]
   .sort((a, b) => (((PARTS[b][1] * PARTS[b][2]) / 100) % 1) - (((PARTS[a][1] * PARTS[a][2]) / 100) % 1))
   .slice(0, 91 - PTS.reduce((a, b) => a + b))
@@ -131,7 +131,7 @@ $('#rows').innerHTML = EIGHT.map((s) => {
   const [c, k] = scoreFill(s.raw)
   return `<div><b class="num" style="background:${c};color:${k}">${s.s}</b><i>${SHORT[s.n] || s.n}</i><u class="num">${s.mi.toFixed(1)} mi</u></div>`
 }).join('')
-const RY = (i) => 66 + i * 120
+const RY = (i) => 68 + i * 120
 // The old way. Invented, unnamed results on purpose: no real store is shown as a bad trip.
 const GR = [
     ['Thrift Store', '4.3', 1],
@@ -145,7 +145,7 @@ const GR = [
     ['Thrift Store', '4.4'],
     ['Thrift Shop', '4.3'],
   ],
-  GY = (i) => i * 236 + (i > 1 ? 0 : 0)
+  GY = (i) => i * 240
 $('#glist').innerHTML = GR.map(
   ([n, r, ad], i) => `<div class="gr" style="top:${GY(i)}px"><em>${ad ? 'Sponsored' : ''}</em><b>${n}</b><u>${r} <s>★★★★</s>★</u><q></q></div>`,
 ).join('')
@@ -154,8 +154,9 @@ const US0 = { x: MID[0], y: MID[1], z: Z0 }
 const was = (T) => (T < 4 ? T : T < 18 ? 10 : T < 30 ? T - 4 : T < 33 ? 26 + (T - 30) / 1.5 : T < 37 ? T - 3 : T < 51 ? T - 2 : T - 0.5)
 function cam(t, T = 99) {
   if (T < 4) {
-    const z = ZF * (1 + (0.05 * T) / 4) * (1 + 5 * ease.in(cl((T - 3.5) / 0.5)))
-    return { x: SDF.center[0] - 430 / ZF / 1.05, y: SDF.center[1], z }
+    const p = ease.in(cl((T - 3.5) / 0.5)), // the push in also brings the middle of the map to the middle of the screen
+      z = ZF * (1 + (0.05 * T) / 4) * (1 + 5 * p)
+    return { x: SDF.center[0] - ((430 / ZF / 1.05) * (1 - p)) / (1 + 5 * p), y: SDF.center[1], z }
   }
   if (t < 26) {
     const z = ZF * mix(0.72, 1, spring(t, 18, 0.8)) * (1 + (0.06 * (t - 18)) / 6)
@@ -205,9 +206,9 @@ const ROOM = US.map(([x, y]) => {
 const parted = (t) => (t < 4 ? spring(t, 1.94, 0.5) * (1 - spring(t, 3.3, 0.3)) : t > 56 ? spring(t, 56.5, 0.8) : 0)
 const quiet = (t) =>
   t < 2
-    ? [960, 500, 900, 210, mix(0.12, 1, cl((t - 1.85) / 0.15))]
+    ? [960, 470, 1060, 360, mix(0.12, 1, cl((t - 1.85) / 0.15))]
     : t >= 52 && t < 55
-      ? [960, 205, 760, 170, 0.08]
+      ? [960, 227, 760, 170, 0.08]
       : t >= 55
         ? [960, 570, 640, 330, mix(1, 0.1, cl((t - 55.2) / 0.5))]
         : null
@@ -261,7 +262,7 @@ const gone = (r, t) => {
 const ROAD = Array.from({ length: 150 }, () => ({ x: rnd() * 2600, y: rnd() * 1080, d: 0.25 + rnd() * 0.95 }))
 function road(t, r) {
   const X = gone(r, t),
-    V = X - gone(r, t - 1 / 60),
+    V = t - r.a < 0.016 ? gone(r, t + 1 / 60) : X - gone(r, t - 1 / 60), // already moving on its first frame
     hitT = t - r.s,
     kick = !r.good && hitT > 0 ? -64 * Math.exp(-hitT * 7) * Math.abs(Math.cos(hitT * 13)) : 0,
     shake = !r.good && hitT > 0 ? Math.exp(-hitT * 11) * 14 * Math.sin(hitT * 70) : 0
@@ -284,12 +285,14 @@ function road(t, r) {
   g.lineWidth = 7
   g.beginPath()
   g.moveTo(Math.max(-20, 900 - X), 690)
-  g.lineTo(dx, 690)
+  const low = window.MICRO?.sag?.(t) || 0 // the dot slumps after a dead end
+  if (low) g.lineTo(dx - 260, 690)
+  g.quadraticCurveTo(dx - (low ? 90 : 0), 690, dx, 690 + low)
   g.stroke()
   const st = cl(V / 170)
   g.fillStyle = '#fff'
   g.beginPath()
-  g.ellipse(dx - st * 14, 690, 26 + st * 26, 26 - st * 5, 0, 0, 7)
+  g.ellipse(dx - st * 14, 690 + low, 26 + st * 26, 26 - st * 5, 0, 0, 7)
   g.fill()
   return { x: 930 + r.d - X + shake }
 }
@@ -483,17 +486,24 @@ const clock = (m) => {
   return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 
-const slam = (id, on, text, t, a, { max = 420, w = 1640, y = 540, em = 0.54, from = 1.25, r = 0.26 } = {}) => {
+// Tight tracking and side bearings pull big words off centre. These put the ink itself on the middle line.
+const INKX = { 'So you google it': -7.5, Closed: -2.8, 'Mostly furniture': -8.5, 'Cash only': -9.9, '3 miles away': -9.3, 'No ads': -18.9, 'No featured listings': -7.3 }
+const slam = (id, on, text, t, a, { max = 420, w = 1640, y = 540, base, em = 0.54, from = 1.25, r = 0.26 } = {}) => {
   const e = show(id, on)
   if (!e) return
   const s = Math.min(max, w / (text.length * em))
   e.textContent = text
   e.style.fontSize = s + 'px'
-  e.style.top = y - s * 0.54 + 'px'
-  e.style.transformOrigin = `960px ${s * 0.54}px`
+  const dx = INKX[text] || 0
+  e.style.left = dx + 'px'
+  e.style.top = (base ? base - s * 0.858 : y - s * 0.506) + 'px'
+  e.style.transformOrigin = `${960 - dx}px ${s * 0.506}px`
   e.style.transform = `scale(${hit(t, a, from, r)})`
   return e
 }
+
+// How far the ink of each leading digit sits from its box, in ems of the big number, so digits start on the margin.
+const DIGIT = [0.035, 0.088, 0.051, 0.039, 0.026, 0.04, 0.045, 0.055, 0.023, 0.043]
 
 const aft = (m, y) => {
   const k = cl((m - 60) / 300)
@@ -502,6 +512,7 @@ const aft = (m, y) => {
   return 160 + 1600 * k
 }
 piece(({ t: T }) => {
+  window.TRANS?.clear?.()
   const t = was(T)
   const white = (T >= 4 && T < 9) || (T >= 11 && T < 12.5) || (T >= 14.5 && T < 16),
     root = document.documentElement.style
@@ -514,7 +525,7 @@ piece(({ t: T }) => {
   line('#o1', t, -0.3, 1.9, { gap: 0.07 })
   // 4-8 The old way, and back to it before each guess
   {
-    const page = T >= 5.5 && T < 9 ? 0 : T >= 11 && T < 12.5 ? 1 : T >= 14.5 && T < 16 ? 2 : -1,
+    const page = T >= 5.18 && T < 9 ? 0 : T >= 10.6 && T < 12.5 ? 1 : T >= 14.1 && T < 16 ? 2 : -1, // starts early so trans.js can open it
       on = page >= 0
     show('#goo', on)
     show('#gdot', on)
@@ -533,7 +544,7 @@ piece(({ t: T }) => {
           ? base + Q[page].slice(0, Math.ceil(Q[page].length * x))
           : base + Q[page - 1]
         : full.slice(0, Math.round(full.length * x))
-      const scroll = page ? 0 : mix(mix(0, 1500, ease.inOut(cl((T - 7.35) / 0.65))), 708, ease.inOut(cl((T - 7.95) / 0.5))),
+      const scroll = page ? 0 : mix(mix(0, 1500, ease.inOut(cl((T - 7.35) / 0.65))), 720, ease.inOut(cl((T - 7.95) / 0.5))),
         fresh = page ? st + 0.5 : 6.45
       $('#glist').style.transform = `translateY(${-scroll}px)`
       ;[...$('#glist').children].forEach((e, i) => {
@@ -558,7 +569,7 @@ piece(({ t: T }) => {
       const k = spring(t, 15.8, 0.3),
         e = $('#gdot')
       e.style.opacity = 1
-      e.style.transform = `translate(${mix(1600, 290, k) - 28}px,${mix(886, 540, k) - 28}px) scale(${mix(0.79, 0.3, k)},${mix(0.79, 1.6, k)})`
+      e.style.transform = `translate(${mix(1600, 303, k) - 28}px,${mix(886, 540, k) - 28}px) scale(${mix(0.79, 0.3, k)},${mix(0.79, 1.6, k)})`
     }
     $('#gdot').style.background = t < 14 ? '#18181b' : '#fff'
     $('#gdot').style.boxShadow = t < 14 ? '' : 'none'
@@ -580,9 +591,10 @@ piece(({ t: T }) => {
       let m = 60
       if (on) m = mix(r.m[0], r.m[1], ease.inOut(cl((T - r.a) / (r.s - r.a))))
       if (T >= 17.4) m = mix(290, 330, cl((T - 17.4) / 0.5))
-      const x = aft(m, t < 2 ? 760 : t >= 14 ? 880 : 986)
+      const x = aft(m, t < 2 ? 660 : t >= 14 ? 880 : 986)
       $('#clk').textContent = clock(m + 720)
-      $('#clk').style.top = (t < 2 ? 800 : 886) + 'px'
+      $('#clk').style.top = (t < 2 ? 704.3 : 888.7) + 'px'
+      $('#clk').style.left = 160 - [0, 6.3, 3.3, 2.7, 2, 3][$('#clk').textContent[0]] + 'px'
       $('#aft').style.opacity = $('#clk').style.opacity = t < 2 ? cl((t + 0.2) / 0.2) * (1 - cl((t - 1.85) / 0.15)) : 1
       u.left = x - 160 + 'px'
       u.opacity = t < 2 || (t >= 14 && t < 15.8) ? 1 : 0
@@ -620,6 +632,7 @@ piece(({ t: T }) => {
     if (on) {
       const a = i < 0 ? 18 : FILTERS[i][1]
       $('#f1').textContent = i < 0 ? 117 : Math.round(mix(N(i - 1), N(i), ease.out(cl((t - a) / 0.22))))
+      $('#f1').style.left = 160 - DIGIT[$('#f1').textContent[0]] * 440 + 'px'
       $('#f1').style.transformOrigin = '0 50%'
       $('#f1').style.transform = `scale(${i < 0 ? hit(t, pre ? 2 : 18, 1.25) : 1})`
       $('#f1').style.opacity = $('#f2').style.opacity = $('#pill').style.opacity = o
@@ -633,6 +646,7 @@ piece(({ t: T }) => {
         $('#pill').style.width = mix(i ? W0 : 160, W1, k) + 'px'
         $('#pill').style.transform = `scale(${i ? 1 - 0.05 * Math.exp(-(((t - a) / 0.05) ** 2)) : mix(0.7, 1, k)})`
         $('#pill').style.transformOrigin = '0 50%'
+        $('#pt').style.left = 56 - [2.7, 3.9, 1.6, 2.1][i] + 'px'
         $('#pt').style.opacity = cl((t - a + 0.05) / 0.08)
       }
     }
@@ -647,7 +661,7 @@ piece(({ t: T }) => {
           const a = 26 + j,
             inn = spring(t, a - 0.02, 0.2),
             out = ease.in(cl((t - a - 0.36) / 0.12))
-          return 250 * inn * (1 - out)
+          return 240 * inn * (1 - out)
         },
         push = t >= 26 && t < 27 ? sh(0) : t >= 27 ? sh(1) : 0,
         dim = Math.max(t >= 26.5 && t < 27 ? 1 : 0, t >= 27.5 ? 1 : 0)
@@ -657,12 +671,12 @@ piece(({ t: T }) => {
           sx = 960 + (s.p[0] - c.x) * c.z,
           sy = 540 + (s.p[1] - c.y) * c.z,
           b = e.children[0]
-        e.style.transform = `translate(${(sx - 302) * (1 - k)}px,${mix(sy - 52, RY(i) + push, k)}px)`
+        e.style.transform = `translate(${(sx - 212) * (1 - k)}px,${mix(sy - 52, RY(i) + push, k)}px)`
         b.style.transform = `scale(${mix(0.29, 1, cl(k))})`
         b.style.borderRadius = mix(52, 28, cl(k)) + 'px'
         b.style.color = k < 0.5 ? 'transparent' : scoreFill(s.raw)[1]
         for (const x of [e.children[1], e.children[2]]) x.style.opacity = cl((t - 24.3 - i * 0.045) / 0.2)
-        e.style.opacity = dim ? 0.1 : 1
+        e.style.opacity = dim ? 0.1 : 1 - cl((RY(i) + push - RY(7)) / 70) // an ad takes two places, so the last two rows drop off
       })
     }
     const j = t < 27 ? 0 : 1,
@@ -672,8 +686,8 @@ piece(({ t: T }) => {
       const cr = ease.in(cl((t - a - 0.36) / 0.13)),
         k = spring(t, a - 0.02, 0.2)
       e.firstChild.textContent = ['Sponsored', 'Featured'][j]
-      e.style.top = '66px'
-      e.style.height = '226px'
+      e.style.top = RY(0) + 'px'
+      e.style.height = '224px'
       e.style.transformOrigin = '50% 0'
       e.style.transform = `translateX(${(1 - k) * -1500}px) scaleY(${mix(1, 0.02, cr)})`
     }
@@ -686,24 +700,24 @@ piece(({ t: T }) => {
   }
   // 30-38 Ten parts, a breath, and the number
   {
-    const on = T >= 33 && T < 38
+    const on = T >= 32.6 && T < 38 // shown from 32.86 by trans.js
     show('#chart', on)
     if (on) {
       // Close on the first bar, ride along as it fills, then pull back to all ten.
       const out = ease.inOut(cl((T - 34.45) / 1.05)),
         ride = ease.inOut(cl((T - 33.35) / 0.95)),
-        Z = mix(2.55, 1, out),
-        fx = mix(mix(560, 1388, ride), 960, out),
-        fy = mix(330, 540, out),
+        Z = mix(2.55, 1, out) * (1 + 0.012 * cl((T - 35.5) / 2)),
+        fx = mix(mix(520, 1428, ride), 960, out),
+        fy = mix(325, 540, out),
         e = T - 37.42
-      $('#chart').style.transform = `translate(${960 - fx * Z}px,${540 - fy * Z}px) scale(${Z * (1 + 0.012 * cl((T - 35.5) / 2))})`
+      $('#chart').style.transform = `translate(${960 - fx * Z}px,${540 - fy * Z}px) scale(${Z})`
       $('#chart h3').style.opacity = cl((T - 34.9) / 0.35) * (1 - cl(e / 0.15))
       ;[...$('#chart').querySelectorAll('.cr')].forEach((r, i) => {
         const k = i ? spring(T, i === 1 ? 34.2 : 34.55 + i * 0.07, 0.55) : ride,
           [n, b, p] = r.children,
           c = spring(T, 37.45 + i * 0.012, 0.42),
           y = CY(i) + 38,
-          w = (620 * PTS[i]) / PARTS[i][1]
+          w = (680 * PTS[i]) / PARTS[i][1]
         n.style.opacity = p.style.opacity = (i ? mix(0.45, 1, cl(k)) : cl((T - 32.95) / 0.15)) * (1 - cl(e / 0.15))
         b.style.background = `rgb(255 255 255/${0.1 * (1 - cl(e / 0.15))})`
         const f = b.firstChild
@@ -713,7 +727,7 @@ piece(({ t: T }) => {
         f.style.width = W + 'px'
         f.style.height = h + 'px'
         f.style.borderRadius = mix(15, 34, c) + 'px'
-        f.style.transform = `translate(${mix(0, 900 - 890, c)}px,${mix(0, 540 - 60 - (y - 15), c)}px)`
+        f.style.transform = `translate(${mix(0, 900 - 850, c)}px,${mix(0, 540 - 60 - (y - 15), c)}px)`
         p.firstChild.textContent = Math.round(PTS[i] * cl(k))
       })
     }
@@ -768,12 +782,12 @@ piece(({ t: T }) => {
         k = spring(t, 45, 0.36),
         sw = t >= 45
       C.textContent = sw ? 'cash' : 'Cash'
-      const sp = 64,
+      const sp = 55.8,
         wb = B.offsetWidth,
         wc = C.offsetWidth,
         wo = O.offsetWidth,
-        x0 = 960 - (wc + sp + wo) / 2,
-        x1 = 960 - (wb + sp + wc) / 2,
+        x0 = 950.3 - (wc + sp + wo) / 2,
+        x1 = 951.8 - (wb + sp + wc) / 2,
         cx = mix(x0, x1 + wb + sp, k)
       C.style.transform = `translateX(${cx}px)`
       O.style.transform = `translateX(${cx + wc + sp + k * 240}px)`
@@ -785,7 +799,7 @@ piece(({ t: T }) => {
     if (on) $('#dress').style.opacity = cl((t - 45.2) / 0.2)
   }
   // 26-30 Local shops pull ahead
-  if (show('#tick', t >= 46 && T < 51)) {
+  if (show('#tick', t >= 45.66 && T < 51)) {
     const p = t - 46,
       go = ease.out(cl(p / 0.9)) * 520 + p * 120,
       q = ease.inOut(cl((t - 47.2) / 0.35))
@@ -800,7 +814,7 @@ piece(({ t: T }) => {
   if (T >= 51) show('#loc', false)
   // 50-52 The last trip starts like the bad ones
   {
-    const last = T >= 51 && T < 52.5,
+    const last = T >= 51 && T < 52.76, // the words leave after the shop arrives, in trans.js
       ask = T >= 4 && T < 5.5,
       r = RUNS.find((r) => !r.good && T >= r.s && T < r.e),
       e = slam(
@@ -809,10 +823,10 @@ piece(({ t: T }) => {
         last ? '3 miles away' : ask ? 'So you google it' : r ? r.w : ' ',
         T,
         last ? 51 : ask ? 4 : r ? r.s : 0,
-        ask ? { max: 300, w: 1640, em: 0.47, from: 1.2 } : { max: 300, w: 1640, y: 318, em: 0.5, from: last ? 1.12 : 1.22 },
+        ask ? { max: 300, w: 1640, em: 0.47, from: 1.2 } : { max: 300, w: 1640, base: 413.4, em: 0.5, from: last ? 1.12 : 1.22 },
       )
     if (e) e.style.color = ask ? '#18181b' : '#f7f7f8'
-    if (last) {
+    if (last && T < 52.5) {
       show('#wall2', true)
       $('#wall2').style.transform = `translateX(${Math.min(2400, road.x)}px)`
       $('#wall2').style.background = rgb([58, 58, 65], GREEND, cl((T - 52.2) / 0.25))
@@ -826,10 +840,10 @@ piece(({ t: T }) => {
         i = spring(t, 16.0, 0.4),
         press = cl((t - 17.5) / 0.1) * (1 - spring(t, 17.64, 0.2)),
         shut = ease.in(cl((t - 17.68) / 0.3)),
-        w = mix(1560, 26, shut),
+        w = mix(1536, 26, shut),
         h = mix(300, 26, shut)
       $('#zip').textContent = '92104'.slice(0, n)
-      $('#caret').style.left = 104 + (n ? $('#zip').offsetWidth : 0) + 'px'
+      $('#caret').style.left = 104 + (n ? $('#zip').offsetWidth + 10 : 0) + 'px'
       $('#caret').style.opacity = t < 17.5 ? 1 : 0
       $('#go').style.transform = `scale(${1 - 0.12 * press})`
       e.style.width = w + 'px'
@@ -851,8 +865,8 @@ piece(({ t: T }) => {
       w = mix(mix(26, 1140, k), 168, m),
       h = mix(mix(26, 472, k), 168, m),
       lx = spring(t, 55.5, 0.6),
-      cx = mix(960, 683, lx),
-      cy = mix(mix(540, 660, cl(k)), 460, m)
+      cx = mix(960, 672, lx),
+      cy = mix(mix(540, 660, cl(k)), 480, m)
     e.style.width = w + 'px'
     e.style.height = h + 'px'
     e.style.borderRadius = mix(mix(13, 50, cl(k)), 42, cl(m)) + 'px'
@@ -873,10 +887,13 @@ piece(({ t: T }) => {
     $('#mark').style.opacity = cl((t - 55.15) / 0.16)
     $('#mark').style.transform = `scale(${mix(0.5, 1, spring(t, 55.12, 0.4))})`
     $('#mark').style.visibility = t > 55.0 ? 'visible' : 'hidden'
-    place('#wclip', { x: cx + 124, y: 374, o: cl((t - 55.5) / 0.15) })
+    place('#wclip', { x: cx + 124, y: 394, o: cl((t - 55.5) / 0.15) })
     $('#word').style.transform = `translateX(${(1 - spring(t, 55.5, 0.6)) * -560}px)`
-    $('#word').style.filter = `blur(${(1 - cl(spring(t, 55.5, 0.45))) * 14}px)`
+    $('#word').style.filter = t < 56.3 ? `blur(${(1 - cl(spring(t, 55.5, 0.45))) * 14}px)` : 'none'
   }
   line('#l8', t, 56, 0)
   line('#l9', t, 56.5, 0)
+  // Two layers on top, each in its own file. They run last, so they can adjust anything drawn above.
+  window.TRANS?.(T, t)
+  window.MICRO?.(T, t)
 })

@@ -62,14 +62,9 @@
         "gain": -13
       },
       {
-        "file": "assets/tap.wav",
-        "at": 12.08,
-        "gain": -13
-      },
-      {
-        "file": "assets/tap.wav",
-        "at": 15.58,
-        "gain": -13
+        "file": "assets/bonk.wav",
+        "at": 10,
+        "gain": -12
       },
       {
         "file": "assets/key.wav",
@@ -92,6 +87,16 @@
         "gain": -21
       },
       {
+        "file": "assets/tap.wav",
+        "at": 12.08,
+        "gain": -13
+      },
+      {
+        "file": "assets/bonk.wav",
+        "at": 13,
+        "gain": -12
+      },
+      {
         "file": "assets/key.wav",
         "at": 14.65,
         "gain": -19
@@ -112,19 +117,29 @@
         "gain": -21
       },
       {
-        "file": "assets/bonk.wav",
-        "at": 10,
-        "gain": -12
-      },
-      {
-        "file": "assets/bonk.wav",
-        "at": 13,
-        "gain": -12
+        "file": "assets/tap.wav",
+        "at": 15.58,
+        "gain": -13
       },
       {
         "file": "assets/bonk.wav",
         "at": 16.5,
         "gain": -12
+      },
+      {
+        "file": "assets/tap.wav",
+        "at": 17.1,
+        "gain": -22
+      },
+      {
+        "file": "assets/tap.wav",
+        "at": 17.22,
+        "gain": -22
+      },
+      {
+        "file": "assets/pop.wav",
+        "at": 19.15,
+        "gain": -22
       },
       {
         "file": "assets/key.wav",
@@ -172,6 +187,11 @@
         "gain": -15
       },
       {
+        "file": "assets/tap.wav",
+        "at": 34.3,
+        "gain": -20
+      },
+      {
         "file": "assets/pop.wav",
         "at": 38,
         "gain": -15
@@ -180,6 +200,11 @@
         "file": "assets/pop.wav",
         "at": 52.5,
         "gain": -15
+      },
+      {
+        "file": "assets/tap.wav",
+        "at": 54.65,
+        "gain": -16
       }
     ]
   }

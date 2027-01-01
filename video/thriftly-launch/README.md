@@ -2,7 +2,7 @@
 
 "The Last Trip", 60 seconds, 1920x1080 and 4K. Someone has one free afternoon and googles for a thrift store. They waste three trips, then use Thriftly for the last one.
 
-The film is a web page (`piece.html`, `film.js`) drawn only from the clock, so any frame can be drawn on its own. The beat list is at the top of `piece.html`.
+The film is a web page (`piece.html`, `film.js`) drawn only from the clock, so any frame can be drawn on its own. The beat list is at the top of `piece.html`. `trans.js` carries the eye across each cut and `micro.js` holds the small motion inside beats. Both run after `film.js`, in that order, so `micro.js` wins on any shared property.
 
 ## Make it again
 

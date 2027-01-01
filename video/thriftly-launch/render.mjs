@@ -10,18 +10,18 @@ const plan=JSON.parse(fs.readFileSync('piece.json')),to=+v('to',plan.duration),N
 fs.mkdirSync('out',{recursive:true});const dir=out.replace(/\.mp4$/,'-parts');fs.mkdirSync(dir,{recursive:true})
 const server=await serve(),chunk=60,todo=[];for(let a=0;a<N;a+=chunk)todo.push(a);const total=todo.length,begun=Date.now()
 await Promise.all(Array.from({length:jobs},async()=>{
-  const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:scale})
-  page.on('pageerror',e=>{console.error('page error:',e.message);process.exitCode=1})
-  await page.addInitScript(p=>{window.PIECE=p},{duration:plan.duration,w:1920,h:1080,u:10.8,size:'landscape',vertical:false,safe:{top:65,right:65,bottom:65,left:65}})
-  await page.goto(server.url+'/piece.html');const cdp=await page.context().newCDPSession(page)
   for(let a;(a=todo.shift())!==undefined;){
     const part=`${dir}/${String(a).padStart(6,'0')}.mp4`;if(fs.existsSync(part)&&process.argv.includes('--resume'))continue
+    // a fresh browser for each second: Chromium softens edges differently depending on what it drew before
+    const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:scale})
+    page.on('pageerror',e=>{console.error('page error:',e.message);process.exitCode=1})
+    await page.addInitScript(p=>{window.PIECE=p},{duration:plan.duration,w:1920,h:1080,u:10.8,size:'landscape',vertical:false,safe:{top:65,right:65,bottom:65,left:65}})
+    await page.goto(server.url+'/piece.html');const cdp=await page.context().newCDPSession(page)
     const enc=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-vcodec','mjpeg','-framerate',String(fps),'-i','-','-vf','scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:v','libx264','-preset',v('preset','medium'),'-crf',crf,'-threads','2',part+'.tmp.mp4'],{stdio:['pipe','inherit','inherit']})
     for(let i=a;i<Math.min(N,a+chunk);i++){await page.evaluate(t=>window.seek(t),from+i/fps)
       const b=Buffer.from((await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:95,optimizeForSpeed:true,...(scale>1&&{clip:{x:0,y:0,width:1920,height:1080,scale}})})).data,'base64');if(!enc.stdin.write(b))await once(enc.stdin,'drain')}
-    enc.stdin.end();const[c]=await once(enc,'exit');if(c)throw Error('ffmpeg failed');fs.renameSync(part+'.tmp.mp4',part)
-    console.log(`${total-todo.length}/${total} ${Math.round((Date.now()-begun)/1000)}s`)}
-  await browser.close()}))
+    await browser.close();enc.stdin.end();const[c]=await once(enc,'exit');if(c)throw Error('ffmpeg failed');fs.renameSync(part+'.tmp.mp4',part)
+    console.log(`${total-todo.length}/${total} ${Math.round((Date.now()-begun)/1000)}s`)}}))
 server.close()
 fs.writeFileSync(dir+'/list.txt',fs.readdirSync(dir).filter(f=>/^\d+\.mp4$/.test(f)).sort().map(f=>`file '${f}'`).join('\n'))
 const snd=v('sound','build/bed.wav'),has=fs.existsSync(snd)
