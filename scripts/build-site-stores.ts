@@ -8,8 +8,10 @@
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {areaOf} from '../lib/area';
 import type {Enrichment, ListedStore} from '../lib/enriched-store';
-import {buildDatabase, mergeDuplicates, shopVerdict, standing, type CurrentStore} from '../lib/listing-database';
+import {buildDatabase, shopVerdict, standing, type CurrentStore} from '../lib/listing-database';
+import {photoWordsProblems} from '../lib/photo-words';
 import {detailFile, makeSiteStores, type StoreDetails} from '../lib/site-stores';
 import {allCandidateStores, sourceStores} from '../lib/source-stores';
 
@@ -32,8 +34,10 @@ for (const name of ['us', 'us-goodwill', 'looked-up']) for (const store of read(
 const ids = new Map((read('data/google-place-ids.json').records as {storeId: string; placeId: string}[]).map(record => [record.storeId, record.placeId]));
 const current: CurrentStore[] = allCandidateStores().map(({id, name, location, street, locality}) => ({id, name, location, street, locality, placeId: ids.get(id)}));
 const answers = Object.values((optional('look-ups.json')?.tasks ?? {}) as Record<string, {storeId: string; listing?: ListedStore}>).flatMap(({storeId, listing}) => listing ? [[storeId, listing] as const] : []);
-const summaries = new Map(Object.entries((optional('summaries.json')?.stores ?? {}) as Record<string, {text: Enrichment}>).map(([cid, {text}]) => [cid, text]));
-const {site, details} = makeSiteStores({listings, database: buildDatabase([...listings.values()], current, new Map(answers)), source: sourceStores(), summaries, photos: new Set(optional('photos.json') ?? [])});
+const written = optional('summaries.json');
+const photoWords = new Map(Object.entries((written?.photos ?? {}) as Record<string, {text: string | null}>).flatMap(([cid, {text}]) => text && !photoWordsProblems(text).length ? [[cid, text] as const] : []));
+const summaries = new Map(Object.entries((written?.stores ?? {}) as Record<string, {text: Enrichment}>).map(([cid, {text}]) => [cid, text]));
+const {site, details} = makeSiteStores({listings, database: buildDatabase([...listings.values()], current, new Map(answers)), source: sourceStores(), summaries, photos: new Set(optional('photos.json') ?? []), photoWords, yelp: new Map(Object.entries(optional('yelp.json') ?? {})), areaOf: areaOf()});
 if (site.open.length < LEAST_STORES) throw new Error(`Only ${site.open.length} stores. Expected at least ${LEAST_STORES}.`);
 
 mkdirSync(join(OUT, 'details'), {recursive: true});
@@ -42,35 +46,24 @@ const files: Record<string, StoreDetails> = {};
 for (const [id, detail] of Object.entries(details)) (files[detailFile(id)] ??= {})[id] = detail;
 // Every file exists, so a missing one is an error and never an empty page.
 for (let n = 0; n < 256; n++) { const name = n.toString(16).padStart(2, '0'); writeFileSync(join(OUT, 'details', `${name}.json`), JSON.stringify(files[name] ?? {})); }
-console.log({open: site.open.length, closed: site.closed.length, unlisted: site.unlisted.length, moved: Object.keys(site.moved).length, local: site.open.filter(store => store.local).length, photos: site.open.filter(store => store.photo).length, summaries: site.open.filter(store => details[store.id].text).length, scored: site.open.filter(store => store.score.total !== null).length});
+console.log({open: site.open.length, closed: site.closed.length, unlisted: site.unlisted.length, moved: Object.keys(site.moved).length, local: site.open.filter(store => store.local).length, photos: site.open.filter(store => store.photo).length, yelp: site.open.filter(store => details[store.id].ratedOn).length, photoWords: site.open.filter(store => details[store.id].photoWords).length, summaries: site.open.filter(store => details[store.id].text).length, scored: site.open.filter(store => store.score.total !== null).length});
 
-// Temporary count: why pulled listings have no page. Counts and category names only.
+// Temporary check, for the private build log of one preview: what kind of shops the borderline ones are. Names and types only.
 {
-  const all = [...listings.values()], shown = new Set(site.open.map(store => store.cid));
-  const tally = (list: ListedStore[], key: (listing: ListedStore) => string, most = 25) => {
-    const counts = new Map<string, number>();
-    for (const listing of list) counts.set(key(listing), (counts.get(key(listing)) ?? 0) + 1);
-    return JSON.stringify(Object.fromEntries([...counts].sort((a, b) => b[1] - a[1]).slice(0, most)));
-  };
-  const show = (name: string, value: unknown) => console.log(`FUNNEL ${name}: ${value}`);
-  const street = (l: ListedStore) => !!l.street && /\d/.test(l.street);
-  const taken = new Set([...site.open, ...site.closed].map(store => store.cid));
-  show('listings', all.length);
-  show('standing by verdict', tally(all, l => `${standing(l)} / ${shopVerdict(l)}`));
-  const working = all.filter(l => standing(l) === 'open');
-  const shops = working.filter(l => shopVerdict(l) === 'shop');
-  show('open shops before and after merging duplicates', `${shops.length} ${mergeDuplicates(shops).length}`);
-  show('open, not shown, verdict', tally(working.filter(l => !shown.has(l.cid)), shopVerdict));
-  const unproven = all.filter(l => standing(l) === 'unproven' && shopVerdict(l) === 'shop' && !taken.has(l.cid));
-  show('unproven shops', unproven.length);
-  show('unproven shops: why', tally(unproven, l => `${street(l) ? 'address' : l.street ? 'street without number' : 'no street'}, ${l.openingHours ? 'hours' : 'no hours'}, ${(l.reviewCount ?? 0) >= 5 ? '5+ ratings' : (l.reviewCount ?? 0) > 0 ? '1-4 ratings' : 'no ratings'}`));
-  show('unproven shops with address: contact', tally(unproven.filter(street), l => `${l.phone ? 'phone' : 'no phone'}, ${l.website ? 'website' : 'no website'}`));
-  show('unproven shops: status', tally(unproven, l => l.status ?? 'none'));
-  const open = (verdict: string) => working.filter(l => !taken.has(l.cid) && shopVerdict(l) === verdict);
-  show('unclear by category', tally(open('unclear'), l => l.category ?? 'none', 30));
-  show('unclear with 20+ ratings', open('unclear').filter(l => (l.reviewCount ?? 0) >= 20).length);
-  show('not a shop by category', tally(open('not-a-shop'), l => l.category ?? 'none', 40));
-  const resaleNames = open('not-a-shop').filter(l => /thrift|consign|resale|second ?hand|goodwill|salvation army|savers|vintage/i.test(l.name));
-  show('not a shop with a resale name', `${resaleNames.length} ${tally(resaleNames, l => l.category ?? 'none', 25)}`);
-  show('open listings without a page', all.length - shown.size);
+  const shown = new Set([...site.open, ...site.closed].map(store => store.cid));
+  const resale = ['Thrift store', 'Second hand store', 'Consignment shop', 'Used clothing store', 'Vintage clothing store'];
+  const words = /thrift|consign|second ?hand|2nd ?hand|pre-?(owned|loved)|gently (used|worn)|resale|re-?sell|\bused\b|vintage|donat/i;
+  const unclear = [...listings.values()].filter(l => !shown.has(l.cid) && standing(l) === 'open' && shopVerdict(l) === 'unclear');
+  const rated = unclear.filter(l => (l.reviewCount ?? 0) >= 20);
+  const second = (l: ListedStore) => (l.additionalCategories ?? []).find(c => resale.includes(c)) ?? 'none';
+  const topics = (l: ListedStore) => Object.entries(l.reviewTopics ?? {}).filter(([topic]) => words.test(topic)).reduce((sum, [, n]) => sum + n, 0);
+  const proof = (l: ListedStore) => `${words.test(l.name) ? 'N' : ''}${words.test(l.description ?? '') ? 'D' : ''}${topics(l) ? 'R' : ''}` || '-';
+  const group = (list: ListedStore[], key: (l: ListedStore) => string) => { const m = new Map<string, ListedStore[]>(); for (const l of list) m.set(key(l), [...m.get(key(l)) ?? [], l]); return [...m].sort((a, b) => b[1].length - a[1].length); };
+  console.log(`CHECK borderline ${unclear.length}, with 20+ ratings ${rated.length}, with proof in name, description or reviews ${rated.filter(l => proof(l) !== '-').length}, in two of them ${rated.filter(l => proof(l).length > 1).length}`);
+  console.log(`CHECK second type ${JSON.stringify(Object.fromEntries(group(rated, second).map(([k, v]) => [k, v.length])))}`);
+  for (const [category, list] of group(rated, l => l.category ?? 'none').slice(0, 28)) {
+    console.log(`CHECK ${category}: ${list.length}, proof ${list.filter(l => proof(l) !== '-').length}, second ${JSON.stringify(Object.fromEntries(group(list, second).map(([k, v]) => [k, v.length])))}`);
+    const step = Math.max(1, Math.floor(list.length / 9)), sorted = [...list].sort((a, b) => a.cid.localeCompare(b.cid));
+    console.log(`SAMPLE ${sorted.filter((_, i) => i % step === 0).slice(0, 9).map(l => `${l.name} [${second(l)}; ${proof(l)}]`).join(' | ')}`);
+  }
 }
