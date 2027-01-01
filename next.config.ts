@@ -80,6 +80,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Store pages in other languages are kept in Vercel's free CDN cache until the next release, not in its paid page storage.
+      { source: "/:locale(es|zh-Hans|zh-Hant|tl|vi|ar)/stores/:slug", headers: [{ key: "Vercel-CDN-Cache-Control", value: "max-age=31536000" }] },
       // Without this Vercel fetches a photo from its store again for every visitor.
       { source: "/photos/:path*", headers: [{ key: "x-vercel-enable-rewrite-caching", value: "1" }] },
     ];

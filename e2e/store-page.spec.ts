@@ -85,3 +85,13 @@ test('a store that is on Yelp shows one rating and links to both sites', async (
   await expect(links).toHaveText(['Google 4.6 (180)', 'Yelp 4.1 (55)']);
   await expect(links.nth(1)).toHaveAttribute('href', /^https:\/\/www\.yelp\.com\/search\?find_desc=OB\+Thrift/);
 });
+
+test('a store page in another language has its own address, words and status', async ({page, request}) => {
+  const response = await page.goto(`/es${path}`);
+  expect(response?.status()).toBe(200);
+  await expect(page).toHaveURL(new RegExp(`/es${path}$`));
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.thriftly.xyz/es${path}`);
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+  expect((await request.get('/es/stores/no-such-store')).status()).toBe(404);
+});
