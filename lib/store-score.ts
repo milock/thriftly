@@ -2,21 +2,20 @@ import type {Week} from '@/lib/hours';
 import curves from '@/lib/score-curve.json';
 
 /**
- * The Thrift score, 0 to 100, from ten parts. Half of it is what shoppers say overall: their star
+ * The Thrift score, 0 to 100, from nine parts. Half of it is what shoppers say overall: their star
  * ratings and what their reviews mention. Each part is measured in its own way and then graded on
  * a national curve (lib/score-curve.json), so that the weights mean what they say and most shops
  * end up in the middle. The parts add up to the score. A part we know nothing about is typical.
  */
-export const THRIFT_SCORE_MODEL = 'thrift-v2';
+export const THRIFT_SCORE_MODEL = 'thrift-v3';
 /** Where the curve puts the typical shop, and how far the usual ones are from it. */
 export const TYPICAL = 65, SPREAD = 26;
 export const PARTS = {
   ratings: {weight: 0.30, typical: TYPICAL},
   reviews: {weight: 0.20, typical: TYPICAL},
-  range: {weight: 0.10, typical: TYPICAL},
+  range: {weight: 0.15, typical: TYPICAL},
   area: {weight: 0.10, typical: TYPICAL},
   staff: {weight: 0.05, typical: TYPICAL},
-  prices: {weight: 0.05, typical: TYPICAL},
   steady: {weight: 0.05, typical: TYPICAL},
   popular: {weight: 0.05, typical: TYPICAL},
   access: {weight: 0.05, typical: TYPICAL},
@@ -230,7 +229,6 @@ export function computeThriftScore(input: ScoreInput): ThriftScore {
     range: part('range', range.points),
     area: part('area', input.area == null ? null : input.area),
     staff: part('staff', themePoints('staff', signs, ratings.ratingCount)),
-    prices: part('prices', themePoints('prices', signs, ratings.ratingCount)),
     steady: part('steady', ratings.steady),
     popular: part('popular', ratings.popular),
     access: part('access', accessPoints(input)),

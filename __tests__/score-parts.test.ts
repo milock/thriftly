@@ -20,7 +20,7 @@ describe('the parts shown beside a score', () => {
     }
   });
   it('can give 100 points in all, and says which parts are not known', () => {
-    expect(scoreRows({total: 100, sort: 100, parts: known(100)}).map(row => row.points)).toEqual([30, 20, 10, 10, 5, 5, 5, 5, 5, 5]);
+    expect(scoreRows({total: 100, sort: 100, parts: known(100)}).map(row => row.points)).toEqual([30, 20, 15, 10, 5, 5, 5, 5, 5]);
     expect(scoreRows({total: 70, sort: 70, parts: {...known(70), hours: null}}).filter(row => !row.known).map(row => row.key)).toEqual(['hours']);
     expect(shownScore({total: null, sort: 70, parts: known(70)})).toBeNull();
     const store = (total: number | null, distanceMiles: number) => ({score: {total, sort: total ?? 70, parts: known(70)}, distanceMiles});

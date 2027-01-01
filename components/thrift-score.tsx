@@ -25,7 +25,7 @@ export function ScoreTile({ score, size = "sm", label, className }: { score: Sto
   );
 }
 
-/** The ten parts of the score, each with its points and a bar for how much of them it got. */
+/** The nine parts of the score, each with its points and a bar for how much of them it got. */
 export function ScoreParts({ score, className }: { score: StoreScore; className?: string }) {
   const t = useTranslations("thrift");
   const locale = useLocale();

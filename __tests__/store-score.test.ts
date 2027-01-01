@@ -64,11 +64,10 @@ describe('what reviews mention', () => {
 
 describe('the other parts', () => {
   const part = (input: ScoreInput) => score(input).parts;
-  it('grades staff and prices by praise against complaints', () => {
+  it('grades staff by praise against complaints', () => {
     const read = (reviewTopics: Record<string, number>) => part({...rated(0, 0, 0, 0, 100), reviewTopics});
     expect(read({'friendly staff': 20}).staff.measured).toBeGreaterThan(read({'friendly staff': 20, rude: 10}).staff.measured!);
-    expect(read({overpriced: 20}).prices.measured).toBe(0);
-    expect(read({'friendly staff': 20}).prices.known).toBe(false);
+    expect(read({shoes: 20}).staff.known).toBe(false);
   });
   it('marks down many bad visits and rewards many ratings', () => {
     expect(part(rated(40, 0, 0, 0, 60)).steady.measured).toBeLessThan(part(rated(5, 0, 0, 0, 95)).steady.measured!);

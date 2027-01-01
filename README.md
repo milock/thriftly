@@ -27,7 +27,7 @@ Thriftly lists about 26,000 thrift and resale stores across the United States: G
 Everything here went live between December 30, 2026 and January 1, 2027.
 
 - **The full store list.** About 26,000 stores, up from about 2,500, with hours, photos, ratings and review topics. Local shops are marked, and closed stores are kept out of every list.
-- **A new Thrift score** with ten parts on a bell curve. It now counts the neighborhood a store is in.
+- **A new Thrift score** with nine parts on a bell curve. It now counts the neighborhood a store is in.
 - **Rankings**, linked at the top of every page except search.
 - **Pages for towns, states and neighborhoods**, next to the ones for cities and chains.
 - **Store descriptions and photo descriptions**, written by a small Claude model from each listing and checked before they are published.
@@ -44,10 +44,9 @@ A number from 0 to 100 for comparing stores. It does not predict what is on the 
 | --- | :---: | --- |
 | Shopper ratings | 30 | The average star rating, adjusted for how many people rated the store |
 | What reviews mention | 20 | Praise and complaints in reviews |
-| Range of goods | 10 | How many kinds of things the store is known for |
+| Range of goods | 15 | How many kinds of things the store is known for |
 | Neighborhood | 10 | What people nearby may donate: home values, incomes, degrees and rents within three miles, from the U.S. Census |
 | Staff | 5 | What reviews say about service |
-| Prices | 5 | What reviews say about prices |
 | Few bad visits | 5 | How rare one and two star ratings are |
 | How well known it is | 5 | How many people have rated it |
 | Access and parking | 5 | Parking, entrances and other access |

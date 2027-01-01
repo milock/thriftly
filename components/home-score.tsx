@@ -4,7 +4,7 @@ import { PART_KEYS } from "@/lib/score-view";
 import { PARTS } from "@/lib/store-score";
 
 /** Ink, from strong to faint. Not the score's own colors, which stand for a store's result. */
-const TONES = ["bg-foreground/90", "bg-foreground/70", "bg-foreground/55", "bg-foreground/44", "bg-foreground/36", "bg-foreground/31", "bg-foreground/27", "bg-foreground/23", "bg-foreground/19", "bg-foreground/15"];
+const TONES = ["bg-foreground/90", "bg-foreground/70", "bg-foreground/55", "bg-foreground/44", "bg-foreground/36", "bg-foreground/31", "bg-foreground/27", "bg-foreground/23", "bg-foreground/19"];
 
 /** What the Thrift score is made of, to scale. */
 export function HomeScore() {

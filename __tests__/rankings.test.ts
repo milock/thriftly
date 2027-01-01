@@ -19,7 +19,7 @@ const order = (values: number[], lowest: boolean) => values.every((value, i) => 
 
 describe('rankings', () => {
   it('reads an address and writes the same one, without defaults or anything unknown', () => {
-    for (const path of ['/rankings', '/rankings/texas?order=lowest&city=austin-tx&area=east-austin&shop=local&type=vintage&by=prices&ratings=100&show=100']) {
+    for (const path of ['/rankings', '/rankings/texas?order=lowest&city=austin-tx&area=east-austin&shop=local&type=vintage&by=staff&ratings=100&show=100']) {
       const url = new URL(path, 'https://x.test');
       expect(rankingPath(parseRanking(Object.fromEntries(url.searchParams), url.pathname.split('/')[2]))).toBe(path);
     }
@@ -51,6 +51,6 @@ describe('rankings', () => {
     const read = (name: string) => JSON.parse(readFileSync(`messages/rankings/${name}.json`, 'utf8')), messages = read(locale);
     expect(Object.keys(messages)).toEqual(Object.keys(read('en')));
     const t = createTranslator({locale, messages, onError: error => { throw error; }});
-    for (const key of Object.keys(messages)) for (const count of [0, 1, 2, 5, 100]) expect(t(key as never, {place: 'Texas', names: 'A, B', part: 'Prices', n: '5', count} as never)).toBeTruthy();
+    for (const key of Object.keys(messages)) for (const count of [0, 1, 2, 5, 100]) expect(t(key as never, {place: 'Texas', names: 'A, B', part: 'Staff', n: '5', count} as never)).toBeTruthy();
   });
 });

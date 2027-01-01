@@ -38,12 +38,11 @@ test('new outlet guide has sourced addresses and links back to the city',async({
 test('methodology exposes scoring weights and limits',async({page})=>{
   await page.goto('/how-we-score');
   await expect(page.getByRole('heading',{level:1})).toHaveText('How the Thrift score works');
-  for(const share of ['30%','20%'])await expect(page.getByText(share,{exact:true})).toBeVisible();
-  await expect(page.getByText('10%',{exact:true})).toHaveCount(2);
-  await expect(page.getByText('5%',{exact:true})).toHaveCount(6);
-  // The worked example: ten parts that add up to one store's score.
+  for(const share of ['30%','20%','15%','10%'])await expect(page.getByText(share,{exact:true})).toBeVisible();
+  await expect(page.getByText('5%',{exact:true})).toHaveCount(5);
+  // The worked example: nine parts that add up to one store's score.
   const example=page.locator('[data-score-total]');
-  await expect(example.locator('[data-score-part]')).toHaveCount(10);
+  await expect(example.locator('[data-score-part]')).toHaveCount(9);
   const points=await example.locator('[data-score-part]').evaluateAll(parts=>parts.map(part=>Number(part.getAttribute('data-points'))));
   expect(points.reduce((sum,value)=>sum+value,0)).toBe(Number(await example.getAttribute('data-score-total')));
 });
