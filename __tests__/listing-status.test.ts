@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {storeDay} from '@/lib/day-bar';
+import {storeDay} from '@/lib/store-day';
 import {parseHours} from '@/lib/hours';
 import {listingStatus} from '@/lib/listing-status';
 

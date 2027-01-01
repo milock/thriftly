@@ -47,3 +47,24 @@ export function tidyStoreName(name: string): string {
 
 /** Some records carry stray spaces and commas: "Chandler ", "6031 Lima Rd. ". */
 export const tidyPlace = (text = '') => text.replace(/\s+/g, ' ').replace(/^[ ,]+|[ ,]+$/g, '');
+
+/** The neighborhood to name a store by, or nothing when it says no more than the town does. */
+export function storeNeighborhood({neighborhood, city, region}: {neighborhood?: string; city?: string; region?: string}): string | undefined {
+  const name = tidyPlace(neighborhood), plain = (text = '') => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!name || name.length > 30 || /\d|\b(council|ward|precinct|census|tract|planning|homeowners|subdivision|vicinity|division)\b/i.test(name)) return undefined;
+  // "Goodwill in Central, Reno" helps nobody.
+  if (/^((north|south)?(east|west)?|central|(north|south|east|west) central|historic district|business district)$/i.test(name)) return undefined;
+  return [plain(city), plain(region), plain(`${city}${region}`), plain(`city of ${city}`)].includes(plain(name)) ? undefined : name;
+}
+
+/** "Williamsburg, Brooklyn", "Downtown Tulsa" and "Downtown Las Vegas" as people say them. */
+export function areaPlace(neighborhood: string, town: string): string {
+  if (neighborhood.toLowerCase().includes(town.toLowerCase())) return neighborhood;
+  return /^(downtown|midtown|uptown)$/i.test(neighborhood) ? `${neighborhood} ${town}` : `${neighborhood}, ${town}`;
+}
+
+/** Where a store is, as said in a title or a photo's description: "Park Slope, Brooklyn, NY". */
+export function storeWhere(store: {neighborhood?: string; locality?: string; region?: string}): string {
+  const town = tidyPlace(store.locality);
+  return [store.neighborhood && town ? areaPlace(store.neighborhood, town) : town, store.region].filter(Boolean).join(', ');
+}

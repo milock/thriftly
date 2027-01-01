@@ -17,7 +17,11 @@ Each of the ${stores.length.toLocaleString('en-US')} store pages has a Markdown 
 
 ## Store lists
 
-${[link('All thrift stores', '/thrift-stores'), ...BRANDS.map(brand => link(brand.name, `/${brand.id}`)), link('Independent thrift stores in San Diego', '/independent-thrift-stores/san-diego-ca')].join('\n')}
+${[link('All thrift stores', '/thrift-stores'), link('Rankings', '/rankings', 'the best and lowest Thrift scores, by state'), ...BRANDS.map(brand => link(brand.name, `/${brand.id}`)), link('Independent thrift stores in San Diego', '/independent-thrift-stores/san-diego-ca')].join('\n')}
+
+## Thrift stores by state
+
+${STATES.map(state => link(state.name, `/thrift-stores/state/${state.slug}`)).join('\n')}
 
 ## Goodwill by state
 

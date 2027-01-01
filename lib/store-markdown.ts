@@ -3,9 +3,10 @@ import {getBrand, storeBrandId} from '@/lib/brands';
 import {directionsUrl, formatDistance, formatPhone, safeWebsiteUrl} from '@/lib/format';
 import {formatDayHours, parseHours} from '@/lib/hours';
 import {storeDetail} from '@/lib/locate';
-import {googleReviewsUrl} from '@/lib/review-profiles';
+import {googleReviewsUrl, yelpUrl} from '@/lib/review-profiles';
 import {scoreRows, shownScore} from '@/lib/score-view';
 import {SITE_URL} from '@/lib/seo';
+import {areaPlace} from '@/lib/store-name';
 import {starCounts, topTopics, visitFacts} from '@/lib/store-facts';
 import {hasStorePage, storeLabel, storeSlug} from '@/lib/store-link';
 import {MIN_RATINGS} from '@/lib/store-score';
@@ -39,6 +40,7 @@ export function storeMarkdown(store: ScoredStore, nearby: ScoredStore[]): string
     text && plain(text.summary),
     [
       `- Address: ${plain(address)}`,
+      store.neighborhood && `- Neighborhood: ${plain(areaPlace(store.neighborhood, store.locality ?? ''))}`,
       brand ? `- Chain: ${plain(brand.name)}` : store.local && '- Local shop, not part of a chain',
       store.category && `- Type: ${plain(store.category)}`,
       !gone && store.phone && `- Phone: ${formatPhone(store.phone)}`,
@@ -59,11 +61,14 @@ export function storeMarkdown(store: ScoredStore, nearby: ScoredStore[]): string
     ]),
     !gone && !!store.rating && (store.reviewCount ?? 0) >= MIN_RATINGS && section('Reviews', [
       text?.reviews && `${plain(text.reviews)}\n`,
-      `- Google: ${store.rating.toFixed(1)} out of 5 from ${count(store.reviewCount!, 'review')}`,
+      detail.ratedOn ? `- All reviews: ${store.rating.toFixed(1)} out of 5 from ${count(store.reviewCount!, 'review')}` : '',
+      `- Google: ${(detail.ratedOn?.google.rating ?? store.rating).toFixed(1)} out of 5 from ${count(detail.ratedOn?.google.count ?? store.reviewCount!, 'review')}`,
+      detail.ratedOn && `- Yelp: ${detail.ratedOn.yelp.rating.toFixed(1)} out of 5 from ${count(detail.ratedOn.yelp.count, 'review')}`,
       store.googlePlaceId && `- Read them: ${googleReviewsUrl(store.googlePlaceId)}`,
+      detail.ratedOn && `- Find it on Yelp: ${yelpUrl(store)}`,
       stars.length > 0 && `- Stars given: ${stars.map(([star, value]) => `${count(star, 'star')} ${value.toLocaleString('en-US')}`).join(', ')}`,
       topics.length > 0 && `- What shoppers mention: ${topics.map(([topic, value]) => `${plain(topic)} (${value})`).join(', ')}`,
-    ].filter(line => typeof line === 'string')),
+    ].filter((line): line is string => typeof line === 'string' && line !== '')),
     section('Thrift stores nearby', nearby.map(other => {
       const name = plain([storeLabel(other), other.street, other.locality].filter(Boolean).join(', '));
       return `- ${hasStorePage(other) ? `[${name}](${SITE_URL}/stores/${storeSlug(other)}.md)` : name}, ${formatDistance(other.distanceMiles)} away${other.local ? ', local shop' : ''}`;

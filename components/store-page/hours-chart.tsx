@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { clockTime, parseHours, storeClock } from "@/lib/hours";
 import { holidayHoursLikely } from "@/lib/store-status";
-import { position, weekScale } from "@/lib/day-bar";
+import { position, weekScale } from "@/lib/store-day";
 import { cn } from "@/lib/utils";
 import { useCurrentMinute } from "@/lib/use-current-minute";
 
@@ -49,7 +49,7 @@ export function HoursChart({ hours, timezone, holidays = [] }: { hours?: string;
                     <span key={start} className={cn("absolute inset-y-0 rounded-full", today ? "bg-foreground/60" : "bg-foreground/25")} style={{ insetInlineStart: at(start), width: `${position(end, scale) - position(start, scale)}%` }}>
                       {/* Green fills the bar once, from opening time, when the browser finds the shop open.
                           An animation, because the theme script cancels transitions while the page loads. */}
-                      {today && confirmed && clock.minutes >= start && clock.minutes < end && <span className="day-bar-left absolute inset-0 rounded-full bg-brand" />}
+                      {today && confirmed && clock.minutes >= start && clock.minutes < end && <span className="absolute inset-0 rounded-full bg-brand" />}
                     </span>
                   ))}
                   {today && clock && clock.minutes >= scale.from && clock.minutes <= scale.to && (

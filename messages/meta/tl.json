@@ -75,26 +75,13 @@
     "shops": "mga independiyenteng tindahan"
   },
   "store": {
-    "titleHoursPhone": [
-      "{store} sa {place}: oras, telepono at direksiyon",
-      "{store} sa {place}: oras at telepono",
-      "{store} sa {place}: oras",
-      "{store} sa {place}"
-    ],
-    "titleHours": [
-      "{store} sa {place}: oras at direksiyon",
-      "{store} sa {place}: oras",
-      "{store} sa {place}"
-    ],
-    "titlePhone": [
-      "{store} sa {place}: telepono at direksiyon",
-      "{store} sa {place}: telepono",
-      "{store} sa {place}"
-    ],
-    "titlePlain": [
-      "{store} sa {place}: direksiyon",
-      "{store} sa {place}"
-    ],
+    "inPlace": "{store} sa {place}",
+    "atStreet": "{store}, {street}, {place}",
+    "title": "{base}: {facts}",
+    "titleStreet": "{base}: {facts} · {street}",
+    "reviewsHours": "mga review at oras",
+    "reviews": "mga review",
+    "hoursOnly": "oras",
     "where": "{store}, {address}.",
     "hours": "Karaniwang oras: {hours}.",
     "hoursDaily": "May oras para sa bawat araw.",
@@ -114,6 +101,31 @@
     "within": "{count, number} tindahan sa loob ng {radius, number} milya",
     "usualHours": "Karaniwang oras",
     "closedForGood": "Permanenteng sarado",
-    "closedForNow": "Pansamantalang sarado"
+    "closedForNow": "Pansamantalang sarado",
+    "town": "Mga thrift store sa {place}"
+  },
+  "town": {
+    "title": [
+      "Mga thrift store sa {place}: {count, number} tindahan at oras",
+      "Mga thrift store sa {place}: {count, number} tindahan",
+      "Mga thrift store sa {place}"
+    ],
+    "description": "{count, plural, one {# thrift store} other {# na thrift store}} sa {place}: {brands}."
+  },
+  "stateAll": {
+    "title": [
+      "Mga thrift store sa {state}: {count, number} tindahan ayon sa lungsod",
+      "Mga thrift store sa {state}: {count, number} tindahan",
+      "Mga thrift store sa {state}"
+    ],
+    "description": "{count, plural, one {# thrift store} other {# na thrift store}} sa {state}: {brands}. Pumili ng lungsod."
+  },
+  "area": {
+    "title": [
+      "Pinakamagagandang thrift store sa {place}: {count, number} na may mga review",
+      "Pinakamagagandang thrift store sa {place}: {count, number}",
+      "Pinakamagagandang thrift store sa {place}"
+    ],
+    "description": "Ang {count, number} thrift store sa {place} ayon sa Thrift score: nangunguna ang {names}. Tingnan ang mga review, oras at direksyon."
   }
 }

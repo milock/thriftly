@@ -42,5 +42,11 @@
   "source": "Galing sa Google listing ng tindahan ang impormasyong ito, tiningnan noong {date}.",
   "ai": "AI wrote the descriptions from that listing.",
   "unlisted": "Hindi namin nakumpirma ang tindahang ito sa huling pagsusuri. Tumawag muna bago pumunta.",
-  "photoAlt": "{store}, {street}"
+  "photoAlt": "Larawan ng {store} sa {place}",
+  "part_area": "Kapitbahayan",
+  "part_staff": "Mga tauhan",
+  "part_steady": "Kaunting mababang rating",
+  "part_popular": "Dami ng rating",
+  "part_access": "Access at paradahan",
+  "pins": "Thrift score"
 }

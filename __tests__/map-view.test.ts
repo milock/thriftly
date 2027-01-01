@@ -42,25 +42,22 @@ describe("the camera", () => {
 });
 
 describe("crowded markers", () => {
-  it("numbers every store that has room, where it is", () => {
-    expect(placeStores([[0, 0], [100, 0], [0, 200]])).toEqual([0, 1, 2].map(() => ({ numbered: true, dx: 0, dy: 0, hit: 44 })));
+  it("leaves a store that has room where it is", () => {
+    expect(placeStores([[0, 0], [100, 0], [0, 200]])).toEqual([0, 1, 2].map(() => ({ dx: 0, dy: 0, hit: 44 })));
   });
-  it("gives the number to the store higher in the list and keeps the others in sight", () => {
+  it("moves pins apart a little, so that none is hidden", () => {
     const points = Array.from({ length: 9 }, (_, i): [number, number] => [500 + i % 3 * 4, 500 + Math.floor(i / 3) * 4]);
     const placed = placeStores(points);
-    expect(placed.map(store => store.numbered)).toEqual([true, ...Array(8).fill(false)]);
     const at = placed.map(({ dx, dy }, i) => [points[i][0] + dx, points[i][1] + dy]);
     for (let i = 1; i < at.length; i++) {
-      expect(Math.hypot(at[i][0] - at[0][0], at[i][1] - at[0][1])).toBeGreaterThan(12);
-      expect(Math.hypot(placed[i].dx, placed[i].dy)).toBeLessThan(24);
+      for (let j = 0; j < i; j++) expect(Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1])).toBeGreaterThan(6);
+      expect(Math.hypot(placed[i].dx, placed[i].dy)).toBeLessThan(16);
       expect(placed[i].hit).toBeGreaterThanOrEqual(24);
     }
   });
   it("separates two shops at one address", () => {
     const [first, second] = placeStores([[10, 10], [10, 10]]);
-    expect(first.numbered).toBe(true);
-    expect(second.numbered).toBe(false);
-    expect(Math.hypot(second.dx, second.dy)).toBeGreaterThan(19);
+    expect(Math.hypot(second.dx - first.dx, second.dy - first.dy)).toBeGreaterThan(12);
   });
 });
 

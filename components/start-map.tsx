@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { CountryLight, type LightCity } from "@/components/dot-map/country-light";
 import { CountryFrame } from "@/components/dot-map/country-frame";
 import { LiveDots } from "@/components/dot-map/live-dots";
 import { DotsKey } from "@/components/dot-map/map-key";
@@ -15,7 +16,7 @@ import { formatCount } from "@/lib/format";
 export function StartMap() {
   const t = useTranslations("ui");
   const locale = useLocale();
-  const [dots, setDots] = useState<HoursGroups | null>(null);
+  const [dots, setDots] = useState<HoursGroups & { light: { d: string; levels: string }; cities: LightCity[] } | null>(null);
   useEffect(() => {
     const request = new AbortController();
     fetch("/api/country", { signal: request.signal }).then(response => response.ok ? response.json() : null).then(setDots).catch(() => {});
@@ -25,7 +26,7 @@ export function StartMap() {
   return (
     <div className="@container">
       <div style={{ aspectRatio: `${COUNTRY.width} / ${COUNTRY.height}` }}>
-        {dots && <div className="animate-in fade-in-0 duration-slow ease-out"><CountryFrame label={t("startMap", { n, count: formatCount(n, locale) })}><LiveDots dots={dots} /></CountryFrame></div>}
+        {dots && <div className="relative animate-in fade-in-0 duration-slow ease-out"><CountryFrame label={t("startMap", { n, count: formatCount(n, locale) })}><LiveDots dots={dots} /></CountryFrame><CountryLight {...dots.light} cities={dots.cities} /></div>}
       </div>
       {dots && <figure><DotsKey dots={dots} /></figure>}
     </div>

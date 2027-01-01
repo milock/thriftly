@@ -9,8 +9,12 @@ export type ListedStore = {
   location: {lat: number; lon: number}; phone?: string; website?: string;
   openingHours?: string; status?: string; rating?: number; reviewCount?: number;
   ratingDistribution?: Record<string, number>; reviewTopics?: Record<string, number>;
-  description?: string; image?: string; photoCount?: number; attributes?: Record<string, string[]>;
+  description?: string; image?: string; photoCount?: number; attributes?: Record<string, string[]>; notOffered?: Record<string, string[]>;
+  /** The neighborhood, from the listing or else from open maps (scripts/add-neighborhoods.mjs). */
+  neighborhood?: string;
   sourceUpdatedAt?: string;
+  /** The day we learned that a store on the site had closed. Its page stays up and says so. */
+  closedSince?: string;
 };
 
 export const EnrichmentSchema = z.object({

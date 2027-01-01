@@ -1,30 +1,28 @@
+import { MAP_COLORS } from "@/lib/map-style";
 import type { LatLng } from "@/lib/types";
 import type { Camera, Stage } from "./view";
 
 export const googlePoint = ({ lat, lon }: LatLng): google.maps.LatLngLiteral => ({ lat, lng: lon });
 
-/** Google's streets, quiet enough to read our stores on. Their own shop pins are off, so every pin is a store in the list. */
-const QUIET: google.maps.MapTypeStyle[] = [
-  { featureType: "poi.business", stylers: [{ visibility: "off" }] },
-  { featureType: "poi", elementType: "labels.icon", stylers: [{ visibility: "off" }] },
-  { featureType: "transit", elementType: "labels.icon", stylers: [{ saturation: -100 }] },
+/** Google's streets in the greys of our own map (lib/map-style.ts). Their shop pins are off, so every pin is a store in the list. */
+const greys = (c: typeof MAP_COLORS["light" | "dark"]): google.maps.MapTypeStyle[] => [
+  { elementType: "geometry", stylers: [{ color: c.ground }] },
+  { elementType: "labels.icon", stylers: [{ visibility: "off" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: c.text }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: c.halo }] },
+  { featureType: "poi", elementType: "labels", stylers: [{ visibility: "off" }] },
+  { featureType: "transit", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative", elementType: "geometry", stylers: [{ color: c.border }] },
+  { featureType: "administrative.land_parcel", stylers: [{ visibility: "off" }] },
+  { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: c.strong }] },
+  { featureType: "road", elementType: "geometry.fill", stylers: [{ color: c.road }] },
+  { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: c.edge }] },
+  { featureType: "road.local", elementType: "geometry.fill", stylers: [{ color: c.street }] },
+  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: c.motorway }] },
+  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: c.park }] },
+  { featureType: "water", elementType: "geometry", stylers: [{ color: c.water }] },
 ];
-export const LIGHT_MAP: google.maps.MapTypeStyle[] = [
-  ...QUIET,
-  { elementType: "geometry", stylers: [{ saturation: -55 }] },
-  { featureType: "road", elementType: "labels.icon", stylers: [{ saturation: -80 }, { lightness: 20 }] },
-];
-export const DARK_MAP: google.maps.MapTypeStyle[] = [
-  ...QUIET,
-  { elementType: "geometry", stylers: [{ color: "#242428" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#b3b3ba" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#1c1c1f" }] },
-  { featureType: "administrative", elementType: "geometry", stylers: [{ color: "#53535c" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#3d3d44" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#55555e" }] },
-  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#27332b" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#1b2837" }] },
-];
+export const LIGHT_MAP = greys(MAP_COLORS.light), DARK_MAP = greys(MAP_COLORS.dark);
 
 export function googleStage(map: google.maps.Map, fallback: Camera): Stage {
   const camera = (): Camera => {

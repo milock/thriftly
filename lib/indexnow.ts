@@ -8,6 +8,9 @@ import {locales, localizedPath} from '@/i18n/routing';
 import {losAngelesOutlets} from '@/lib/outlets';
 import {isIndexed, storesWithPages} from '@/lib/store-pages';
 import {storeSlug} from '@/lib/store-link';
+import {listedAreas} from '@/lib/areas';
+import {usualRanking} from '@/lib/rankings';
+import {listedTowns} from '@/lib/towns';
 import type {ScoredStore} from '@/lib/types';
 
 // IndexNow (https://www.indexnow.org/documentation) tells Bing, Yandex, Naver,
@@ -65,15 +68,23 @@ export function pageFingerprints(): Record<string, string> {
       if (brand.id === 'goodwill') goodwillCitiesByState.set(city.state, [...(goodwillCitiesByState.get(city.state) ?? []), `${path}:${branded.length}`]);
     }
   }
+  for (const town of listedTowns()) out[`/thrift-stores/${town.slug}`] = hash(town.stores.map(storeDigest));
+  for (const area of listedAreas()) out[`/thrift-stores/${area.slug}`] = hash(area.stores.map(storeDigest));
+  for (const state of [undefined, ...STATES.map(({slug}) => slug)]) {
+    const ranked = usualRanking(state);
+    if (ranked.length) out[`/rankings${state ? `/${state}` : ''}`] = hash(ranked.map(storeDigest));
+  }
   // Hubs list the cities that have stores and a store count.
   const all = allBundledStores();
-  const allCities = Object.keys(out).filter(path => path.startsWith('/thrift-stores/'));
+  const allCities = Object.keys(out).filter(path => /^\/thrift-stores\/[^/]+$/.test(path));
   out['/thrift-stores'] = hash([...allCities, `count:${all.length}`]);
   for (const brand of BRANDS) {
     const count = all.filter(store => matchesBrands(store, [brand.id])).length;
     out[`/${brand.id}`] = hash([...(citiesByBrand.get(brand.id) ?? []), `count:${count}`]);
   }
   for (const state of STATES) out[`/goodwill/state/${state.slug}`] = hash(goodwillCitiesByState.get(state.code) ?? []);
+  const byState = Map.groupBy(all, store => store.region);
+  for (const state of STATES) out[`/thrift-stores/state/${state.slug}`] = hash((byState.get(state.code) ?? []).map(store => `${store.id} ${store.name} ${store.locality}`));
   const outlets = losAngelesOutlets();
   if (outlets.length) out['/goodwill/los-angeles-ca/outlets'] = hash(outlets.map(storeDigest));
   for (const store of storesWithPages().filter(isIndexed)) out[`/stores/${storeSlug(store)}`] = hash([storeDigest(store)]);
@@ -86,9 +97,10 @@ export function changedPaths(before: Record<string, string>, after: Record<strin
   return [...paths].filter(path => before[path] !== after[path]).sort();
 }
 
-/** Every locale's absolute URL for each path. Store pages go in once, in English, as in the sitemap: their hreflang links lead to the rest. */
+/** Every locale's absolute URL for each path. Store, town and neighborhood pages go in once, in English, as in the sitemap: their hreflang links lead to the rest. */
 export function localizedUrls(paths: readonly string[]): string[] {
-  return locales.flatMap(locale => paths.filter(path => locale === 'en' || !path.startsWith('/stores/')).map(path => SITE_URL + localizedPath(path, locale)));
+  const once = new Set([...listedTowns(), ...listedAreas()].map(({slug}) => `/thrift-stores/${slug}`));
+  return locales.flatMap(locale => paths.filter(path => locale === 'en' || !(path.startsWith('/stores/') || once.has(path))).map(path => SITE_URL + localizedPath(path, locale)));
 }
 
 /** The addresses in a text sitemap. Anything else means the site answered with some other page. */

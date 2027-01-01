@@ -3,7 +3,7 @@
 import { ChevronDown, Navigation, Phone } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Children, memo, useState, type ReactNode } from "react";
-import { DayBar } from "@/components/day-bar";
+import { OpenToday } from "@/components/open-today";
 import { ReportListing } from "@/components/report-listing";
 import { LocalMark } from "@/components/store-page/local-mark";
 import { StorePhoto } from "@/components/store-page/store-photo";
@@ -20,10 +20,8 @@ import type { CityRow } from "./rows";
  */
 export const ROWS = cn(
   // Rows follow the width of the list measured in text, so large text gets the phone layout too.
-  // At 200% on a small phone, what follows the name also takes the room under the number.
-  "@container @max-3xs:[&>li>*:nth-child(n+3)]:col-span-full @max-[19rem]:[&>li>div>a]:px-2 @max-[19rem]:[&>li>div>a]:gap-1",
-  "[&_li>b]:flex [&_li>b]:size-[1.625rem] [&_li>b]:items-center [&_li>b]:justify-center [&_li>b]:rounded-full [&_li>b]:border [&_li>b]:border-foreground/50 [&_li>b]:text-[0.8125rem] [&_li>b]:leading-none [&_li>b]:font-semibold [&_li>b]:tabular-nums [&_li>b]:transition-colors",
-  "[&_li:target>b]:border-foreground [&_li:target>b]:bg-foreground [&_li:target>b]:text-background [&_li[data-active]>b]:border-foreground [&_li[data-active]>b]:bg-foreground [&_li[data-active]>b]:text-background",
+  // At 200% on a small phone, what follows the name goes under it.
+  "@container @max-3xs:[&>li>*:nth-child(n+2)]:col-span-full @max-[19rem]:[&>li>div>a]:px-2 @max-[19rem]:[&>li>div>a]:gap-1",
   "[&_[data-facts]]:overflow-hidden [&_[data-facts]>span]:-ms-3 [&_[data-facts]>span]:flex [&_[data-facts]>span]:flex-wrap [&_[data-facts]>span>span]:relative [&_[data-facts]>span>span]:ps-3 [&_[data-facts]>span>span]:before:absolute [&_[data-facts]>span>span]:before:start-1 [&_[data-facts]>span>span]:before:content-['·']",
   "[&_details_a]:underline [&_details_a]:decoration-border [&_details_a]:underline-offset-4 [&_details_a:hover]:decoration-current",
   "[&_dl]:text-muted-foreground",
@@ -37,6 +35,7 @@ export const ROWS = cn(
 export const CityStoreRow = memo(function CityStoreRow({ row, fromYou, city, hidden, hideName, alone, onToggle }: { row: CityRow; fromYou: boolean; city: string; hidden: boolean; hideName: boolean; alone: boolean; onToggle: () => void }) {
   const t = useTranslations("pages");
   const ui = useTranslations("ui");
+  const thrift = useTranslations("thrift");
   const locale = useLocale();
   // The report form and the score's parts are not worth their weight in rows nobody opens.
   const [opened, setOpened] = useState(alone);
@@ -50,11 +49,10 @@ export const CityStoreRow = memo(function CityStoreRow({ row, fromYou, city, hid
   const address = [streetLeads ? undefined : street, place === city ? undefined : place].filter(Boolean).join(", ");
   return (
     <li id={`store-${row.number}`} data-store-id={row.id} hidden={hidden} className={cn(
-      "group/row grid scroll-mt-20 grid-cols-[1.625rem_minmax(0,1fr)_auto] gap-x-3 border-b border-border pt-4 pb-1 [&[hidden]]:hidden @lg:grid-cols-[1.625rem_minmax(0,1fr)_auto_auto] @lg:pb-3.5",
+      "group/row grid scroll-mt-20 grid-cols-[minmax(0,1fr)_auto] gap-x-3 border-b border-border pt-4 pb-1 [&[hidden]]:hidden @lg:grid-cols-[minmax(0,1fr)_auto_auto] @lg:pb-3.5",
       "target:bg-secondary target:shadow-[-0.75rem_0_0_var(--secondary),0.75rem_0_0_var(--secondary)]")}>
-      <b>{formatCount(row.number, locale)}<span className="sr-only">.</span></b>
       <div className={cn("min-w-0", photo && "flex gap-3 @lg:gap-4")}>
-        {photo && <StorePhoto src={photo} alt="" className="order-last w-20 shrink-0 self-start rounded-xl @lg:order-first @lg:w-32" />}
+        {photo && <StorePhoto src={photo} alt={thrift("photoAlt", { store: name, place: row.where })} className="order-last w-20 shrink-0 self-start rounded-xl @lg:order-first @lg:w-32" />}
         <div className="min-w-0 flex-1">
           {/* To a finger the name is 44px high. What it covers below is plain text. */}
           <h3 className="type-row break-words">{row.page ? <a data-store-page href={row.page} className="group/link pointer-coarse:relative pointer-coarse:inline-block pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.75">{title}</a> : title}</h3>
@@ -71,16 +69,16 @@ export const CityStoreRow = memo(function CityStoreRow({ row, fromYou, city, hid
           )}
         </div>
       </div>
-      <ScoreTile score={row.score} className="col-start-3 row-start-1 @lg:col-start-4" />
-      <div data-store-hours={row.hours ? "listed" : "unknown"} className="col-[2/-1] mt-2 @lg:col-[2/-1] @lg:row-start-2 @lg:me-56">
-        {row.hours ? <DayBar hours={row.hours} timezone={row.zone} /> : <p className="type-support text-muted-foreground">{t("hoursUnlisted")}</p>}
+      <ScoreTile score={row.score} className="col-start-2 row-start-1 @lg:col-start-3" />
+      <div data-store-hours={row.hours ? "listed" : "unknown"} className="col-span-full mt-2 @lg:row-start-2 @lg:me-56">
+        {row.hours ? <OpenToday hours={row.hours} timezone={row.zone} /> : <p className="type-support text-muted-foreground">{t("hoursUnlisted")}</p>}
       </div>
-      <div className="col-[2/-1] mt-3 flex flex-wrap gap-2 @lg:col-[3/4] @lg:row-start-1 @lg:mt-0">
+      <div className="col-span-full mt-3 flex flex-wrap gap-2 @lg:col-[2/3] @lg:row-start-1 @lg:mt-0">
         <a href={directionsUrl({ location: row.at, googlePlaceId: row.placeId })} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}><Navigation aria-hidden />{ui("directions")}</a>
         {phone && <a data-store-phone href={telUrl(phone)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "@lg:hidden")}><Phone aria-hidden />{ui("call")}</a>}
       </div>
       {/* A wide row has room for hours and control on one line, so there they share a cell. */}
-      <details open={alone || undefined} onToggle={() => { setOpened(true); onToggle(); }} className="group/more col-[2/-1] @lg:col-[2/-1] @lg:row-start-2 @lg:mt-2">
+      <details open={alone || undefined} onToggle={() => { setOpened(true); onToggle(); }} className="group/more col-span-full @lg:row-start-2 @lg:mt-2">
         <summary className="type-support relative flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-muted-foreground hover:text-foreground @lg:ms-auto @lg:pointer-fine:-mt-1.5 @lg:pointer-fine:min-h-9 [&::-webkit-details-marker]:hidden">
           {t(row.hours && phone ? "rowHoursPhone" : phone ? "rowPhone" : row.hours ? "rowHours" : "rowScore")}
           <span className="sr-only">{`: ${lead}`}</span>

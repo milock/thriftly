@@ -77,7 +77,8 @@ const BY_STATE: Record<string, { name: string; cities: string[] }> = {
   DC: { name: "District of Columbia", cities: ["Washington"] },
 };
 
-function kebab(s: string): string {
+/** "Lee's Summit" is lees-summit in an address. */
+export function slugPart(s: string): string {
   return s
     .toLowerCase()
     .replace(/[.']/g, "")
@@ -88,12 +89,12 @@ function kebab(s: string): string {
 export const STATES: StateEntry[] = Object.entries(BY_STATE).map(([code, { name }]) => ({
   code,
   name,
-  slug: kebab(name),
+  slug: slugPart(name),
 }));
 
 export const CITIES: City[] = Object.entries(BY_STATE).flatMap(([code, { name, cities }]) =>
   cities.map((city) => ({
-    slug: `${kebab(city)}-${code.toLowerCase()}`,
+    slug: `${slugPart(city)}-${code.toLowerCase()}`,
     city,
     state: code,
     stateName: name,

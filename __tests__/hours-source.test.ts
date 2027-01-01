@@ -41,7 +41,7 @@ it('formats US phone numbers and leaves others alone', () => {
 });
 
 it('describes hours and phone in structured data only when known', () => {
-  const store = {id: 'one', name: 'Goodwill', street: '1 Main St', locality: 'Tampa', region: 'FL', location: {lat: 27.9, lon: -82.4}, distanceMiles: 1} as ScoredStore;
+  const store = {id: 'one', name: 'Goodwill', street: '1 Main St', locality: 'Tampa', region: 'FL', location: {lat: 27.9, lon: -82.4}, distanceMiles: 1, score: {total: null}} as ScoredStore;
   expect(storeSchema(store)).not.toHaveProperty('openingHoursSpecification');
   expect(storeSchema(store)).not.toHaveProperty('telephone');
   const known = storeSchema({...store, phone: '+1 813-555-0100', openingHours: 'Mo-Sa 09:00-21:00; Su 10:00-18:00'}, 'Goodwill, Tampa');

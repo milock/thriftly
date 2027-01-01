@@ -75,26 +75,13 @@
     "shops": "các tiệm độc lập"
   },
   "store": {
-    "titleHoursPhone": [
-      "{store} tại {place}: giờ mở cửa, điện thoại và chỉ đường",
-      "{store} tại {place}: giờ mở cửa và điện thoại",
-      "{store} tại {place}: giờ mở cửa",
-      "{store} tại {place}"
-    ],
-    "titleHours": [
-      "{store} tại {place}: giờ mở cửa và chỉ đường",
-      "{store} tại {place}: giờ mở cửa",
-      "{store} tại {place}"
-    ],
-    "titlePhone": [
-      "{store} tại {place}: điện thoại và chỉ đường",
-      "{store} tại {place}: điện thoại",
-      "{store} tại {place}"
-    ],
-    "titlePlain": [
-      "{store} tại {place}: chỉ đường",
-      "{store} tại {place}"
-    ],
+    "inPlace": "{store} tại {place}",
+    "atStreet": "{store}, {street}, {place}",
+    "title": "{base}: {facts}",
+    "titleStreet": "{base}: {facts} · {street}",
+    "reviewsHours": "đánh giá và giờ mở cửa",
+    "reviews": "đánh giá",
+    "hoursOnly": "giờ mở cửa",
     "where": "{store}, {address}.",
     "hours": "Giờ mở cửa thường lệ: {hours}.",
     "hoursDaily": "Có giờ mở cửa từng ngày.",
@@ -114,6 +101,30 @@
     "within": "{count, number} cửa hàng trong vòng {radius, number} dặm",
     "usualHours": "Giờ mở cửa thường lệ",
     "closedForGood": "Đã đóng cửa vĩnh viễn",
-    "closedForNow": "Tạm thời đóng cửa"
+    "closedForNow": "Tạm thời đóng cửa",
+    "town": "Cửa hàng đồ cũ ở {place}"
+  },
+  "town": {
+    "title": [
+      "Cửa hàng đồ cũ ở {place}: {count, number} địa điểm, giờ mở cửa",
+      "Cửa hàng đồ cũ ở {place}: {count, number} địa điểm",
+      "Cửa hàng đồ cũ ở {place}"
+    ],
+    "description": "{count, number} cửa hàng đồ cũ ở {place}: {brands}."
+  },
+  "stateAll": {
+    "title": [
+      "Cửa hàng đồ cũ ở {state}: {count, number} địa điểm theo thành phố",
+      "Cửa hàng đồ cũ ở {state}: {count, number} địa điểm",
+      "Cửa hàng đồ cũ ở {state}"
+    ],
+    "description": "{count, number} cửa hàng đồ cũ ở {state}: {brands}. Hãy chọn thành phố."
+  },
+  "area": {
+    "title": [
+      "{count, number} cửa hàng đồ cũ tốt nhất ở {place}: đánh giá và giờ mở cửa",
+      "{count, number} cửa hàng đồ cũ tốt nhất ở {place}"
+    ],
+    "description": "{count, number} cửa hàng đồ cũ ở {place}, xếp theo điểm Thrift: {names} đứng đầu. Xem đánh giá, giờ mở cửa và chỉ đường."
   }
 }

@@ -35,11 +35,13 @@ describe('words in search results', () => {
     expect(words.filter(word => titleWidth(word.title) > TITLE_WIDTH).length / words.length).toBeLessThan(0.02);
   }, 60_000);
 
-  it('keeps the hours in a store title when its full name leaves no room', () => {
-    const {storeTitle} = metaTranslator('en'), place = '258 Livingston St, Brooklyn';
-    expect(storeTitle('store.titleHoursPhone', ['Goodwill NYNJ Store & Donation Center', 'Goodwill'], place)).toBe('Goodwill at 258 Livingston St, Brooklyn: hours & phone');
-    expect(storeTitle('store.titleHours', ['Red Barn'], place)).toBe('Red Barn at 258 Livingston St, Brooklyn: hours & directions');
-    expect(storeTitle('store.titleHours', ['The Very Long Name of a Thrift Shop and Donation Center'], place)).toBe('The Very Long Name of a Thrift Shop and Donation Center at 258 Livingston St, Brooklyn');
+  it('names the store and its neighborhood first, then reviews, hours and the street as room allows', () => {
+    const {storeTitle} = metaTranslator('en'), park = {places: ['Park Slope, Brooklyn', 'Brooklyn'], street: '501 5th Ave', reviews: true, hours: true, sameName: false};
+    const title = storeTitle({...park, names: ['Unique Boutique']});
+    expect(title).toMatch(/^Unique Boutique in Park Slope, Brooklyn: .*reviews/i);
+    expect(titleWidth(title)).toBeLessThanOrEqual(TITLE_WIDTH);
+    expect(storeTitle({...park, names: ['Unique Boutique'], reviews: false})).not.toMatch(/reviews/i);
+    expect(storeTitle({...park, names: ['Unique Boutique'], sameName: true})).toContain('501 5th Ave');
   });
 
   it('leaves pages that are not about stores to their own words', () => {

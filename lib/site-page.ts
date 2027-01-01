@@ -1,8 +1,10 @@
+import {getArea, type Area} from '@/lib/areas';
 import {getBrand, matchesBrands, type StoreBrand} from '@/lib/brands';
 import {getCity, getState, type City, type StateEntry} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
 import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {storeBySlug} from '@/lib/store-pages';
+import {getTown} from '@/lib/towns';
 import type {LatLng, ScoredStore} from '@/lib/types';
 
 /**
@@ -12,9 +14,9 @@ import type {LatLng, ScoredStore} from '@/lib/types';
 export type SitePage =
   | {kind: 'home' | 'search' | 'all'; stores: readonly ScoredStore[]}
   | {kind: 'brand'; brand: StoreBrand; stores: readonly ScoredStore[]}
-  | {kind: 'state'; state: StateEntry; stores: readonly ScoredStore[]}
-  /** Without a brand it is the page for every thrift store around the city. */
-  | {kind: 'city'; city: City; center: LatLng; brand?: StoreBrand; stores: readonly ScoredStore[]}
+  | {kind: 'state'; state: StateEntry; brand?: StoreBrand; stores: readonly ScoredStore[]}
+  /** Without a brand it is the page for every thrift store around the city. A town's page has only what is in it. */
+  | {kind: 'city'; city: City; center: LatLng; brand?: StoreBrand; town?: true; area?: Area; stores: readonly ScoredStore[]}
   | {kind: 'independent'; city: City; center: LatLng; stores: readonly ScoredStore[]}
   | {kind: 'store'; store: ScoredStore};
 
@@ -32,9 +34,14 @@ function resolve(path: string): SitePage | null {
     const brand = getBrand(first);
     return brand ? {kind: 'brand', brand, stores: allBundledStores().filter(store => matchesBrands(store, [brand.id]))} : null;
   }
-  if (first === 'goodwill' && second === 'state' && third) {
+  if ((first === 'goodwill' || first === 'thrift-stores') && second === 'state' && third) {
     const state = getState(third);
-    return state ? {kind: 'state', state, stores: allBundledStores().filter(store => store.region === state.code && matchesBrands(store, ['goodwill']))} : null;
+    const chain = getBrand(first);
+    return state ? {kind: 'state', state, brand: chain, stores: allBundledStores().filter(store => store.region === state.code && matchesBrands(store, chain ? [chain.id] : []))} : null;
+  }
+  if (first === 'thrift-stores' && third) {
+    const area = getArea(second, third);
+    return area ? {kind: 'city', city: area, center: area.center, town: true, area, stores: area.stores} : null;
   }
   if (third) return null;
   if (first === 'stores') {
@@ -42,7 +49,10 @@ function resolve(path: string): SitePage | null {
     return store ? {kind: 'store', store} : null;
   }
   const city = getCity(second), center = cityCentroid(second), brand = getBrand(first);
-  if (!city || !center) return null;
+  if (!city || !center) {
+    const town = first === 'thrift-stores' ? getTown(second) : undefined;
+    return town ? {kind: 'city', city: town, center: town.center, town: true, stores: town.stores} : null;
+  }
   if (first === 'independent-thrift-stores') return {kind: 'independent', city, center, stores: locateBundledStores(center, city.radiusMiles, ['independent'])};
   if (first !== 'thrift-stores' && !brand) return null;
   return {kind: 'city', city, center, brand, stores: locateBundledStores(center, city.radiusMiles, brand ? [brand.id] : [])};

@@ -3,19 +3,18 @@
 import { forwardRef, useId } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Navigation, X } from "lucide-react";
-import { DayBar } from "@/components/day-bar";
+import { OpenToday } from "@/components/open-today";
 import { ScoreButton } from "@/components/thrift-score";
 import { buttonVariants } from "@/components/ui/button";
-import { directionsUrl, formatCount, formatDistance } from "@/lib/format";
+import { directionsUrl, formatDistance } from "@/lib/format";
 import { storeHref, storeLabel } from "@/lib/store-link";
 import type { ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { StoreMark } from "./store-marker";
 import type { Size } from "./view";
 
 /** The store in hand: what a closed card in the list says, and nothing more. */
 export const StorePanel = forwardRef<HTMLDivElement, {
-  store: ScoredStore; number: number; local: boolean;
+  store: ScoredStore; local: boolean;
   /** Another store on this map has the same name, so the street has to tell them apart. */
   shared: boolean;
   /** A small phone: everything in one hand's height. */
@@ -25,7 +24,7 @@ export const StorePanel = forwardRef<HTMLDivElement, {
   /** The map it floats over, which it may not outgrow. */
   most?: Size | null;
   onClose: () => void; className?: string;
-}>(function StorePanel({ store, number, local, shared, low, wide, most, onClose, className }, ref) {
+}>(function StorePanel({ store, local, shared, low, wide, most, onClose, className }, ref) {
   const t = useTranslations("ui");
   const directory = useTranslations("directory");
   const locale = useLocale();
@@ -58,7 +57,6 @@ export const StorePanel = forwardRef<HTMLDivElement, {
     >
       {/* With very large text the name takes a row of its own. */}
       <div className="flex items-start justify-between gap-x-3 @max-[13rem]:flex-wrap">
-        <StoreMark look="selected" local={local} className="mt-px size-7 text-[13px]">{formatCount(number, locale)}</StoreMark>
         <h3 className="min-w-0 flex-1 break-words @max-[13rem]:order-last @max-[13rem]:mt-1 @max-[13rem]:basis-full">
           {href ? <a href={href} data-store-page className="group/name block">{heading}</a> : heading}
         </h3>
@@ -71,7 +69,7 @@ export const StorePanel = forwardRef<HTMLDivElement, {
         <span className="tabular whitespace-nowrap">{t("away", { distance: formatDistance(store.distanceMiles, locale) })}</span>
         {local && <> · <span className="font-medium whitespace-nowrap text-foreground">{directory("mapLocal")}</span></>}
       </p>
-      <DayBar hours={store.openingHours} timezone={store.timezone} className={low ? "mt-2" : "mt-3"} />
+      <OpenToday hours={store.openingHours} timezone={store.timezone} className={low ? "mt-2" : "mt-3"} />
       <div className={cn("flex flex-wrap items-center gap-x-2", low ? "mt-2.5" : "mt-4")}>
         <a href={directionsUrl(store)} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants(), "grow")}>
           <Navigation aria-hidden />{t("directions")}

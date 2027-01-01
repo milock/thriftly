@@ -21,7 +21,7 @@ describe("UI locale catalogs", () => {
     const failures: unknown[] = [];
     const t = createTranslator({ locale, messages: catalogs[locale], onError: (error) => failures.push(error) });
     for (const count of [0, 1, 2, 3, 11, 100]) {
-      for (const key of ["results", "resultsNear", "tracts", "residents"]) expect(t(key, { count, place: "San Diego" })).toBeTruthy();
+      for (const key of ["results", "resultsNear", "showResults"]) expect(t(key, { count, place: "San Diego" })).toBeTruthy();
     }
     expect(failures).toEqual([]);
   });

@@ -42,5 +42,11 @@
   "source": "This page uses the store’s Google listing, checked {date}.",
   "ai": "AI wrote the descriptions from that listing.",
   "unlisted": "We couldn’t confirm this store on our last check. Call before you go.",
-  "photoAlt": "{store}, {street}"
+  "photoAlt": "Photo of {store} in {place}",
+  "part_area": "Neighborhood",
+  "part_staff": "Staff",
+  "part_steady": "Few low ratings",
+  "part_popular": "Number of ratings",
+  "part_access": "Access and parking",
+  "pins": "Thrift score"
 }

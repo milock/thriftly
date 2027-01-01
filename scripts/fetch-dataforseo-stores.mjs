@@ -7,6 +7,7 @@
  *
  * Leave out --near for the whole country. --title Goodwill searches names in every category
  * instead, and --since 2026-12-31 asks only for listings the source has read again since then.
+ * --neighborhoods asks only for listings that name one, about a third of them.
  * --max-usd is required and is checked before each call.
  * Docs: https://docs.dataforseo.com/v3/business_data/business_listings/search/live/
  */
@@ -48,7 +49,7 @@ export function toStore(item) {
   return {
     placeId: item.place_id, cid: item.cid, name: item.title,
     category: item.category, categoryIds: item.category_ids ?? [],
-    street: item.address_info?.address ?? undefined, city: item.address_info?.city ?? undefined,
+    street: item.address_info?.address ?? undefined, neighborhood: item.address_info?.borough ?? undefined, city: item.address_info?.city ?? undefined,
     region: item.address_info?.region ?? undefined, zip: item.address_info?.zip ?? undefined,
     address: item.address ?? undefined, location: {lat: item.latitude, lon: item.longitude},
     phone: item.phone ?? undefined, website: item.url ?? undefined,
@@ -67,11 +68,11 @@ export function toStore(item) {
 
 function save(path, value) { writeFileSync(`${path}.tmp`, JSON.stringify(value)); renameSync(`${path}.tmp`, path); }
 
-/** @param {{out: string, name: string, near?: string, title?: string, since?: string, maxUsd: number, auth: string, fetcher?: Function, pause?: number}} options */
-export async function run({out, name, near, title, since, maxUsd, auth, fetcher = fetch, pause = 20_000}) {
+/** @param {{out: string, name: string, near?: string, title?: string, since?: string, neighborhoods?: boolean, maxUsd: number, auth: string, fetcher?: Function, pause?: number}} options */
+export async function run({out, name, near, title, since, neighborhoods, maxUsd, auth, fetcher = fetch, pause = 20_000}) {
   mkdirSync(out, {recursive: true});
   const path = join(out, `${name}.json`);
-  const rules = [['address_info.country_code', '=', 'US'], ...(title ? [['title', 'like', `%${title}%`]] : []), ...(since ? [['last_updated_time', '>', `${since} 00:00:00 +00:00`]] : [])];
+  const rules = [['address_info.country_code', '=', 'US'], ...(title ? [['title', 'like', `%${title}%`]] : []), ...(since ? [['last_updated_time', '>', `${since} 00:00:00 +00:00`]] : []), ...(neighborhoods ? [['address_info.borough', '<>', null]] : [])];
   const filters = rules.length === 1 ? rules[0] : rules.flatMap((rule, i) => i ? ['and', rule] : [rule]);
   const query = {...(title ? {} : {categories: CATEGORIES}), filters, ...(near ? {location_coordinate: near} : {})};
   const state = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {query, spentUsd: 0, total: null, offsetToken: null, limit: null, done: false, stores: []};
@@ -118,6 +119,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const {DATAFORSEO_LOGIN: login, DATAFORSEO_PASSWORD: password} = process.env;
   if (!(maxUsd > 0)) throw new Error('--max-usd is required.');
   if (!login || !password) throw new Error('Set DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD.');
-  const {path, spent, state} = await run({out: arg('out') ?? '.cache/dataforseo', name: arg('name') ?? 'us', near: arg('near'), title: arg('title'), since: arg('since'), maxUsd, auth: `Basic ${Buffer.from(`${login}:${password}`).toString('base64')}`});
+  const {path, spent, state} = await run({out: arg('out') ?? '.cache/dataforseo', name: arg('name') ?? 'us', near: arg('near'), title: arg('title'), since: arg('since'), neighborhoods: process.argv.includes('--neighborhoods'), maxUsd, auth: `Basic ${Buffer.from(`${login}:${password}`).toString('base64')}`});
   console.log(JSON.stringify({path, spentUsd: +spent.toFixed(5), stores: state.stores.length, total: state.total, complete: state.done}));
 }

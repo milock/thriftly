@@ -87,11 +87,11 @@ test("filters on a small phone leave room to read a store", async ({ page, isMob
   await expect(card.getByRole("link", { name: /cómo llegar/i })).toBeInViewport();
 });
 
-test("the day bars draw once and stay still when the list is sorted", async ({ page }) => {
+test("the list stays still when it is sorted", async ({ page }) => {
   await page.addInitScript(() => {
     const starts: string[] = [];
     Object.assign(window, { starts });
-    document.addEventListener("animationstart", event => { if (/day-bar-left|enter/.test(event.animationName) && (event.target as Element).closest("#search-list")) starts.push(event.animationName); }, true);
+    document.addEventListener("animationstart", event => { if (/enter/.test(event.animationName) && (event.target as Element).closest("#search-list")) starts.push(event.animationName); }, true);
   });
   await page.goto("/search?lat=32.7157&lon=-117.1611&radius=15&label=San+Diego");
   await expect(page.locator("[data-store-card]").first()).toBeVisible();
@@ -220,7 +220,7 @@ test('unknown hours cannot silently hide the entire result set', async ({page}) 
   await expect(open).toHaveAttribute('aria-disabled','true');
   // The control stays reachable, and pressing it says why it cannot help.
   await open.click({force:true});
-  await expect(page.getByRole('status').filter({hasText: /hours are unavailable/i})).toBeVisible();
+  await expect(page.getByRole('status').filter({hasText: /We don’t have hours for these stores/i})).toBeVisible();
   await expect(open).toHaveAttribute('aria-pressed','false');
   await expect(page.locator('[data-store-card]')).toHaveCount(3);
 });
@@ -304,16 +304,16 @@ test("a store uses the same score in the card, map and breakdown", async ({ page
   if (isMobile) await page.getByRole("tab", { name: "Map", exact: true }).click();
   const map = page.locator("[data-google-map][data-state=ready]");
   const pin = map.getByRole("button", { name: /Goodwill.*Girard.*Thrift score 89 out of 100/i });
-  // The marker carries the store's place in the list. Its score is in its name.
-  await expect(pin).toHaveText("1");
+  // A pin has its score's color, and shows the number once it is picked.
   await pin.press("Enter");
+  await expect(pin).toHaveText("89");
   const popup = map.getByRole("dialog");
   await popup.getByRole("button", { name: /thrift score.*89/i }).click();
   await expect(breakdown.locator("[data-score-total]")).toHaveAttribute("data-score-total", "89");
-  await expect(breakdown.locator("[data-score-part]")).toHaveCount(4);
+  await expect(breakdown.locator("[data-score-part]")).toHaveCount(9);
 });
 
-test("closely spaced stores all stay reachable, and numbers follow the list", async ({ page, isMobile }) => {
+test("closely spaced stores all stay reachable", async ({ page, isMobile }) => {
   const crowded = structuredClone(storesResponse);
   // The second store shares a building with the first.
   crowded.stores[1].location = { ...crowded.stores[0].location };
@@ -321,11 +321,9 @@ test("closely spaced stores all stay reachable, and numbers follow the list", as
   await gotoClientSearch(page, "/search?lat=32.84&lon=-117.27&radius=8");
   if (isMobile) await page.getByRole("tab", { name: "Map", exact: true }).click();
   const map = page.locator("[data-google-map][data-state=ready]");
-  await expect(map.locator('[data-map-marker="node/1"]')).toHaveAttribute("data-numbered", "true");
   const second = map.locator('[data-map-marker="node/2"]');
-  await expect(second).not.toHaveAttribute("data-numbered", "true");
   await second.click();
-  await expect(second).toHaveText("2");
+  await expect(second).toHaveText("72");
   await expect(second).toHaveAttribute("aria-pressed", "true");
   await expect(map.locator("[data-store-panel]")).toHaveAttribute("data-store-panel", "node/2");
 });

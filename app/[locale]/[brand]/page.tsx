@@ -2,12 +2,14 @@ import type {Metadata} from 'next';
 import {notFound} from 'next/navigation';
 import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {BRANDS, getBrand} from '@/lib/brands';
+import {getCity} from '@/lib/cities';
 import {pageMetadata, SITE_URL} from '@/lib/seo';
 import {localizedPath} from '@/i18n/routing';
 import {CityHeader, CityFooter} from '@/components/city/chrome';
 import {chainsIn, hubStates, hubStores} from '@/components/directory/data';
 import {AboutChain, EVERY_STORE, EveryStore, HubHero, OtherChains, TopCities} from '@/components/directory/hub';
 import {LocalShops, Section} from '@/components/directory/parts';
+import {citySlug} from '@/components/directory/places';
 import {StateGroups} from '@/components/directory/state-groups';
 import {JsonLd} from '@/components/json-ld';
 
@@ -30,8 +32,8 @@ export default async function DirectoryHub({params}: {params: Promise<{locale: s
     {'@type': 'ListItem', position: 1, name: p('home'), item: SITE_URL + localizedPath('', locale)},
     {'@type': 'ListItem', position: 2, name: title, item: SITE_URL + localizedPath(`/${id}`, locale)},
   ]};
-  // The whole directory has hundreds of towns without a page. The field above finds them; the list keeps to cities.
-  const listed = brand ? states : states.map(state => ({...state, places: state.places.filter(place => !place[2])})).filter(state => state.places.length);
+  // The whole directory has hundreds of towns without a page. The field above and each state's own page have them; this list keeps to cities.
+  const listed = brand ? states : states.map(state => ({...state, places: state.places.filter(place => getCity(citySlug(place[0], state.code)))})).filter(state => state.places.length);
   const chains = brand ? undefined : Object.fromEntries(states.map(({code}) => [code, chainsIn(code).map(({brand, count}) => [brand.id, brand.name, count] as const)]));
   return (
     <div className="flex min-h-dvh flex-col">

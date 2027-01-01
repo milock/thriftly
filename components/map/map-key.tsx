@@ -6,7 +6,7 @@ import { formatCount } from "@/lib/format";
 import { holidayHoursLikely, storeOpenNow } from "@/lib/store-status";
 import type { ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { StoreMark, type Look } from "./store-marker";
+import { ScoreRamp } from "@/components/score-ramp";
 
 /** Where the search is measured from. An aim, which no store and no button looks like. */
 export function CenterMark({ className }: { className?: string }) {
@@ -17,8 +17,8 @@ export function CenterMark({ className }: { className?: string }) {
   );
 }
 
-/** What the marks mean, with the counts in words. On a phone the first line is enough and the rest opens above it. */
-export function MapKey({ stores, hasLocal, now, folded }: { stores: readonly ScoredStore[]; hasLocal: boolean; now: Date | null; folded: boolean }) {
+/** What the pins mean and how many stores there are. On a phone the first line is enough and the rest opens above it. */
+export function MapKey({ stores, now, folded }: { stores: readonly ScoredStore[]; now: Date | null; folded: boolean }) {
   const t = useTranslations("ui");
   const directory = useTranslations("directory");
   const locale = useLocale();
@@ -26,13 +26,10 @@ export function MapKey({ stores, hasLocal, now, folded }: { stores: readonly Sco
   const holiday = !!now && stores.every(store => holidayHoursLikely(now, store.timezone));
   const open = now && !holiday ? stores.filter(store => storeOpenNow(store, now)).length : null;
   const count = (key: "mapStores" | "mapOpen", n: number) => t(key, { n, count: formatCount(n, locale) });
-  const item = (look: Look, text: string, square = false) => (
-    <span className="flex items-baseline gap-1.5"><StoreMark look={look} local={square} className={`size-2.5 ${square ? "rounded-[3px]" : ""}`} />{text}</span>
-  );
-  const first = open === null ? item("rest", count("mapStores", stores.length)) : item("open", count("mapOpen", open));
+  const first = <span>{open === null ? count("mapStores", stores.length) : count("mapOpen", open)}</span>;
   const rest = [
-    open !== null && item("rest", count("mapStores", stores.length)),
-    hasLocal && item("rest", directory("mapLocal"), true),
+    open !== null && count("mapStores", stores.length),
+    <ScoreRamp key="pins" />,
     <span key="center" className="flex items-center gap-1.5"><CenterMark className="size-3" />{directory("mapCenter")}</span>,
   ].filter(item => !!item);
   // A warning, so it is never folded away.

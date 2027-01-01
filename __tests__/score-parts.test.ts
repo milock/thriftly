@@ -5,13 +5,14 @@ import {NOT_FOUND_CITIES} from '@/lib/not-found-cities';
 import {locales} from '@/i18n/routing';
 import {getCity} from '@/lib/cities';
 import {byScore, PART_KEYS, scoreRows, scoreSpread, shownScore} from '@/lib/score-view';
-import {PARTS} from '@/lib/store-score';
+import {PARTS, type PartKey} from '@/lib/store-score';
+import {allParts} from './helpers';
 
-const known = (level: number) => ({ratings: level, reviews: level, hours: level, range: level});
+const known = (level: number): Record<PartKey, number | null> => allParts(level);
 describe('the parts shown beside a score', () => {
   it('add up to the score shown, at any rounding', () => {
     for (let i = 0; i < 400; i++) {
-      const parts = {ratings: i * 7.3 % 100, reviews: i * 13.7 % 100, hours: i * 3.1 % 100, range: i % 5 ? i * 9.9 % 100 : null};
+      const parts = {...known(0), ...Object.fromEntries(PART_KEYS.map((key, at) => [key, (i + at) % 5 ? i * (3.1 + at * 2.3) % 100 : null]))};
       const total = PART_KEYS.reduce((sum, key) => sum + (parts[key] ?? PARTS[key].typical) * PARTS[key].weight, 0);
       const score = {total, sort: total, parts}, rows = scoreRows(score);
       expect(rows.reduce((sum, row) => sum + row.points, 0)).toBe(shownScore(score));
@@ -19,7 +20,7 @@ describe('the parts shown beside a score', () => {
     }
   });
   it('can give 100 points in all, and says which parts are not known', () => {
-    expect(scoreRows({total: 100, sort: 100, parts: known(100)}).map(row => row.points)).toEqual([50, 20, 15, 15]);
+    expect(scoreRows({total: 100, sort: 100, parts: known(100)}).map(row => row.points)).toEqual([30, 20, 15, 10, 5, 5, 5, 5, 5]);
     expect(scoreRows({total: 70, sort: 70, parts: {...known(70), hours: null}}).filter(row => !row.known).map(row => row.key)).toEqual(['hours']);
     expect(shownScore({total: null, sort: 70, parts: known(70)})).toBeNull();
     const store = (total: number | null, distanceMiles: number) => ({score: {total, sort: total ?? 70, parts: known(70)}, distanceMiles});

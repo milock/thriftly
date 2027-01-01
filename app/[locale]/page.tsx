@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 import { cityOrder, isLocalShop } from "@/components/city/rows";
 import { CityFooter, CityHeader } from "@/components/city/chrome";
 import { HomeCities, type HomeCity } from "@/components/home-cities";
-import { HomeCountry, type Side } from "@/components/home-country";
 import { HomeKinds } from "@/components/home-kinds";
 import { HomeLocal } from "@/components/home-local";
 import { HomeScore } from "@/components/home-score";
@@ -13,15 +12,16 @@ import { BRANDS } from "@/lib/brands";
 import { CITIES, getCity } from "@/lib/cities";
 import { cityCentroid } from "@/lib/city-data";
 import { formatCount } from "@/lib/format";
+import { CountryMap } from "@/components/dot-map";
+import { projectCountry } from "@/lib/dot-map";
 import { allBundledStores, locateBundledStores } from "@/lib/locate";
 import { hasStorePage } from "@/lib/store-link";
 
-/** Cities people know, spread over the country, and the side of the city its name has room on. */
-const KNOWN_CITIES: [slug: string, side: Side][] = [
-  ["new-york-ny", "right"], ["los-angeles-ca", "left"], ["chicago-il", "above"], ["houston-tx", "below"],
-  ["phoenix-az", "right"], ["san-diego-ca", "left"], ["dallas-tx", "above"], ["austin-tx", "left"],
-  ["seattle-wa", "left"], ["denver-co", "above"], ["atlanta-ga", "below"], ["miami-fl", "right"],
-  ["minneapolis-mn", "above"], ["san-francisco-ca", "inland"],
+/** Cities people know, spread over the country. */
+const KNOWN_CITIES = [
+  "new-york-ny", "los-angeles-ca", "chicago-il", "houston-tx", "phoenix-az",
+  "san-diego-ca", "dallas-tx", "austin-tx", "seattle-wa", "denver-co",
+  "atlanta-ga", "miami-fl", "minneapolis-mn", "san-francisco-ca",
 ];
 /** The city whose local shops the home page shows. */
 const LOCAL_CITY = "san-diego-ca";
@@ -44,10 +44,11 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
   const stores = allBundledStores();
   const total = { n: stores.length, count: number(stores.length) };
-  const cities = KNOWN_CITIES.flatMap(([slug, side]): HomeCity[] => {
+  const cities = KNOWN_CITIES.flatMap((slug): HomeCity[] => {
     const near = nearCity(slug);
-    return near?.stores.length ? [{ slug, side, name: near.city.city, state: near.city.state, stores: near.stores, location: near.center }] : [];
+    return near?.stores.length ? [{ slug, name: near.city.city, state: near.city.state, stores: near.stores, location: near.center }] : [];
   }).sort((a, b) => b.stores.length - a.stores.length);
+  const mapped = cities.flatMap(({ slug, name, stores, location }) => { const at = projectCountry(location); return at ? [{ slug, href: `/thrift-stores/${slug}`, name, count: stores.length, at }] : []; });
   const cityPages = CITIES.filter(({ slug }) => nearCity(slug)?.stores.length).length;
   const local = nearCity(LOCAL_CITY)!;
   const independent = cityOrder(local.stores.filter(isLocalShop));
@@ -66,9 +67,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <HomeSearch className="mt-6 lg:mt-8" />
             <noscript><p className="mt-2">{t.rich("landing.noScript", { cities: chunks => <Link href="/thrift-stores" className="font-medium underline underline-offset-4">{chunks}</Link> })}</p></noscript>
           </div>
-          {/* The country runs to the edge of the screen. The words keep the page's margin. Names over
-              the Pacific stay inside the gap, or inside the screen where the Pacific is the edge. */}
-          <HomeCountry stores={stores} cities={cities} label={t("landing.mapLabel", total)} className="sm:max-lg:ml-8 lg:me-[calc((min(100vw,var(--page-width))-100vw)/2)] lg:rtl:me-[calc((min(100vw,var(--page-width))-100vw)/2+1.5rem)]" />
+          {/* The country runs to the edge of the screen. The words keep the page's margin. */}
+          <CountryMap hero stores={stores} cities={mapped} label={t("landing.mapLabel", total)} className="sm:max-lg:ml-8 lg:me-[calc((min(100vw,var(--page-width))-100vw)/2)] lg:rtl:me-[calc((min(100vw,var(--page-width))-100vw)/2+1.5rem)]" />
         </section>
 
         <section className="page-width section-gap">
@@ -83,7 +83,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         {shops.length > 0 && (
           <section className="section-gap border-y border-border bg-card py-10 [--surface:var(--card)] sm:py-14">
             <div className="page-width">
-              <HomeLocal shops={shops.slice(0, LOCAL_SHOWN)} around={local.stores} center={local.center} centerName={local.city.city}
+              <HomeLocal shops={shops.slice(0, LOCAL_SHOWN)} around={local.stores}
                 label={t("landing.localMap", { place: local.city.city, count: number(local.stores.length) })}>
                 <Heading title={t("landing.local")}>{t("landing.localBody", { place: local.city.city })}</Heading>
                 <p className="mt-1"><More href={`/independent-thrift-stores/${LOCAL_CITY}`}>{t("landing.localAll", { place: local.city.city })}</More></p>

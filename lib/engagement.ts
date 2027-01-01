@@ -17,7 +17,7 @@ export function pageKind(pathname: string): string {
   const path = pathname.replace(/^\/(?:es|zh-Hans|zh-Hant|tl|vi|ar)(?=\/|$)/, '') || '/';
   if (path === '/') return 'home';
   if (path === '/search') return 'search';
-  if (/^\/goodwill\/state\//.test(path)) return 'state';
+  if (/^\/(?:goodwill|thrift-stores)\/state\//.test(path)) return 'state';
   if (/^\/stores\//.test(path)) return 'store';
   if (/^\/[^/]+\/[^/]+/.test(path)) return 'city';
   return 'other';

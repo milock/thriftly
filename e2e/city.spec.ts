@@ -58,7 +58,7 @@ test.describe("local SEO hierarchy", () => {
     expect(scores.length).toBeGreaterThan(1);
   });
 
-  test("Back from a store returns to the same filtered list, open row and place", async ({ page, isMobile }) => {
+  test("Back from a store returns to the same filtered list, open row and place", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2027-01-13T19:00:00Z"));
     await page.goto("/goodwill/san-diego-ca");
     const sundays = page.getByRole("button", { name: /^Open Sundays/ });
@@ -66,8 +66,6 @@ test.describe("local SEO hierarchy", () => {
     await expect(sundays).toHaveAttribute("aria-pressed", "true");
     const rows = page.locator("li[data-store-id]:not([hidden])");
     const shown = await rows.count();
-    // A marker's link adds a history entry, which has to carry the filter as well.
-    if (!isMobile) await page.locator(".map-pin:not([data-dim])").last().click();
     const row = rows.nth(2);
     await row.locator("summary").click();
     await expect(row.locator("details")).toHaveAttribute("open", "");

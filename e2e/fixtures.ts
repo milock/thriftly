@@ -37,7 +37,7 @@ function makeStore(
     distanceMiles,
     rating: 4.4,
     reviewCount: 120,
-    score: { total, sort: total, parts: { ratings: total, reviews: total, hours: total, range: total } },
+    score: { total, sort: total, parts: { ratings: total, reviews: total, range: total, area: total, staff: total, steady: total, popular: total, access: total, hours: total } },
   };
 }
 

@@ -42,5 +42,11 @@
   "source": "تستند هذه الصفحة إلى بيانات المتجر على Google، وقد روجعت في {date}.",
   "ai": "AI wrote the descriptions from that listing.",
   "unlisted": "لم نتمكن من تأكيد هذا المتجر في آخر مراجعة. اتصل قبل الذهاب.",
-  "photoAlt": "{store}, {street}"
+  "photoAlt": "صورة {store} في {place}",
+  "part_area": "الحي",
+  "part_staff": "الموظفون",
+  "part_steady": "قلة التقييمات المنخفضة",
+  "part_popular": "عدد التقييمات",
+  "part_access": "سهولة الدخول ومواقف السيارات",
+  "pins": "تقييم Thrift"
 }

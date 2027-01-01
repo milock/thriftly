@@ -1,4 +1,4 @@
-// Color scale for the Thrift score. Half of all stores score from 65 to 78, so most of the
+// Color scale for the Thrift score. Half of all stores score from 58 to 71, so most of the
 // change is there. Interpolated in OKLCH, which avoids muddy browns between the colors, and
 // converted to sRGB.
 
@@ -12,10 +12,10 @@ interface Stop {
 // Lightness stays high through the amber/lime midrange so it reads golden, never brown.
 const STOPS: Stop[] = [
   { at: 40, l: 0.7, c: 0.085, h: 25 }, // soft coral
-  { at: 55, l: 0.765, c: 0.115, h: 65 }, // golden amber
-  { at: 67, l: 0.79, c: 0.13, h: 120 }, // fresh lime
-  { at: 76, l: 0.695, c: 0.15, h: 150 }, // green
-  { at: 90, l: 0.575, c: 0.155, h: 158 }, // deep emerald
+  { at: 52, l: 0.765, c: 0.115, h: 65 }, // golden amber
+  { at: 64, l: 0.79, c: 0.13, h: 120 }, // fresh lime
+  { at: 73, l: 0.695, c: 0.15, h: 150 }, // green
+  { at: 87, l: 0.575, c: 0.155, h: 158 }, // deep emerald
 ];
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

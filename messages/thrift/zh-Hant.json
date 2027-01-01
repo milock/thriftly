@@ -42,5 +42,11 @@
   "source": "本頁資訊來自該店的 Google 商家檔案，核對日期：{date}。",
   "ai": "AI wrote the descriptions from that listing.",
   "unlisted": "上次核對時未能確認此店是否仍在營業。出發前請先致電。",
-  "photoAlt": "{store}, {street}"
+  "photoAlt": "{store}的照片，{place}",
+  "part_area": "周邊社區",
+  "part_staff": "店員",
+  "part_steady": "低分少",
+  "part_popular": "評分數量",
+  "part_access": "無障礙與停車",
+  "pins": "Thrift 評分"
 }

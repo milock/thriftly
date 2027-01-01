@@ -1,0 +1,7 @@
+# Store listings, media and renders stay out of this public repository.
+data/
+music/
+build/
+out/
+assets/*.js
+assets/*.wav

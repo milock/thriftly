@@ -1,4 +1,3 @@
-import {haversineMiles} from '@/lib/distance';
 import {isOpenNow, parseHours, storeClock, type Week} from '@/lib/hours';
 import {holidayHoursLikely} from '@/lib/store-status';
 import type {LatLng} from '@/lib/types';
@@ -73,17 +72,6 @@ export function fitFrame(points: readonly LatLng[], {aspect = 1, padding = 0.08,
     milesAcross,
     place: p => [50 + (p.lon - lon) * perLon / milesAcross * 100, 50 - (p.lat - lat) * MILES_PER_DEGREE * aspect / milesAcross * 100],
   };
-}
-
-/**
- * The shape of the ground the places cover, width over height, kept between a tall and a
- * wide picture. A few places never make a tall one, which would be mostly empty.
- */
-export function naturalAspect(points: readonly LatLng[]): number {
-  const {place} = fitFrame(points, {padding: 0});
-  const at = points.map(place), xs = at.map(p => p[0]), ys = at.map(p => p[1]);
-  const across = Math.max(...xs) - Math.min(...xs), down = Math.max(...ys) - Math.min(...ys);
-  return Math.round(Math.min(2.2, Math.max(points.length < 20 ? 1.5 : 0.9, across / Math.max(down, 0.001))) * 100) / 100;
 }
 
 /** Two or three round distances that fit inside a radius. */
@@ -177,6 +165,15 @@ export function dotPath(points: readonly Point[]): string {
   }).join('');
 }
 
+/** Dots as a path, and one letter for each in the same order: its Thrift score in steps of two from "A" for 40, or "." without one. */
+export function lightDots(dots: readonly {at: Point; score: number | null}[]): {d: string; levels: string} {
+  const sorted = dots.map(({at: [x, y], score}) => ({x: Math.round(x), y: Math.round(y), score})).sort((a, b) => a.x - b.x || a.y - b.y);
+  return {
+    d: dotPath(sorted.map(({x, y}): Point => [x, y])),
+    levels: sorted.map(({score}) => score === null ? '.' : String.fromCharCode(65 + Math.min(25, Math.max(0, Math.round((score - 40) / 2))))).join(''),
+  };
+}
+
 // ---------------------------------------------------------------- open now
 
 const QUARTER = 15;
@@ -252,44 +249,6 @@ export function markerOpen(hours: string | undefined, timezone: string | undefin
 
 // ---------------------------------------------------------------- markers
 
-export type Placed = {
-  /** Percent across and down. */
-  x: number; y: number;
-  /** Where the place really is, when the marker had to move more than its own width. */
-  from?: Point;
-  /** Side of the square a finger can hit without reaching the next marker, in px. */
-  hit: number;
-};
-
-/**
- * Markers and names keep their size in pixels, so a phone and a desktop need different
- * arrangements: a phone has to move more of them apart. Each layout is worked out for
- * about the narrowest map that uses it. The second takes over at 32rem, in area-map.tsx
- * and globals.css.
- */
-export const LAYOUTS = {narrow: 300, wide: 512} as const;
-
-/** A marker is 26px across. The rest is the gap that keeps two of them apart. */
-const SPACING = 28;
-const tenth = (value: number) => Math.round(value * 10) / 10;
-
-/** Places markers so that none covers another on a map this many pixels wide. They keep off the `clear` points. */
-export function placeMarkers(at: readonly Point[], width: number, aspect = 1, clear: readonly Point[] = []): Placed[] {
-  const height = width / aspect;
-  const real = at.map(([x, y]): Point => [x / 100 * width, y / 100 * height]);
-  // A name is 18px high, so 22px from its middle is where a marker's edge meets it.
-  const placed = spread(real, SPACING, {width, height, margin: SPACING / 2 + 1}, {clear: clear.map(([x, y]): Point => [x / 100 * width, y / 100 * height]), clearGap: 22});
-  return placed.map(([x, y], i) => {
-    const nearest = placed.reduce((least, other, j) => j === i ? least : Math.min(least, Math.max(Math.abs(other[0] - x), Math.abs(other[1] - y))), Infinity);
-    const moved = Math.hypot(x - real[i][0], y - real[i][1]);
-    return {
-      x: tenth(x / width * 100), y: tenth(y / height * 100),
-      ...(moved > SPACING && {from: at[i]}),
-      hit: Math.round(Math.min(44, Math.max(24, nearest))),
-    };
-  });
-}
-
 /** Where a name goes from its point: from -1 (all to the left, or above) to 1 (all to the right, or below), and how many px away. */
 export type NameSpot = {dx: number; dy: number; gap: number; hit: number};
 type Box = [left: number, top: number, right: number, bottom: number];
@@ -306,25 +265,6 @@ function nameBox(x: number, y: number, name: string, dx: number, dy: number, gap
 }
 const inside = ([left, top, right, bottom]: Box, width: number, height: number) => left >= 4 && top >= 4 && right <= width - 4 && bottom <= height - 4;
 const meets = (a: Box, b: Box, room = 0) => a[0] < b[2] + room && a[2] > b[0] - room && a[1] < b[3] + room && a[3] > b[1] - room;
-
-/**
- * The name at a city's center always prints, because the rings are measured from it. It
- * takes the side with the fewest markers, and `clear` lists the points they then keep off.
- */
-export function placeCenter(center: Point, name: string | undefined, markers: readonly Point[], width: number, aspect = 1): {spot?: NameSpot; clear: Point[]} {
-  const height = width / aspect, [x, y] = [center[0] / 100 * width, center[1] / 100 * height];
-  if (!name) return {clear: [center]};
-  let best: {spot: NameSpot; box: Box} | undefined, least = Infinity;
-  DIRECTIONS.slice(0, 4).forEach(([dx, dy], turn) => {
-    const box = nameBox(x, y, name, dx, dy, 9);
-    if (!inside(box, width, height)) return;
-    const inTheWay = markers.filter(([mx, my]) => { const px = mx / 100 * width, py = my / 100 * height; return meets(box, [px, py, px, py], 13); }).length;
-    if (inTheWay + turn / 10 < least) { least = inTheWay + turn / 10; best = {spot: {dx, dy, gap: 9, hit: 0}, box}; }
-  });
-  if (!best) return {clear: [center]};
-  const [left, top, right] = best.box, steps = Math.ceil((right - left) / 12);
-  return {spot: best.spot, clear: [center, ...Array.from({length: steps + 1}, (_, i): Point => [(left + (right - left) * i / steps) / width * 100, (top + NAME_HEIGHT / 2) / height * 100])]};
-}
 
 /**
  * Where each name goes on a map this many pixels wide, beside its point and off the dots.
@@ -375,9 +315,4 @@ export function placeNames(at: readonly Point[], names: readonly (string | undef
     const room = placed.reduce((least, other, j) => !other || j === i || other.box[0] > name.box[2] + 8 || other.box[2] < name.box[0] - 8 ? least : Math.min(least, Math.abs(middle(other.box) - middle(name.box))), 44);
     return {...name.spot, hit: Math.round(Math.max(24, room))};
   });
-}
-
-/** Miles from a center to the edge of what a map has to show. */
-export function furthestMiles(center: LatLng, points: readonly LatLng[]): number {
-  return points.reduce((most, point) => Math.max(most, haversineMiles(center, point)), 0);
 }

@@ -78,6 +78,7 @@ export function StateGroups({ hub, states, chains }: {
               <ul id={slug} className="scroll-mt-32 ps-4 pe-7 pt-2 pb-4">
                 {places.map(place => <PlaceRow key={place[0]} place={place} code={code} hub={hub} />)}
               </ul>
+              {hub === "thrift-stores" && <Link href={`/thrift-stores/state/${slug}`} prefetch={false} className="mb-1 ms-4 inline-flex min-h-11 items-center font-medium underline decoration-border underline-offset-4 hover:decoration-current">{t("allIn", { place: name })}</Link>}
               {chains?.[code] && (
                 <p className="type-support flex flex-wrap items-center gap-x-4 pb-3 ps-4 text-muted-foreground">
                   <span>{t("byChain")}</span>

@@ -1,0 +1,402 @@
+{
+  "new-york-ny": {
+    "src": "/maps/thrift-stores-new-york-ny.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Boerum Hill",
+      "Long Island City",
+      "Williamsburg",
+      "Bushwick",
+      "Corona"
+    ],
+    "stores": [
+      "Unearth Vintage",
+      "Remix Market NYC",
+      "Grand Leaners",
+      "RaccoonThrift",
+      "Loly’s Thrift"
+    ]
+  },
+  "los-angeles-ca": {
+    "src": "/maps/thrift-stores-los-angeles-ca.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Lincoln Heights",
+      "West Los Angeles",
+      "Mid-City",
+      "Fairfax",
+      "Alhambra"
+    ],
+    "stores": [
+      "Public Estrellas",
+      "TROVE",
+      "Great Labels",
+      "Detoure",
+      "Rehab Vintage Interiors"
+    ]
+  },
+  "chicago-il": {
+    "src": "/maps/thrift-stores-chicago-il.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Edgewater",
+      "North Center",
+      "Niles",
+      "Avondale",
+      "Lake View"
+    ],
+    "stores": [
+      "FOLK Coffee & Vintage",
+      "Mission Possible Inc",
+      "New4UVintage",
+      "Vintage Frills",
+      "Studio 32"
+    ]
+  },
+  "houston-tx": {
+    "src": "/maps/thrift-stores-houston-tx.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Southampton",
+      "Willowbrook",
+      "Brays Oaks",
+      "Northwest Houston",
+      "Montrose"
+    ],
+    "stores": [
+      "Couture Blowout",
+      "Eco Thrift Willowbrook",
+      "Brand Marca",
+      "Designer Diva Resale, Nonprofit",
+      "Dorsia"
+    ]
+  },
+  "phoenix-az": {
+    "src": "/maps/thrift-stores-phoenix-az.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Paradise Valley Village",
+      "Columbia Square",
+      "North Mountain Village",
+      "Scottsdale",
+      "Central City"
+    ],
+    "stores": [
+      "Once Upon A Child Scottsdale",
+      "Wicked Trade Curated Resale",
+      "The Capsule Thrift",
+      "Cactus Crew Thrift Store",
+      "HALO Animal Rescue Thrift Boutique"
+    ]
+  },
+  "philadelphia-pa": {
+    "src": "/maps/thrift-stores-philadelphia-pa.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Warminster",
+      "Audubon",
+      "Huntingdon Valley",
+      "Paulsboro",
+      "Lansdowne"
+    ],
+    "stores": [
+      "Penny Buck Junction Thrift Store",
+      "Peak Secondhand",
+      "Bryn Athyn Thrift Shop",
+      "Yardley Home Formerly Rescued Goods",
+      "Scrappy Cat (a curiosity shop)"
+    ]
+  },
+  "san-antonio-tx": {
+    "src": "/maps/thrift-stores-san-antonio-tx.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Sun Gate",
+      "San Antonio",
+      "Downtown",
+      "Far North Central",
+      "Far West Side"
+    ],
+    "stores": [
+      "Remix Market San Antonio",
+      "Thrift @ The Warehouse - North Central",
+      "Thrift @ The Warehouse - Pearl District",
+      "Uptown Cheapskate Stone Oak",
+      "Uptown Cheapskate Huebner Road"
+    ]
+  },
+  "san-diego-ca": {
+    "src": "/maps/thrift-stores-san-diego-ca.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Oak Park",
+      "Downtown San Diego",
+      "South Park",
+      "National City",
+      "La Mesa"
+    ],
+    "stores": [
+      "Red White & Blue Thrift Store",
+      "Vintage and Love",
+      "Bad Madge & Co.",
+      "The Baby Resale LLC",
+      "The Consignment Shack"
+    ]
+  },
+  "dallas-tx": {
+    "src": "/maps/thrift-stores-dallas-tx.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Garland",
+      "North Dallas",
+      "Dallas",
+      "The Emporium",
+      "Richardson"
+    ],
+    "stores": [
+      "Golden Bee Trove",
+      "Plaid Door",
+      "Sophisticated Seconds Boutique",
+      "Uptown Cheapskate Mesquite",
+      "Uptown Cheapskate Richardson"
+    ]
+  },
+  "austin-tx": {
+    "src": "/maps/thrift-stores-austin-tx.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Dawson",
+      "Windsor Road",
+      "East Austin",
+      "West University",
+      "Bouldin Creek"
+    ],
+    "stores": [
+      "Thrift @ The Warehouse - South Congress",
+      "Thrift @ The Warehouse - Campus",
+      "Scout Vintage",
+      "Flamingos Vintage Pound",
+      "Keep It Classic"
+    ]
+  },
+  "jacksonville-fl": {
+    "src": "/maps/thrift-stores-jacksonville-fl.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Southside",
+      "Orange Park",
+      "Loretto",
+      "Fairfax",
+      "Lakewood"
+    ],
+    "stores": [
+      "Serendipity Consignment Boutique",
+      "Avonlea Antiques & Interiors",
+      "SuperThrift Jacksonville- Blanding Boulevard",
+      "Uptown Cheapskate Jacksonville",
+      "Ms. Mulligan's Consignment"
+    ]
+  },
+  "fort-worth-tx": {
+    "src": "/maps/thrift-stores-fort-worth-tx.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Old Town Keller",
+      "Fort Worth",
+      "Rosemont",
+      "Hurst",
+      "Overton South"
+    ],
+    "stores": [
+      "CocoDay's Bazaar of Fierce Finds",
+      "Indy Clover Fort Worth",
+      "Chaos To Couture",
+      "Dapper Inc by The Awareness Project",
+      "Eco Thrift Fort Worth"
+    ]
+  },
+  "columbus-oh": {
+    "src": "/maps/thrift-stores-columbus-oh.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Clintonville",
+      "Trouville",
+      "Columbus",
+      "Franklinton",
+      "Fifth by Northwest"
+    ],
+    "stores": [
+      "Boomerang Room Vintage",
+      "VOA Thrift Store - Gahanna",
+      "HTH Thrift Store",
+      "Retro Screamers",
+      "Fresco Furnishings"
+    ]
+  },
+  "charlotte-nc": {
+    "src": "/maps/thrift-stores-charlotte-nc.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Belmont",
+      "Downtown",
+      "Dilworth",
+      "Elizabeth",
+      "North Charlotte"
+    ],
+    "stores": [
+      "Jeri-lynns Consignment Boutique",
+      "ZABS Place",
+      "JT Posh Luxury Consignment",
+      "Karrousel Kids",
+      "East 8th Vintage"
+    ]
+  },
+  "indianapolis-in": {
+    "src": "/maps/thrift-stores-indianapolis-in.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Broad Ripple",
+      "Greenwood",
+      "Warren",
+      "Castleton",
+      "Whiteland"
+    ],
+    "stores": [
+      "Broad Ripple Vintage",
+      "Beyond the Thrift",
+      "Gaskin Fantastic Finds llc",
+      "Once Upon A Child - 96th Street",
+      "The Lord's Cupboard"
+    ]
+  },
+  "san-francisco-ca": {
+    "src": "/maps/thrift-stores-san-francisco-ca.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Richmond District",
+      "Larkspur",
+      "Burlingame Terrace",
+      "West Oakland",
+      "Alameda"
+    ],
+    "stores": [
+      "Body Philosophy Club",
+      "The RealReal",
+      "Treasure Paws Thrift",
+      "Telegraph Estate Vintage Market",
+      "Mommy's Trading Post"
+    ]
+  },
+  "seattle-wa": {
+    "src": "/maps/thrift-stores-seattle-wa.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "North Industrial",
+      "Port Orchard",
+      "The Landing",
+      "Newport",
+      "Ballard"
+    ],
+    "stores": [
+      "RePurpose Center",
+      "Twice Around the Closet Consignments",
+      "Tribute",
+      "Small Threads For Kids",
+      "Bon voyage vintage"
+    ]
+  },
+  "denver-co": {
+    "src": "/maps/thrift-stores-denver-co.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Northridge",
+      "Denver",
+      "Centennial",
+      "Berkeley",
+      "Brighton"
+    ],
+    "stores": [
+      "Modern Vintage Marketplace",
+      "Fever Dream Vintage & Modern",
+      "Home to Home",
+      "SecondLove Tennyson - A Resale Boutique",
+      "Just Between Friends Adams County (Consignment Events in Feb & Oct)"
+    ]
+  },
+  "washington-dc": {
+    "src": "/maps/thrift-stores-washington-dc.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Petworth",
+      "McLean",
+      "Capital City Market",
+      "Downtown Silver Spring",
+      "Dupont Circle"
+    ],
+    "stores": [
+      "Fia's Fabulous Finds",
+      "Again Boutiques",
+      "Vintage Vintage Vintage | Vintage Clothing & Home Decor",
+      "Home Court Vintage & Vinyl",
+      "Street Commerce"
+    ]
+  },
+  "boston-ma": {
+    "src": "/maps/thrift-stores-boston-ma.png",
+    "width": 1600,
+    "height": 840,
+    "month": "2026-12",
+    "areas": [
+      "Lynn",
+      "Norwell",
+      "South End",
+      "Riverside",
+      "Salem"
+    ],
+    "stores": [
+      "The Loft at Stetson",
+      "Off the Rack",
+      "Boomerangs by More Than Words",
+      "The Attic Cambridge",
+      "Re-Find Salem"
+    ]
+  }
+}

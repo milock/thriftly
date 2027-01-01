@@ -69,7 +69,8 @@ jobs:
           echo "Comparing store data with the previous production deploy $previous"
           node --import tsx scripts/indexnow.ts fingerprints "$RUNNER_TEMP/after.json"
           git fetch --depth=1 origin "$previous"
-          rm -rf data && git checkout "$previous" -- data
+          # The older store list goes over the current folder. Files added since then stay, because the code needs them.
+          git checkout "$previous" -- data
           node --import tsx scripts/indexnow.ts fingerprints "$RUNNER_TEMP/before.json"
-          rm -rf data && git checkout HEAD -- data
+          git checkout HEAD -- data
           node --import tsx scripts/indexnow.ts changed "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json"

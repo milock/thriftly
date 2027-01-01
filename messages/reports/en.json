@@ -12,9 +12,9 @@
   "sending": "Sending…",
   "cancel": "Close",
   "success": "Thank you. We’ll review your report before changing the listing.",
-  "rateLimited": "You have reached the report limit. Please try again in an hour.",
+  "rateLimited": "You’ve sent as many reports as we can take for now. Try again in an hour.",
   "checkDetails": "Check the details, then try again.",
-  "failed": "We could not confirm your report was saved. Please try again. Retrying the same report will not create a duplicate.",
+  "failed": "We’re not sure your report was saved. Please send it again. It won’t be counted twice.",
   "reasons": {
     "wrong-location": "Wrong location",
     "donation-only": "Donation-only location",

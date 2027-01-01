@@ -1,7 +1,7 @@
 {
   "lead": "Bawat tindahang may hindi bababa sa limang rating ay may Thrift score na 0 hanggang 100. Inuuna ng search at ng mga pahina ng lungsod ang pinakamataas.",
   "partsTitle": "Ano ang binibilang",
-  "ratingsBody": "Ang karaniwang star rating, iniayon sa dami ng nag-rate. Mas mababa ang bigat ng iilang perpektong rating kaysa sa daan-daang magaganda.",
+  "ratingsBody": "Ang karaniwang star rating sa Google at Yelp, iniayon sa dami ng nag-rate. Mas mababa ang bigat ng iilang perpektong rating kaysa sa daan-daang magaganda.",
   "reviewsBody": "May dagdag sa madalas purihin sa mga review, gaya ng mababait na staff, magandang presyo, o malinis na tindahan. May bawas sa paulit-ulit na reklamo.",
   "hoursBody": "Ilang araw sa isang linggo bukas ang tindahan, at kung kasama ang weekend at gabi.",
   "rangeBody": "Ilang uri ng paninda ang kilala sa tindahan, gaya ng damit, muwebles, o libro.",
@@ -16,6 +16,13 @@
   "limits2": "Kapag hindi namin alam ang isang bahagi, gaya ng oras, ibinibilang itong karaniwan.",
   "limits3": "Walang score ang tindahang may kulang sa limang rating. Hindi ibig sabihin nito na pangit ang tindahan.",
   "sourceTitle": "Saan galing ang impormasyon",
-  "sourceBody": "Galing sa Google listing ng bawat tindahan ang mga rating, paksa ng review, oras, at uri ng tindahan, huling na-update noong {date}.",
-  "code": "Tingnan ang code ng score"
+  "sourceBody": "Galing sa Google listing ng bawat tindahan ang mga rating, paksa ng review, oras, at uri ng tindahan, huling na-update noong {date}. Isinasama rin ang mga rating sa Yelp kung mayroon.",
+  "code": "Tingnan ang code ng score",
+  "areaBody": "Halaga ng bahay, kita, antas ng edukasyon at upa sa loob ng tatlong milya, mula sa Census Bureau. Mas magaganda ang karaniwang ipinamimigay sa mas may-kayang lugar.",
+  "staffBody": "Gaano kadalas pinupuri o inirereklamo ng mga review ang mga nagtatrabaho roon.",
+  "steadyBody": "Gaano kadalang ito bigyan ng isa o dalawang bituin.",
+  "popularBody": "Ilang tao na ang nag-rate dito.",
+  "accessBody": "Kung kayang pasukan at paradahan ng naka-wheelchair.",
+  "curve": "Inihahambing ang bawat bahagi sa lahat ng ibang tindahan sa bansa, kaya nasa gitna ang karamihan at kaunti ang umaabot sa tuktok.",
+  "sourceArea": "Galing sa U.S. Census Bureau ang mga datos ng kapitbahayan. Galing sa listing ng mga tindahan at sa <link>mga bukas na mapa</link> ang mga pangalan ng kapitbahayan."
 }

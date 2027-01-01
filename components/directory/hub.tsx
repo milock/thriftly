@@ -6,7 +6,7 @@ import { clockTime } from "@/lib/hours";
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BrandMap } from "./brand-map";
-import { chainFacts, hubCities, hubStates, hubStores, LOCAL_CITY, localShops, stateOf, statesCovered, topCities } from "./data";
+import { chainFacts, hubCities, hubStates, hubStores, LOCAL_CITY, localShops, mapCities, stateOf, statesCovered, topCities } from "./data";
 import { Finder } from "./finder";
 import { CountLinks, Crumbs, Fold, NearMe, Section } from "./parts";
 import { PlaceRow } from "./place-link";
@@ -27,7 +27,7 @@ export function HubHero({ hub, brand, title, here, states }: { hub: string; bran
   const label = brand ? t("mapBrand", { count, brand: brand.name }) : t("mapAll", { count });
   const near = <NearMe hub={hub} variant={brand ? "brand" : "outline"}>{brand ? t("nearMe", { brand: brand.name }) : t("nearMeAll")}</NearMe>;
   const small = stores.length <= EVERY_STORE;
-  const finder = !small && <Finder hub={hub} states={states} label={t(brand ? "findOr" : "findCity")} placeholder={t("findPlaceholder")} stateHref={hub === "goodwill" ? "page" : "group"} />;
+  const finder = !small && <Finder hub={hub} states={states} label={t(brand ? "findOr" : "findCity")} placeholder={t("findPlaceholder")} stateHref={hub === "goodwill" || !brand ? "page" : "group"} />;
   return (
     <>
       <Crumbs steps={[["/", p("home")]]} here={here} />
@@ -42,7 +42,7 @@ export function HubHero({ hub, brand, title, here, states }: { hub: string; bran
           </p>
           <div className="mt-6 grid gap-6">{brand ? <><div>{near}</div>{small ? <JumpToState states={states} /> : finder}</> : <>{finder}<div>{near}</div></>}</div>
         </div>
-        {stores.length > 1000 ? <CountryMap stores={stores} label={label} /> : <BrandMap stores={stores} others={hubStores("thrift-stores")} label={label} note={t("mapOthers")} />}
+        {stores.length > 1000 ? <CountryMap stores={stores} cities={mapCities(hub)} label={label} /> : <BrandMap stores={stores} others={hubStores("thrift-stores")} cities={mapCities(hub)} label={label} note={t("mapOthers")} />}
       </div>
     </>
   );

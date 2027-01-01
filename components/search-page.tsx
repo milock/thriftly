@@ -182,12 +182,10 @@ export default function SearchPage({ initialStores = [], initialTotal, initialQu
     return () => { active = false; };
   }, [center]);
 
-  // Results fade in and their day bars draw once for each search. After that the list is being
-  // read, so sorting, filtering, changing tabs and coming back leave it still.
+  // Results fade in once for each search. After that the list is being read, so sorting, filtering, changing tabs and coming back leave it still.
   const ready = visible.length > 0 && !loading;
   const [shown, setShown] = useState<boolean | null>(null);
   if (loading && shown !== false) setShown(false);
-  const still = shown ?? !!saved;
   useEffect(() => {
     if (!ready || shown) return;
     const timer = setTimeout(() => setShown(true), 700);
@@ -405,7 +403,7 @@ export default function SearchPage({ initialStores = [], initialTotal, initialQu
             {filterBar}
             {summary}
             <div id="search-list" role={isDesktop ? undefined : "tabpanel"} aria-label={isDesktop ? undefined : t("list")} ref={list} onScroll={onScroll}
-              className={cn("search-list-panel scroll-thin px-[env(safe-area-inset-left)]! max-lg:border-t lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain", still && "[&_.day-bar-left]:animate-none!", onMap && "max-lg:hidden")}>
+              className={cn("search-list-panel scroll-thin px-[env(safe-area-inset-left)]! max-lg:border-t lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain", onMap && "max-lg:hidden")}>
               {results}
             </div>
           </div>
