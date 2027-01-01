@@ -12,7 +12,7 @@ const PARTS = [
 ]
 const $ = (q) => document.querySelector(q),
   D = window.DATA,
-  { cities: CITIES, scores: SCORES, bars: BARS } = window.CITIES,
+  { cities: CITIES } = window.CITIES,
   W = 1920,
   H = 1080
 const cl = (v) => Math.min(1, Math.max(0, v)),
@@ -34,10 +34,14 @@ const show = (id, on) => {
 }
 const rgb = (a, b, k) => `rgb(${a.map((v, i) => Math.round(mix(v, b[i], k))).join()})`
 document.querySelectorAll('.line [data-w]').forEach((d) => {
-  d.innerHTML = d.textContent
-    .split(' ')
-    .map((w) => `<span>${w}</span>`)
-    .join(' ')
+  const words = d.textContent.split(' ')
+  d.textContent = ''
+  words.forEach((w, i) => {
+    const s = document.createElement('span')
+    s.textContent = w
+    if (i) d.append(' ')
+    d.append(s)
+  })
 })
 function line(id, t, a, b, { gap = 0.05, r = 0.45 } = {}) {
   const el = $(id),
