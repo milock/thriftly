@@ -310,7 +310,7 @@ test("a store uses the same score in the card, map and breakdown", async ({ page
   const popup = map.getByRole("dialog");
   await popup.getByRole("button", { name: /thrift score.*89/i }).click();
   await expect(breakdown.locator("[data-score-total]")).toHaveAttribute("data-score-total", "89");
-  await expect(breakdown.locator("[data-score-part]")).toHaveCount(10);
+  await expect(breakdown.locator("[data-score-part]")).toHaveCount(9);
 });
 
 test("closely spaced stores all stay reachable", async ({ page, isMobile }) => {

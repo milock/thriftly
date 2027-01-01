@@ -1,5 +1,6 @@
 import examples from '@/data/examples/enriched-stores.json';
 import type {Enrichment, ListedStore} from '@/lib/enriched-store';
+import type {ReviewProfile} from '@/lib/review-profiles';
 import {fromSource, sourceLocalTest, toDetail, toSiteStore, type SiteStores, type StoreDetail, type StoreDetails} from '@/lib/site-stores';
 import {sourceStores} from '@/lib/source-stores';
 import type {ScoredStore} from '@/lib/types';
@@ -18,9 +19,10 @@ export function sampleSite({ratings}: {ratings: boolean}): SiteStores & {details
     return {...fromSource(store, detail && {ratingDistribution: detail.ratingDistribution, reviewTopics: detail.reviewTopics, category: 'Thrift store'}), ...(isLocal(store) ? {local: true} : {}), ...(count ? {rating: average, reviewCount: count} : {}), ...(detail ? {category: 'Thrift store'} : {})};
   };
   const site = {updatedAt: '2026-01-01T00:00:00Z', open: open.map(convert), closed: closed.map(convert), unlisted: [], moved: {}, details};
-  if (ratings) for (const {store: listing, local, text} of Object.values(examples as unknown as Record<string, {store: ListedStore; local: boolean; text?: Enrichment}>)) {
-    const store = toSiteStore({...listing, local}, {photo: false});
-    details[store.id] = toDetail(listing, text);
+  if (ratings) for (const {store: listing, local, text, reviewProfiles} of Object.values(examples as unknown as Record<string, {store: ListedStore; local: boolean; text?: Enrichment; reviewProfiles?: ReviewProfile[]}>)) {
+    const on = reviewProfiles?.find(({site}) => site === 'Yelp'), yelp = on?.rating && on.count ? {rating: on.rating, count: on.count} : undefined;
+    const store = toSiteStore({...listing, local}, {photo: false, yelp});
+    details[store.id] = toDetail(listing, text, undefined, yelp);
     if (listing.status === 'closed_forever' || listing.status === 'temporarily_closed') site.closed.push({...store, closure: listing.status === 'closed_forever' ? 'permanent' : 'temporary'});
     else site.open.push(store);
   }

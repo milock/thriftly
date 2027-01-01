@@ -29,12 +29,13 @@ Thriftly lists about 26,000 thrift and resale stores across the United States: G
 Everything here went live between December 30, 2026 and January 1, 2027.
 
 - **The full store list.** About 26,000 stores, up from about 2,500, with hours, photos, ratings and review topics. Local shops are marked, and closed stores are kept out of every list.
-- **A new Thrift score** with ten parts on a bell curve. It now counts the neighborhood a store is in.
+- **A new Thrift score** with nine parts on a bell curve. It now counts the neighborhood a store is in.
 - **Rankings**, linked at the top of every page except search.
 - **Pages for towns, states and neighborhoods**, next to the ones for cities and chains.
 - **Store descriptions and photo descriptions**, written by a small Claude model from each listing and checked before they are published.
 - **A new design** for every page, in light and dark, with street maps, country maps that pulse and answer the pointer and lighter search results.
 - **Better search engine pages.** Titles lead with the store and its neighborhood. Stores have structured data, a `.md` copy and a place in the sitemap, and 20 big cities have a map picture.
+- **Photos and Yelp.** Nine stores in ten now have a photo, and all of the 200 best do. Yelp ratings count in the star rating and the score of about 3,000 stores.
 - **Upkeep.** Listings moved to private storage, Bing and others hear about changed pages after each release, and Dependabot groups its updates.
 
 ## The Thrift score
@@ -45,10 +46,9 @@ A number from 0 to 100 for comparing stores. It does not predict what is on the 
 | --- | :---: | --- |
 | Shopper ratings | 30 | The average star rating, adjusted for how many people rated the store |
 | What reviews mention | 20 | Praise and complaints in reviews |
-| Range of goods | 10 | How many kinds of things the store is known for |
+| Range of goods | 15 | How many kinds of things the store is known for |
 | Neighborhood | 10 | What people nearby may donate: home values, incomes, degrees and rents within three miles, from the U.S. Census |
 | Staff | 5 | What reviews say about service |
-| Prices | 5 | What reviews say about prices |
 | Few bad visits | 5 | How rare one and two star ratings are |
 | How well known it is | 5 | How many people have rated it |
 | Access and parking | 5 | Parking, entrances and other access |
@@ -71,6 +71,7 @@ The build turns the listings into files that the site reads, so an ordinary sear
 | Source | Used for |
 | --- | --- |
 | Google Business listings | Names, addresses, hours, ratings, review topics, photos |
+| Yelp | Star rating and number of reviews, where the store is there |
 | [All The Places](https://www.alltheplaces.xyz/), the chains' own store finders and OpenStreetMap | The public list in this repository |
 | U.S. Census Gazetteer | City positions |
 | U.S. Census tracts and the American Community Survey | The neighborhood part of the score |
@@ -156,6 +157,7 @@ Dependabot opens one combined pull request a month for routine updates. Security
 
 ## Known limits
 
-- The list is not complete, and some stores have no listed hours or photo.
+- Yelp ratings cover only stores that a web search matched for certain, by address or phone number.
+- The list is not complete. About one store in ten has no photo, and some have no listed hours.
 - Hours can be out of date, and the site says "hours may differ" on holidays. Call before a long trip.
 - Ratings and hours are as recent as the date at the bottom of a store's page.

@@ -18,9 +18,15 @@ export function googleReviewsUrl(placeId: string): string {
  * site with many reviews counts for more. Sites that repeat another's reviews, as MapQuest does
  * with Yelp's, must be left out of the list.
  */
-export function combinedRating(profiles: readonly ReviewProfile[]): {rating: number; count: number; sites: string[]} | null {
-  const rated = profiles.filter((profile): profile is ReviewProfile & {rating: number; count: number} => Boolean(profile.rating && profile.count));
+export function combinedRating(profiles: readonly Pick<ReviewProfile, 'site' | 'rating' | 'count'>[]): {rating: number; count: number; sites: string[]} | null {
+  const rated = profiles.filter((profile): profile is {site: string; rating: number; count: number} => Boolean(profile.rating && profile.count));
   const count = rated.reduce((sum, profile) => sum + profile.count, 0);
   if (!count) return null;
   return {rating: rated.reduce((sum, profile) => sum + profile.rating * profile.count, 0) / count, count, sites: rated.map(profile => profile.site)};
+}
+
+/** Yelp's search for one shop at its address. Searching works for every store, and a Yelp page's own address is not known for most. */
+export function yelpUrl(store: {name: string; street?: string; locality?: string; region?: string; zip?: string}): string {
+  const near = [store.street, store.locality, [store.region, store.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  return `https://www.yelp.com/search?${new URLSearchParams({find_desc: store.name, find_loc: near})}`;
 }

@@ -60,10 +60,10 @@ test('store pages speak the visitor’s language', async ({page}) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('a store page shows its score in ten parts, its stars and what shoppers mention', async ({page}) => {
+test('a store page shows its score in nine parts, its stars and what shoppers mention', async ({page}) => {
   await page.goto(path);
   await expect(page.locator('[data-score]').first()).toHaveAttribute('data-score', /^\d+$/);
-  await expect(page.locator('main [data-score-part]')).toHaveCount(10);
+  await expect(page.locator('main [data-score-part]')).toHaveCount(9);
   await expect(page.getByRole('heading', {name: 'Reviews', exact: true})).toBeVisible();
   await page.getByRole('link', {name: /reviews\)/}).first().click();
   await expect(page.getByRole('heading', {name: 'Reviews', exact: true})).toBeInViewport();
@@ -75,4 +75,13 @@ test('no store page asks Google for anything', async ({page, request}) => {
   await page.goto(path, {waitUntil: 'networkidle'});
   expect(asked).toEqual([]);
   expect((await request.get('/stores/no-such-store')).status()).toBe(404);
+});
+
+test('a store that is on Yelp shows one rating and links to both sites', async ({page}) => {
+  await page.goto('/stores/ob-thrift-store-vintage-clothing-4927-newport-ave-san-diego-ca');
+  const ratings = page.locator('#ratings');
+  await expect(ratings).toContainText('out of 5, from 235 reviews');
+  const links = ratings.locator('[data-store-reviews]');
+  await expect(links).toHaveText(['Google 4.6 (180)', 'Yelp 4.1 (55)']);
+  await expect(links.nth(1)).toHaveAttribute('href', /^https:\/\/www\.yelp\.com\/search\?find_desc=OB\+Thrift/);
 });

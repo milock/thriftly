@@ -15,7 +15,7 @@ import {gunzipSync, gzipSync} from 'node:zlib';
 
 const SERVICE = process.env.STORE_DATA_URL ?? 'https://thriftly-store-data-mikejlock-7959s-projects.vercel.app/api/link';
 const ROOT = '.cache/dataforseo', SUMMARIES = `${ROOT}/summaries.json`, PHOTOS = `${ROOT}/photos.json`;
-const PULLED = ['us.json', 'us-goodwill.json', 'looked-up.json', 'look-ups.json'];
+const PULLED = ['us.json', 'us-goodwill.json', 'looked-up.json', 'look-ups.json', 'yelp.json'];
 
 async function signIn() {
   if (process.env.STORE_DATA_KEY_FILE) return readFileSync(process.env.STORE_DATA_KEY_FILE, 'utf8').trim();
