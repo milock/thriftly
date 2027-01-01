@@ -18,7 +18,7 @@ await Promise.all(Array.from({length:jobs},async()=>{
     const part=`${dir}/${String(a).padStart(6,'0')}.mp4`;if(fs.existsSync(part)&&process.argv.includes('--resume'))continue
     const enc=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-vcodec','mjpeg','-framerate',String(fps),'-i','-','-vf','scale=in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p','-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-c:v','libx264','-preset',v('preset','medium'),'-crf',crf,'-threads','2',part+'.tmp.mp4'],{stdio:['pipe','inherit','inherit']})
     for(let i=a;i<Math.min(N,a+chunk);i++){await page.evaluate(t=>window.seek(t),from+i/fps)
-      const b=Buffer.from((await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:95,optimizeForSpeed:true})).data,'base64');if(!enc.stdin.write(b))await once(enc.stdin,'drain')}
+      const b=Buffer.from((await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:95,optimizeForSpeed:true,...(scale>1&&{clip:{x:0,y:0,width:1920,height:1080,scale}})})).data,'base64');if(!enc.stdin.write(b))await once(enc.stdin,'drain')}
     enc.stdin.end();const[c]=await once(enc,'exit');if(c)throw Error('ffmpeg failed');fs.renameSync(part+'.tmp.mp4',part)
     console.log(`${total-todo.length}/${total} ${Math.round((Date.now()-begun)/1000)}s`)}
   await browser.close()}))
