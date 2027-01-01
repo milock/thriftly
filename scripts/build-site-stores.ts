@@ -11,6 +11,7 @@ import {join} from 'node:path';
 import {areaOf} from '../lib/area';
 import type {Enrichment, ListedStore} from '../lib/enriched-store';
 import {buildDatabase, type CurrentStore} from '../lib/listing-database';
+import {photoWordsProblems} from '../lib/photo-words';
 import {detailFile, makeSiteStores, type StoreDetails} from '../lib/site-stores';
 import {allCandidateStores, sourceStores} from '../lib/source-stores';
 
@@ -34,7 +35,7 @@ const ids = new Map((read('data/google-place-ids.json').records as {storeId: str
 const current: CurrentStore[] = allCandidateStores().map(({id, name, location, street, locality}) => ({id, name, location, street, locality, placeId: ids.get(id)}));
 const answers = Object.values((optional('look-ups.json')?.tasks ?? {}) as Record<string, {storeId: string; listing?: ListedStore}>).flatMap(({storeId, listing}) => listing ? [[storeId, listing] as const] : []);
 const written = optional('summaries.json');
-const photoWords = new Map(Object.entries((written?.photos ?? {}) as Record<string, {text: string | null}>).flatMap(([cid, {text}]) => text ? [[cid, text] as const] : []));
+const photoWords = new Map(Object.entries((written?.photos ?? {}) as Record<string, {text: string | null}>).flatMap(([cid, {text}]) => text && !photoWordsProblems(text).length ? [[cid, text] as const] : []));
 const summaries = new Map(Object.entries((written?.stores ?? {}) as Record<string, {text: Enrichment}>).map(([cid, {text}]) => [cid, text]));
 const {site, details} = makeSiteStores({listings, database: buildDatabase([...listings.values()], current, new Map(answers)), source: sourceStores(), summaries, photos: new Set(optional('photos.json') ?? []), photoWords, areaOf: areaOf()});
 if (site.open.length < LEAST_STORES) throw new Error(`Only ${site.open.length} stores. Expected at least ${LEAST_STORES}.`);
