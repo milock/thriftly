@@ -3,7 +3,6 @@ import { ArrowRight } from "lucide-react";
 import { cityOrder, isLocalShop } from "@/components/city/rows";
 import { CityFooter, CityHeader } from "@/components/city/chrome";
 import { HomeCities, type HomeCity } from "@/components/home-cities";
-import { HomeCountry } from "@/components/home-country";
 import { HomeKinds } from "@/components/home-kinds";
 import { HomeLocal } from "@/components/home-local";
 import { HomeScore } from "@/components/home-score";
@@ -13,6 +12,8 @@ import { BRANDS } from "@/lib/brands";
 import { CITIES, getCity } from "@/lib/cities";
 import { cityCentroid } from "@/lib/city-data";
 import { formatCount } from "@/lib/format";
+import { CountryMap } from "@/components/dot-map";
+import { projectCountry } from "@/lib/dot-map";
 import { allBundledStores, locateBundledStores } from "@/lib/locate";
 import { hasStorePage } from "@/lib/store-link";
 
@@ -47,6 +48,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     const near = nearCity(slug);
     return near?.stores.length ? [{ slug, name: near.city.city, state: near.city.state, stores: near.stores, location: near.center }] : [];
   }).sort((a, b) => b.stores.length - a.stores.length);
+  const mapped = cities.flatMap(({ slug, name, stores, location }) => { const at = projectCountry(location); return at ? [{ slug, href: `/thrift-stores/${slug}`, name, count: stores.length, at }] : []; });
   const cityPages = CITIES.filter(({ slug }) => nearCity(slug)?.stores.length).length;
   const local = nearCity(LOCAL_CITY)!;
   const independent = cityOrder(local.stores.filter(isLocalShop));
@@ -66,7 +68,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             <noscript><p className="mt-2">{t.rich("landing.noScript", { cities: chunks => <Link href="/thrift-stores" className="font-medium underline underline-offset-4">{chunks}</Link> })}</p></noscript>
           </div>
           {/* The country runs to the edge of the screen. The words keep the page's margin. */}
-          <HomeCountry stores={stores} cities={cities} label={t("landing.mapLabel", total)} className="sm:max-lg:ml-8 lg:me-[calc((min(100vw,var(--page-width))-100vw)/2)] lg:rtl:me-[calc((min(100vw,var(--page-width))-100vw)/2+1.5rem)]" />
+          <CountryMap hero stores={stores} cities={mapped} label={t("landing.mapLabel", total)} className="sm:max-lg:ml-8 lg:me-[calc((min(100vw,var(--page-width))-100vw)/2)] lg:rtl:me-[calc((min(100vw,var(--page-width))-100vw)/2+1.5rem)]" />
         </section>
 
         <section className="page-width section-gap">

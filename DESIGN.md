@@ -22,7 +22,7 @@ A client component that renders it needs the `ui` and `store` messages.
 
 ## The country
 
-`CountryMap` (`components/dot-map`) draws every store as a dot, with no tiles and no requests. On the home page the dots light in their score colors from west to east (`components/home-country-light.tsx`), then rest. A pointer or a finger lights the dots under it and names the nearest big city. It stops for reduced motion, while typing, and out of sight.
+`CountryMap` (`components/dot-map`) draws every store as a dot, with no tiles and no requests. Everywhere the country is drawn, on the home page, the city and chain directories and the empty search page, the dots pulse softly in their score colors every five seconds (`components/dot-map/country-light.tsx`). A pointer or a finger lights the dots under it and names the nearest big city, whose label turns green under the pointer. It stops for reduced motion, while typing, and out of sight.
 
 ## Tokens
 

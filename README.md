@@ -15,11 +15,25 @@ Thriftly lists about 26,000 thrift and resale stores across the United States: G
 ## What it does
 
 - **Search** by ZIP code, address or current location, and compare stores by Thrift score or distance. Filter by chain, radius and what is open now.
+- **Rankings** of the highest and lowest Thrift scores in the country or a state. Narrow them by city, neighborhood, chain or local shop, type of shop and number of ratings, or rank by one part of the score.
 - **A page for every store**, with its hours, photo, ratings, what shoppers mention and what to expect. Neighborhoods, towns, cities, states and chains have pages too.
 - **Closed stores** leave every list. If one had a page, the page stays and says so.
 - **Corrections** from visitors go to a private queue and are reviewed by hand before anything changes.
 - **Seven languages**, including Arabic with a right-to-left layout.
 - **Readable by AI tools.** Add `.md` to a store page's address for a plain text copy. `/llms.txt` explains the site.
+
+## New this week
+
+Everything here went live between December 30, 2026 and January 1, 2027.
+
+- **The full store list.** About 26,000 stores, up from about 2,500, with hours, photos, ratings and review topics. Local shops are marked, and closed stores are kept out of every list.
+- **A new Thrift score** with ten parts on a bell curve. It now counts the neighborhood a store is in.
+- **Rankings**, linked at the top of every page except search.
+- **Pages for towns, states and neighborhoods**, next to the ones for cities and chains.
+- **Store descriptions and photo descriptions**, written by a small Claude model from each listing and checked before they are published.
+- **A new design** for every page, in light and dark, with street maps, country maps that pulse and answer the pointer and lighter search results.
+- **Better search engine pages.** Titles lead with the store and its neighborhood. Stores have structured data, a `.md` copy and a place in the sitemap, and 20 big cities have a map picture.
+- **Upkeep.** Listings moved to private storage, Bing and others hear about changed pages after each release, and Dependabot groups its updates.
 
 ## The Thrift score
 

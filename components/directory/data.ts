@@ -2,7 +2,8 @@ import {BRANDS, matchesBrands} from '@/lib/brands';
 import {CITIES, getCity, STATES, citiesInState, type City, type StateEntry} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
 import {haversineMiles} from '@/lib/distance';
-import {encodeWeek, type HoursGroup} from '@/lib/dot-map';
+import type {LightCity} from '@/components/dot-map/country-light';
+import {encodeWeek, projectCountry, type HoursGroup} from '@/lib/dot-map';
 import {parseHours, type Interval} from '@/lib/hours';
 import {allBundledStores, locateBundledStores} from '@/lib/locate';
 import {storeHref} from '@/lib/store-link';
@@ -79,6 +80,12 @@ const APART_MILES = 40;
 /** The largest city of its state (lib/cities.ts lists it first), except where that city is itself in New York's metro area. */
 const leadsMetro = ({city}: CityStores) => city.slug !== 'newark-nj' && city.city === citiesInState(city.state)[0]?.city;
 /** The cities with the most stores, one for each metro area, named after its largest city. */
+/** The cities a hub's map names, in its drawing units. */
+export const mapCities = (hub: string): LightCity[] => topCities(hub, 24).flatMap(({city, stores}) => {
+  const center = cityCentroid(city.slug), at = center && projectCountry(center);
+  return at ? [{slug: city.slug, href: `/${hub}/${city.slug}`, name: city.city, count: stores.length, at}] : [];
+});
+
 export function topCities(hub: string, limit: number): CityStores[] {
   const cities = hubCities(hub), at = ({city}: CityStores) => cityCentroid(city.slug)!;
   const top: CityStores[] = [];

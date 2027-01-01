@@ -165,6 +165,15 @@ export function dotPath(points: readonly Point[]): string {
   }).join('');
 }
 
+/** Dots as a path, and one letter for each in the same order: its Thrift score in steps of two from "A" for 40, or "." without one. */
+export function lightDots(dots: readonly {at: Point; score: number | null}[]): {d: string; levels: string} {
+  const sorted = dots.map(({at: [x, y], score}) => ({x: Math.round(x), y: Math.round(y), score})).sort((a, b) => a.x - b.x || a.y - b.y);
+  return {
+    d: dotPath(sorted.map(({x, y}): Point => [x, y])),
+    levels: sorted.map(({score}) => score === null ? '.' : String.fromCharCode(65 + Math.min(25, Math.max(0, Math.round((score - 40) / 2))))).join(''),
+  };
+}
+
 // ---------------------------------------------------------------- open now
 
 const QUARTER = 15;

@@ -13,14 +13,14 @@ import { cn } from "@/lib/utils";
 const SIZES = { sm: "size-11 rounded-xl text-lg", lg: "size-16 rounded-2xl text-[1.75rem]" };
 
 /** The score on its color, the one thing in a list to compare at a glance. A dash means too few ratings. */
-export function ScoreTile({ score, size = "sm", className }: { score: StoreScore; size?: keyof typeof SIZES; className?: string }) {
+export function ScoreTile({ score, size = "sm", label, className }: { score: StoreScore; /** Said in place of "Thrift score" when the number is one part of it. */ label?: string; size?: keyof typeof SIZES; className?: string }) {
   const t = useTranslations("thrift");
   const locale = useLocale();
   const total = shownScore(score);
   return (
     <span data-score={total ?? "none"} className={cn("tabular inline-flex shrink-0 items-center justify-center leading-none font-semibold tracking-tight", SIZES[size], total === null && "border border-dashed border-foreground/30 text-muted-foreground", className)} style={total === null ? undefined : { backgroundColor: scoreColor(total), color: scoreInk(total) }}>
       <span aria-hidden>{total === null ? "–" : formatCount(total, locale)}</span>
-      <span className="sr-only">{total === null ? t("none") : t("aria", { score: total })}</span>
+      <span className="sr-only">{total === null ? t("none") : label ?? t("aria", { score: total })}</span>
     </span>
   );
 }
