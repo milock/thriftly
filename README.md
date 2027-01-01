@@ -6,6 +6,8 @@
 
 [**thriftly.xyz**](https://www.thriftly.xyz)
 
+<a href="https://www.thriftly.xyz"><img src="docs/launch.webp" width="960" alt="A map of 117 thrift stores near San Diego narrows to the 8 that are open now and score 80 or more, then becomes a ranked list"></a>
+
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy_me_a_coffee-flanmorrison-FFDD00?logo=buymeacoffee&logoColor=000)](https://buymeacoffee.com/flanmorrison)
 
 </div>
