@@ -22,9 +22,9 @@ import { directionsUrl, formatCount, formatDistance, prettyDomain, safeWebsiteUr
 import { parseHours } from "@/lib/hours";
 import { streetName } from "@/lib/listed-store";
 import { movedPage, storeDetail } from "@/lib/locate";
-import { googleReviewsUrl } from "@/lib/review-profiles";
+import { googleReviewsUrl, yelpUrl } from "@/lib/review-profiles";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
-import { MIN_RATINGS } from "@/lib/store-score";
+import { MIN_RATINGS, type SiteRating } from "@/lib/store-score";
 import { starCounts, topTopics, visitFacts } from "@/lib/store-facts";
 import { storeHref, storeLabel, storeSlug } from "@/lib/store-link";
 import { cityPageFor, independentCityFor, isIndexed, popularStores, storeBySlug, storesNearby } from "@/lib/store-pages";
@@ -101,7 +101,9 @@ export default async function StorePage({ params }: { params: Promise<Params> })
 
   const rated = !gone && !!store.rating && !!store.reviewCount;
   const showRatings = rated && store.reviewCount! >= MIN_RATINGS;
-  const rating = rated ? new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, numberingSystem: locale === "ar" ? "arab" : "latn" }).format(store.rating!) : "";
+  const oneDecimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1, numberingSystem: locale === "ar" ? "arab" : "latn" });
+  const rating = rated ? oneDecimal.format(store.rating!) : "";
+  const siteRating = (site: string, on: SiteRating) => <bdi dir="ltr">{site} {oneDecimal.format(on.rating)} ({count(on.count)})</bdi>;
   const ratingText = rated ? x("rating", { rating, count: store.reviewCount!, n: count(store.reviewCount!) }) : "";
   const topics = topTopics(detail), stars = starCounts(detail);
   const { access, plan } = gone ? { access: [], plan: [] } : visitFacts(detail);
@@ -243,7 +245,7 @@ export default async function StorePage({ params }: { params: Promise<Params> })
                 <h3 className="text-xl font-semibold tracking-tight">{x("mention")}</h3>
                 <TopicBars topics={topics} label={x("mention")} locale={locale} mentions={value => x("mentions", { count: value, n: count(value) })} />
               </div>}
-              <p className="mt-4 flex flex-wrap items-center gap-x-4 text-[0.8125rem] text-muted-foreground">{x("counts")}{store.googlePlaceId && <a data-store-reviews href={googleReviewsUrl(store.googlePlaceId)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline decoration-foreground/25 underline-offset-4 hover:text-foreground">{x("readOn", { site: "Google" })}</a>}</p>
+              <p className="mt-4 flex flex-wrap items-center gap-x-4 text-[0.8125rem] text-muted-foreground">{x("counts")}{store.googlePlaceId && <a data-store-reviews href={googleReviewsUrl(store.googlePlaceId)} target="_blank" rel="noopener noreferrer" title={detail.ratedOn && x("readOn", { site: "Google" })} className="inline-flex min-h-11 items-center underline decoration-foreground/25 underline-offset-4 hover:text-foreground">{detail.ratedOn ? siteRating("Google", detail.ratedOn.google) : x("readOn", { site: "Google" })}</a>}{detail.ratedOn && <a data-store-reviews href={yelpUrl(store)} target="_blank" rel="noopener noreferrer" title={x("readOn", { site: "Yelp" })} className="inline-flex min-h-11 items-center underline decoration-foreground/25 underline-offset-4 hover:text-foreground">{siteRating("Yelp", detail.ratedOn.yelp)}</a>}</p>
             </section>
           )}
 

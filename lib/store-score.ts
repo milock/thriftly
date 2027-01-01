@@ -25,14 +25,21 @@ export const PARTS = {
 export type PartKey = keyof typeof PARTS;
 /** Added to every store's own ratings, so a few ratings cannot outrank a long record. */
 export const TYPICAL_RATINGS = {stars: 4.3, count: 10} as const;
+/** People rate the same store lower on Yelp. Added to a Yelp rating so that being on Yelp costs no points (measured by scripts/fit-score-curve.ts). */
+export const YELP_RUNS_LOWER = 0.6;
 /** No score is shown below this. */
 export const MIN_RATINGS = 5;
 /** A topic counts once it has this many mentions and is raised in 1% of the ratings. */
 const MIN_MENTIONS = 3, MIN_SHARE = 0.01;
 
+/** A store's star rating on one site, and how many people gave one. */
+export type SiteRating = {rating: number; count: number};
+
 export interface ScoreInput {
   /** Ratings at each star level, keyed "1" to "5". */
   ratingDistribution?: Record<string, number> | null;
+  /** What Yelp says, where the store is there. */
+  yelp?: SiteRating | null;
   /** Phrases that reviews mention, with counts. */
   reviewTopics?: Record<string, number> | null;
   category?: string | null;
@@ -87,19 +94,21 @@ export interface ThriftScore {
 const clamp = (value: number) => Math.min(100, Math.max(0, value));
 
 /** 3 stars is 0 points and 5 stars is 100: nearly every shop is in between. */
-function ratingPart(distribution: ScoreInput['ratingDistribution']) {
+function ratingPart(distribution: ScoreInput['ratingDistribution'], yelp: ScoreInput['yelp']) {
   const listed = [1, 2, 3, 4, 5].map(star => distribution?.[star] ?? 0);
   const counts = listed.every(count => Number.isSafeInteger(count) && count >= 0) ? listed : [];
   const ratingCount = counts.reduce((sum, count) => sum + count, 0);
   const stars = counts.reduce((sum, count, i) => sum + count * (i + 1), 0);
-  const adjusted = (stars + TYPICAL_RATINGS.stars * TYPICAL_RATINGS.count) / (ratingCount + TYPICAL_RATINGS.count);
+  // Each rating weighs the same wherever it was given, so the site with more of them counts for more.
+  const all = ratingCount + (yelp?.count ?? 0), allStars = stars + (yelp ? Math.min(5, yelp.rating + YELP_RUNS_LOWER) * yelp.count : 0);
+  const adjusted = (allStars + TYPICAL_RATINGS.stars * TYPICAL_RATINGS.count) / (all + TYPICAL_RATINGS.count);
   const poor = (counts[0] ?? 0) + (counts[1] ?? 0);
   return {
     // One in ten ratings below three stars is usual, and four in ten is no points.
     steady: ratingCount ? clamp(100 - 250 * (poor + 1) / (ratingCount + TYPICAL_RATINGS.count)) : null,
     // 10 ratings are 35 points, 100 are 67 and 1,000 are 100.
-    popular: ratingCount ? clamp(Math.log10(ratingCount + 1) * 33.3) : null,
-    ratingCount, average: ratingCount ? stars / ratingCount : null, points: ratingCount ? clamp((adjusted - 3) * 50) : null,
+    popular: all ? clamp(Math.log10(all + 1) * 33.3) : null,
+    ratingCount, all, average: all ? allStars / all : null, points: all ? clamp((adjusted - 3) * 50) : null,
   };
 }
 
@@ -207,7 +216,7 @@ export function curved(key: PartKey, measured: number, steps = (curves as unknow
 }
 
 export function computeThriftScore(input: ScoreInput): ThriftScore {
-  const ratings = ratingPart(input.ratingDistribution);
+  const ratings = ratingPart(input.ratingDistribution, input.yelp);
   const signs = topicSigns(input.reviewTopics ?? {}, ratings.ratingCount);
   const hours = hoursPart(input.hours, input.holidayDays);
   const range = rangePart(input);
@@ -230,11 +239,11 @@ export function computeThriftScore(input: ScoreInput): ThriftScore {
   const sortValue = Object.values(parts).reduce((sum, {contribution}) => sum + contribution, 0);
   return {
     model: THRIFT_SCORE_MODEL,
-    total: ratings.ratingCount >= MIN_RATINGS ? sortValue : null,
+    total: ratings.all >= MIN_RATINGS ? sortValue : null,
     sortValue,
     parts,
     facts: {
-      ratingCount: ratings.ratingCount, average: ratings.average, ...signs, departments: range.departments,
+      ratingCount: ratings.all, average: ratings.average, ...signs, departments: range.departments,
       daysOpen: hours.daysOpen, openWeekends: hours.openWeekends, openEvenings: hours.openEvenings,
     },
   };

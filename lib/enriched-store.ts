@@ -13,6 +13,8 @@ export type ListedStore = {
   /** The neighborhood, from the listing or else from open maps (scripts/add-neighborhoods.mjs). */
   neighborhood?: string;
   sourceUpdatedAt?: string;
+  /** The day we learned that a store on the site had closed. Its page stays up and says so. */
+  closedSince?: string;
 };
 
 export const EnrichmentSchema = z.object({

@@ -14,7 +14,7 @@ import type {ScoredStore} from '../lib/types';
 const {open} = JSON.parse(readFileSync('data/site/stores.json', 'utf8')) as {open: ScoredStore[]};
 const details = Object.assign({}, ...readdirSync('data/site/details').map(name => JSON.parse(readFileSync(`data/site/details/${name}`, 'utf8')))) as StoreDetails;
 const area = areaOf(), stores = open.filter(store => (store.reviewCount ?? 0) >= MIN_RATINGS);
-const measured = stores.map(store => computeThriftScore({...details[store.id], category: store.category, hours: parseHours(store.openingHours), holidayDays: store.holidays, area: area(store.location)}).parts);
+const measured = stores.map(store => computeThriftScore({...details[store.id], yelp: details[store.id].ratedOn?.yelp, category: store.category, hours: parseHours(store.openingHours), holidayDays: store.holidays, area: area(store.location)}).parts);
 
 /** The bell curve's value for a share of the shops (Acklam's approximation, good to a millionth). */
 function bell(share: number): number {
@@ -24,6 +24,10 @@ function bell(share: number): number {
   const q = share - 0.5, r = q * q;
   return (((((-39.69683028665376 * r + 220.9460984245205) * r - 275.9285104469687) * r + 138.357751867269) * r - 30.66479806614716) * r + 2.506628277459239) * q / (((((-54.47609879822406 * r + 161.5858368580409) * r - 155.6989798598866) * r + 66.80131188771972) * r - 13.28068155288572) * r + 1);
 }
+
+// Shops with a fair number of ratings on both sites show how much lower Yelp runs: YELP_RUNS_LOWER in lib/store-score.ts.
+const gaps = stores.flatMap(store => { const on = details[store.id].ratedOn; return on && Math.min(on.google.count, on.yelp.count) >= 20 ? [on.google.rating - on.yelp.rating] : []; }).sort((a, b) => a - b);
+if (gaps.length) console.log(`Yelp runs ${gaps[gaps.length >> 1].toFixed(2)} stars lower (${gaps.length} shops)`);
 
 const curves = Object.fromEntries((Object.keys(PARTS) as PartKey[]).map(key => {
   const values = measured.flatMap(parts => parts[key].measured ?? []).sort((a, b) => a - b), steps: [number, number][] = [];

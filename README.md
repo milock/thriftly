@@ -33,6 +33,7 @@ Everything here went live between December 30, 2026 and January 1, 2027.
 - **Store descriptions and photo descriptions**, written by a small Claude model from each listing and checked before they are published.
 - **A new design** for every page, in light and dark, with street maps, country maps that pulse and answer the pointer and lighter search results.
 - **Better search engine pages.** Titles lead with the store and its neighborhood. Stores have structured data, a `.md` copy and a place in the sitemap, and 20 big cities have a map picture.
+- **Photos and Yelp.** Nine stores in ten now have a photo, and all of the 200 best do. Yelp ratings count in the star rating and the score of about 3,000 stores.
 - **Upkeep.** Listings moved to private storage, Bing and others hear about changed pages after each release, and Dependabot groups its updates.
 
 ## The Thrift score
@@ -69,6 +70,7 @@ The build turns the listings into files that the site reads, so an ordinary sear
 | Source | Used for |
 | --- | --- |
 | Google Business listings | Names, addresses, hours, ratings, review topics, photos |
+| Yelp | Star rating and number of reviews, where the store is there |
 | [All The Places](https://www.alltheplaces.xyz/), the chains' own store finders and OpenStreetMap | The public list in this repository |
 | U.S. Census Gazetteer | City positions |
 | U.S. Census tracts and the American Community Survey | The neighborhood part of the score |
@@ -154,6 +156,7 @@ Dependabot opens one combined pull request a month for routine updates. Security
 
 ## Known limits
 
-- The list is not complete, and some stores have no listed hours or photo.
+- Yelp ratings cover only stores that a web search matched for certain, by address or phone number.
+- The list is not complete. About one store in ten has no photo, and some have no listed hours.
 - Hours can be out of date, and the site says "hours may differ" on holidays. Call before a long trip.
 - Ratings and hours are as recent as the date at the bottom of a store's page.

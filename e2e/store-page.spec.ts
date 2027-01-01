@@ -76,3 +76,12 @@ test('no store page asks Google for anything', async ({page, request}) => {
   expect(asked).toEqual([]);
   expect((await request.get('/stores/no-such-store')).status()).toBe(404);
 });
+
+test('a store that is on Yelp shows one rating and links to both sites', async ({page}) => {
+  await page.goto('/stores/ob-thrift-store-vintage-clothing-4927-newport-ave-san-diego-ca');
+  const ratings = page.locator('#ratings');
+  await expect(ratings).toContainText('out of 5, from 235 reviews');
+  const links = ratings.locator('[data-store-reviews]');
+  await expect(links).toHaveText(['Google 4.6 (180)', 'Yelp 4.1 (55)']);
+  await expect(links.nth(1)).toHaveAttribute('href', /^https:\/\/www\.yelp\.com\/search\?find_desc=OB\+Thrift/);
+});
