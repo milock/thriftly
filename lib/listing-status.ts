@@ -1,4 +1,4 @@
-import {neverCloses, storeDay} from '@/lib/day-bar';
+import {neverCloses, storeDay} from '@/lib/store-day';
 import {parseHours, storeClock} from '@/lib/hours';
 
 export type ListedHours = {

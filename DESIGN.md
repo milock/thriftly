@@ -2,63 +2,27 @@
 
 What is built and how to use it. PRODUCT.md says what the product is for.
 
-People bring two questions: is it open, and where is it. Two devices answer them, drawn from our own list, always beside words that say the same thing.
+People bring two questions: is it open, and where is it. Words answer the first, and a map the second.
 
-## The day bar: time
+## Hours
 
-Today's opening span on a quiet track, with a line at the time now at that store. Every bar shares one scale, 6 AM to 11 PM, so a column of them can be compared. A day that runs outside it widens its own bar.
-
-```tsx
-import { DayBar } from "@/components/day-bar";
-
-<DayBar hours={store.openingHours} timezone={store.timezone} />              // a list row
-<DayBar hours={store.openingHours} timezone={store.timezone} size="card" />  // a card, with opening and closing times under the bar
-```
-
-It brings its own words ("Open until 9 PM"), so do not add another status next to it. The prerendered page shows the week in words and the usual day in grey; the browser then adds the time now and the color. On a holiday it stays grey, gives the usual hours and says they may differ. When the next opening falls on a holiday it says only "Closed now". Without hours it says so and draws no bar. For a whole week, use the chart on the store page (`components/store-page/hours-chart.tsx`), which shares the scale code in `lib/day-bar.ts`.
-
-It keeps the same height before and after the browser answers. In a very narrow box that can mean an empty second line.
+`OpenToday` (`components/open-today.tsx`) says it in words: "Open until 9 PM". It brings its own status, so do not add another beside it. The prerendered page shows the usual hours; the browser then adds whether the store is open now. On a holiday it gives the usual hours and says they may differ. For a whole week, use the chart on the store page (`components/store-page/hours-chart.tsx`).
 
 A client component that renders it needs the `ui` and `store` messages.
 
-## The dot map: place
+## The street map
 
-Every dot is a real store. No tiles, no requests, no outlines. A green dot is open now. Dots that would overlap move just far enough apart to be counted, but on the country map no more than about 18 miles, so a big city keeps its shape. The key under a map gives the counts in words.
+`StreetMap` (`components/street-map.tsx`) is the one map on every page except search. Streets, water and place names are in the site's own greys (`lib/map-style.ts`), light and dark, so the pins are the only color. A pin is small and takes the color of the store's Thrift score. No numbers and no icons.
 
-```tsx
-import { AreaMap, CountryMap } from "@/components/dot-map";
+- `stores` are pins to tap: a tap shows the name, score and hours, with a link to the store's page.
+- `dots` and `places` are for a state: thousands of stores to look at, and its towns to pick. `packDots` in `lib/map-dots.ts` makes the text for `dots`.
+- It loads when it comes near the screen. `data-street-map` says `waiting`, `ready` or `failed`.
+- `label` is the text equivalent. Keep the list beside it: the map never replaces it.
+- Google's map on the search page uses the same greys and pins (`components/map/`).
 
-// The country. About 10 KB compressed for all 2,454 stores.
-<CountryMap stores={stores} label="2,454 thrift stores across the United States" />
+## The country
 
-// A city: numbers match the list beside it, rings show miles from the center.
-<AreaMap
-  label="26 thrift stores around San Diego"
-  center={center}
-  centerName="San Diego"
-  activeId={activeId}
-  markers={stores.map((store, i) => ({
-    id: store.id, location: store.location, number: i + 1,
-    label: `${i + 1}. ${store.name}, ${store.street}`,
-    href: storeHref(store, locale) ?? undefined,
-    hours: store.openingHours, timezone: store.timezone,
-  }))}
-/>
-
-// A state: every store as a dot, its cities as named links, the largest first.
-<AreaMap label="132 thrift stores in Florida" stores={stores} markers={citiesInState("FL").map(city => ({
-  id: city.slug, location: cityCentroid(city.slug)!, name: city.city, label: city.city,
-  href: localizedPath(`/goodwill/${city.slug}`, locale) }))} />
-```
-
-- `label` is the text equivalent. Say what the picture shows, with its numbers, in the page's language.
-- `live={false}` leaves out open and closed, and the key with them. The home page uses it.
-- Give a marker a `number` (a store) or a `name` (a city). A city is only its name, with no mark, so nothing but a store looks like a store. Names get room in the order given. One that does not fit, or has no store within 25 miles, is left out, and the list beside the map still has it.
-- Up to about 60 markers. A marker without an `href` is not a link. One that had to move more than its own width keeps a line to its real place.
-- Markers and names are sized in px, because their places are worked out in px. The list beside the map grows with the reader's text size.
-- The map takes the shape of the ground it covers, which can be tall. Give it half a desktop page, not all of it. Set `aspect` (width over height) only to fit a fixed space.
-- To connect a list, pass `activeId` and find markers with `[data-map-marker="<id>"]`.
-- Keep the list. The map never replaces it.
+`CountryMap` (`components/dot-map`) draws every store as a dot, with no tiles and no requests. On the home page the dots light in their score colors from west to east (`components/home-country-light.tsx`), then rest. A pointer or a finger lights the dots under it and names the nearest big city. It stops for reduced motion, while typing, and out of sight.
 
 ## Tokens
 
@@ -93,10 +57,10 @@ Nothing people need is smaller than 13px. The classes set no color. They are not
 |---|---|
 | `duration-fast` 120ms | Hover, press, color, a menu or popover |
 | `duration-base` 200ms | A sheet or a disclosure |
-| `duration-slow` 360ms | A day bar drawing once, a map lighting |
+| `duration-slow` 360ms | A map lighting |
 | `ease-out`, `ease-in-out` | Entering or answering. Moving across the screen. |
 
-Move only `transform` and `opacity`. No looping, no fade-in on scroll, nothing over 500ms. The largest text or image never starts hidden. Reduced motion is handled in `globals.css` and shows the end state.
+Move only `transform` and `opacity`. No fade-in on scroll and nothing over 500ms. The home page's country is the one thing that moves by itself. The largest text or image never starts hidden. Reduced motion is handled in `globals.css` and shows the end state.
 
 ## Controls
 

@@ -1,22 +1,8 @@
 import {clockTime, openStatus, storeClock, type Interval, type OpenStatus, type Week} from '@/lib/hours';
 import {holidayHoursLikely} from '@/lib/store-status';
 
-/** The part of the day a bar draws, in minutes from midnight. */
+/** The part of the day a chart draws, in minutes from midnight. */
 export type Scale = {from: number; to: number};
-
-/**
- * 6 AM to 11 PM. Every one-day bar shares it, so in a list the opening times and the now
- * line fall in the same place on every row and can be compared by eye.
- */
-const SHARED: Scale = {from: 360, to: 1380};
-
-/** The shared scale, widened only for a day that runs outside it. */
-export function dayScale(spans: readonly Interval[]): Scale {
-  return {
-    from: Math.min(SHARED.from, ...spans.map(([start]) => start)),
-    to: Math.max(SHARED.to, ...spans.map(([, end]) => end)),
-  };
-}
 
 /** An hour of quiet either side of the week's longest day, kept inside one calendar day. */
 export function weekScale(week: Week): Scale {
@@ -27,7 +13,7 @@ export function weekScale(week: Week): Scale {
   };
 }
 
-/** How far along the bar a time falls, in percent. */
+/** How far along the chart a time falls, in percent. */
 export function position(minutes: number, {from, to}: Scale): number {
   return ((minutes - from) / (to - from)) * 100;
 }
@@ -55,7 +41,7 @@ export type StoreDay = {
   status: OpenStatus | null;
 };
 
-/** Everything a day bar shows. Pass null for now while prerendering. */
+/** What a store does today. Pass null for now while prerendering. */
 export function storeDay(week: Week, now: Date | null, timezone?: string): StoreDay {
   const clock = now && storeClock(now, timezone);
   if (!clock) return {state: 'usual', spans: usualDay(week), now: null, status: null};

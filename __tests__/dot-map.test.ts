@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {thin, COUNTRY, decodeWeek, dotPath, encodeWeek, fitFrame, furthestMiles, groupByHours, INSETS, markerOpen, naturalAspect, openGroups, placeCenter, placeMarkers, placeNames, projectCountry, ringMiles, spread, type Point} from '@/lib/dot-map';
+import {thin, COUNTRY, decodeWeek, dotPath, encodeWeek, fitFrame, groupByHours, INSETS, markerOpen, openGroups, placeNames, projectCountry, ringMiles, spread, type Point} from '@/lib/dot-map';
 import {parseHours} from '@/lib/hours';
 import {allBundledStores} from '@/lib/locate';
 
@@ -63,18 +63,10 @@ describe('fitted frame', () => {
     expect(fitFrame([points[0]]).place(points[0])).toEqual([50, 50]);
     expect(fitFrame([]).milesAcross).toBeGreaterThan(0);
   });
-  it('takes the shape of the ground, within limits', () => {
-    expect(naturalAspect([{lat: 35, lon: -90}, {lat: 36, lon: -82}])).toBe(2.2);
-    const tall = Array.from({length: 20}, (_, i) => ({lat: 25 + i / 2, lon: -80 - i % 2 / 2}));
-    expect(naturalAspect(tall)).toBe(0.9);
-    expect(naturalAspect(tall.slice(0, 6))).toBe(1.5);
-    expect(naturalAspect([points[0]])).toBeGreaterThan(0);
-  });
   it('rings a center at round distances', () => {
     expect(ringMiles(14)).toEqual([5, 10]);
     expect(ringMiles(3.2)).toEqual([1, 2, 3]);
     expect(ringMiles(7)).toEqual([2, 4, 6]);
-    expect(Math.round(furthestMiles(points[0], points))).toBe(51);
   });
 });
 
@@ -150,30 +142,7 @@ describe('hours in the page', () => {
   });
 });
 
-describe('markers', () => {
-  const crowd = Array.from({length: 60}, (_, i): Point => [45 + (i * 7) % 11, 45 + (i * 5) % 13]);
-  it('keeps sixty crowded markers from covering each other, on a phone and a desktop', () => {
-    for (const width of [320, 512]) {
-      const placed = placeMarkers(crowd, width);
-      expect(gapBetween(placed.map(({x, y}): Point => [x / 100 * width, y / 100 * width]))).toBeGreaterThan(26);
-      for (const {x, y, hit} of placed) {
-        expect(x > 0 && x < 100 && y > 0 && y < 100).toBe(true);
-        expect(hit).toBeGreaterThanOrEqual(24); expect(hit).toBeLessThanOrEqual(44);
-      }
-    }
-  });
-  it('leaves a lone marker in place with a full tap area, and ties a moved one to its place', () => {
-    expect(placeMarkers([[20, 30]], 320)).toEqual([{x: 20, y: 30, hit: 44}]);
-    expect(placeMarkers(crowd, 320).some(marker => marker.from)).toBe(true);
-  });
-  it('keeps markers off the name at the center', () => {
-    for (const width of [300, 512]) {
-      const {spot, clear} = placeCenter([50, 50], 'San Diego', crowd, width);
-      expect(spot).toBeDefined();
-      for (const {x, y} of placeMarkers(crowd, width, 1, clear)) for (const [cx, cy] of clear) expect(Math.hypot(x - cx, y - cy) / 100 * width).toBeGreaterThan(21);
-    }
-    expect(placeCenter([50, 50], undefined, crowd, 300)).toEqual({clear: [[50, 50]]});
-  });
+describe('names on a map', () => {
   it('prints a name only where it fits', () => {
     const at: Point[] = [[10, 50], [95, 50], [95, 52]];
     const [first, second, third] = placeNames(at, ['Reno', 'Tampa', 'A name far too long for this small map to hold'], 320);

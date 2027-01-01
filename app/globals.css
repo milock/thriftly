@@ -240,15 +240,12 @@
   border: 2px solid var(--background);
 }
 
-/* The day bar's remaining time grows out of the now line, once. */
-.day-bar-left {
-  transform-origin: left;
-  animation: day-bar-left var(--duration-slow) var(--ease-out) backwards;
-}
-[dir="rtl"] .day-bar-left { transform-origin: right; }
-@keyframes day-bar-left {
-  from { transform: scaleX(0); }
-}
+/* The few rules a street map needs (components/street-map.tsx). One finger scrolls the page. */
+.maplibregl-map { overflow: hidden; }
+.maplibregl-canvas { position: absolute; inset: 0; outline-offset: -3px; }
+.maplibregl-canvas-container.maplibregl-interactive { cursor: grab; }
+.maplibregl-canvas-container.maplibregl-interactive:active { cursor: grabbing; }
+.maplibregl-canvas-container, .maplibregl-canvas { touch-action: pan-x pan-y; }
 
 /* Dot maps. A dot never gets too small to tell green from grey, and never larger than it needs. */
 .map-dots {
@@ -269,23 +266,6 @@
 
 /* A name printed on a map keeps a clear edge where it crosses a ring or a dot. */
 .map-halo { text-shadow: 0 0 2px var(--surface), 0 0 2px var(--surface), 0 0 4px var(--surface), 0 0 4px var(--surface); }
-.map-marker { left: var(--x); top: var(--y); }
-.map-name { translate: var(--shift); }
-/* The tap area reaches as far toward the next marker as it can without taking its taps. */
-.map-marker::before { content: ""; position: absolute; }
-.map-pin::before { inset: calc((26px - var(--hit)) / 2 - 1px); }
-.map-name::before { inset: calc((18px - var(--hit)) / 2) -4px; }
-@container (min-width: 32rem) {
-  .map-marker { left: var(--x-wide); top: var(--y-wide); }
-  .map-name { translate: var(--shift-wide); }
-  .map-pin::before { inset: calc((26px - var(--hit-wide)) / 2 - 1px); }
-  .map-name::before { inset: calc((18px - var(--hit-wide)) / 2) -4px; }
-}
-@media (hover: hover) {
-  a.map-pin:hover { z-index: 10; scale: 1.12; }
-  a.map-pin:active { scale: 1; }
-  a.map-name:hover { text-decoration: underline; text-underline-offset: 3px; }
-}
 
 /* One-time nudge on the Filters caret so first-time visitors notice it's
    expandable. Disabled automatically under prefers-reduced-motion below. */

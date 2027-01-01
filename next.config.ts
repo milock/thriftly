@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { PHOTO_HOST } from "./lib/store-photo";
+import { PHOTO_HOST } from "./lib/photo-host";
 
 const isDev = process.env.NODE_ENV !== "production";
 // Google's own list for Analytics without ad features. Allowed only when it is switched on.
@@ -16,17 +16,18 @@ const ContentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com${analytics.script}${isDev ? " 'unsafe-eval'" : ""}`,
   "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  `img-src 'self' data: blob: ${PHOTO_HOST} https://maps.gstatic.com https://maps.googleapis.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com https://streetviewpixels-pa.googleapis.com${analytics.img}`,
+  `img-src 'self' data: blob: https://maps.gstatic.com https://maps.googleapis.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com https://streetviewpixels-pa.googleapis.com${analytics.img}`,
   "font-src 'self' data: https://fonts.gstatic.com",
   // Geocoding runs in the browser (the user's own IP) against the OSM geocoders —
   // the server's datacenter IP gets rate-limited/blocked, so client-side is the
   // only path that works everywhere. These two origins must be reachable.
   // Ratings are server-fetched; only the Google Maps renderer connects directly.
-  `connect-src 'self' https://photon.komoot.io https://nominatim.openstreetmap.org https://maps.googleapis.com https://maps.gstatic.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com${analytics.connect}`,
+  `connect-src 'self' https://tiles.openfreemap.org https://photon.komoot.io https://nominatim.openstreetmap.org https://maps.googleapis.com https://maps.gstatic.com https://maps.google.com https://khms0.googleapis.com https://khms1.googleapis.com https://mt0.googleapis.com https://mt1.googleapis.com${analytics.connect}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
+  "worker-src 'self' blob:",
   "upgrade-insecure-requests",
 ].join("; ");
 
@@ -59,11 +60,13 @@ const nextConfig: NextConfig = {
     "/md/stores/[slug]": ["./data/site/details/*.json"],
   },
   // What the stores are made from is read only while building.
-  outputFileTracingExcludes: {"/*": ["./.cache/**", "./data/*-us.json", "./data/provenance/**", "./data/tract-centroids/**"]},
+  outputFileTracingExcludes: {"/*": ["./.cache/**", "./data/*-us.json", "./data/provenance/**", "./data/tract-centroids/**", "./data/tract-areas.json"]},
   async rewrites() {
     // Every store page has a Markdown copy at the same address plus ".md".
     return [
       {source: "/stores/:slug([a-z0-9-]+)\\.md", destination: "/md/stores/:slug"},
+      // A photo's name is for people and image search. The number at its end is the file (lib/store-photo.ts).
+      {source: "/photos/:size(large|small)/:name([a-z0-9-]+)-:cid(\\d+).webp", destination: `${PHOTO_HOST}/:size/:cid.webp`},
     ];
   },
   async redirects() {
@@ -77,6 +80,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      // Without this Vercel fetches a photo from its store again for every visitor.
+      { source: "/photos/:path*", headers: [{ key: "x-vercel-enable-rewrite-caching", value: "1" }] },
     ];
   },
 };

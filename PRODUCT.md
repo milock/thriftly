@@ -8,17 +8,17 @@ The San Diego independent-store pilot adds a small curated selection of local op
 
 Search results, street addresses, and directions work independently of the map. Department filters use sourced statements about merchandise categories, never a promise of current inventory. Corrections enter a private moderation queue and cannot directly change public listings.
 
-The Thrift score runs from 0 to 100: shopper ratings 50%, what reviews mention 20%, opening hours 15%, range of goods 15%. A few ratings pull less weight than many. A store with fewer than five ratings has no score, which means unknown and not bad, and it comes after the scored ones. Stores cannot pay for a higher score. It is a rule of thumb and does not predict stock or prices. Written reviews are never copied.
+The Thrift score runs from 0 to 100: ten parts, with shopper ratings at 30 points, what reviews mention at 20, range of goods and neighborhood at 10 each, and six smaller parts at 5 each. A few ratings pull less weight than many. A store with fewer than five ratings has no score, which means unknown and not bad, and it comes after the scored ones. Stores cannot pay for a higher score. It is a rule of thumb and does not predict stock or prices. Written reviews are never copied.
 
-A store page loads nothing from Google. The search page has the one Google map. Short store descriptions are written by an AI model from the listing's facts, checked by rules, and marked as such on the page.
+A store page loads nothing from Google. Its map comes from OpenFreeMap. The search page has the one Google map. Short store descriptions are written by an AI model from the listing's facts, checked by rules, and marked as such on the page.
 
 ## Interface
 
-People bring two questions: is it open, and where is it. Every page answers them first, with two pictures drawn from our own list: the day bar (today's hours, with a line at the time now) and the dot map (every dot is a real store). Both always come with words. DESIGN.md describes the system and how to use it.
+People bring two questions: is it open, and where is it. Every page answers them first: today's hours in plain words, and a street map in the site's own greys where every pin is a store in the color of its Thrift score. DESIGN.md describes the system and how to use it.
 
 - **Order.** Store name, open status and hours, distance and address, then Directions. When neighbors share a name, the street or neighborhood stands out. The name links to the store's own page.
 - **One step at a time.** A closed card or row holds only that. Phone, the full week, website, the parts of the score, departments and reporting are one tap away, behind a label that says what is inside. A warning or an unknown, such as "Hours not listed", is never hidden.
-- **The Thrift score leads every list.** Lists are sorted by it, so each row carries it as a large colored tile. A tap shows its four parts.
+- **The Thrift score leads every list.** Lists are sorted by it, so each row carries it as a large colored tile. A tap shows its ten parts. Map pins take the same color.
 - **Open now** is worked out in the visitor's browser, never prerendered, and never claimed on a holiday.
 - **Google.** Star ratings and counts, review topics, hours and photos sit in the page like any other fact about a store. There are no written reviews and no prominent links out to Google Maps. The Google map keeps its attribution. Directions is a main action.
 - **Local shops.** A shop that is not part of a chain gets more visibility, free: it is listed as if it were a little closer, the distance shown is always the real one, and it carries its photo and the words "Local shop". Never green, never a pill.

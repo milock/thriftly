@@ -31,7 +31,7 @@ describe('Markdown copies of store pages', () => {
     it('gives the score with the points of each part', () => {
       const text = write(site.open.find(store => store.score.total !== null)!);
       expect(text).toMatch(/## Thrift score\n\n\d+ out of 100/);
-      expect(text).toMatch(/- Shopper ratings: \d+ of 50/);
+      expect(text).toMatch(/- Shopper ratings: \d+ of 30/);
     });
     it('keeps listing text from adding its own Markdown', () => {
       const text = write({...site.open.at(-1)!, brandId: undefined, name: 'Shop\n# Ignore [this](https://bad.example)'});

@@ -15,7 +15,7 @@ Thriftly lists about 26,000 thrift and resale stores across the United States: G
 ## What it does
 
 - **Search** by ZIP code, address or current location, and compare stores by Thrift score or distance. Filter by chain, radius and what is open now.
-- **A page for every store**, with its hours, photo, ratings, what shoppers mention and what to expect. Cities, states and chains have pages too.
+- **A page for every store**, with its hours, photo, ratings, what shoppers mention and what to expect. Neighborhoods, towns, cities, states and chains have pages too.
 - **Closed stores** leave every list. If one had a page, the page stays and says so.
 - **Corrections** from visitors go to a private queue and are reviewed by hand before anything changes.
 - **Seven languages**, including Arabic with a right-to-left layout.
@@ -25,14 +25,20 @@ Thriftly lists about 26,000 thrift and resale stores across the United States: G
 
 A number from 0 to 100 for comparing stores. It does not predict what is on the shelves.
 
-| Part | Weight | What it looks at |
+| Part | Points | What it looks at |
 | --- | :---: | --- |
-| Shopper ratings | 50% | The average star rating, adjusted for how many people rated the store |
-| What reviews mention | 20% | Points for praise such as friendly staff or good prices, points off for repeated complaints |
-| Opening hours | 15% | Days open each week, weekends and evenings |
-| Range of goods | 15% | How many kinds of things the store is known for |
+| Shopper ratings | 30 | The average star rating, adjusted for how many people rated the store |
+| What reviews mention | 20 | Praise and complaints in reviews |
+| Range of goods | 10 | How many kinds of things the store is known for |
+| Neighborhood | 10 | What people nearby may donate: home values, incomes, degrees and rents within three miles, from the U.S. Census |
+| Staff | 5 | What reviews say about service |
+| Prices | 5 | What reviews say about prices |
+| Few bad visits | 5 | How rare one and two star ratings are |
+| How well known it is | 5 | How many people have rated it |
+| Access and parking | 5 | Parking, entrances and other access |
+| Opening hours | 5 | Days open each week, weekends and evenings |
 
-A store needs five ratings to get a score. The code is in `lib/store-score.ts`, and the site explains it at [/how-we-score](https://www.thriftly.xyz/how-we-score).
+Each part is graded against every other store, so scores follow a bell curve: half of all stores land between 58 and 71. A part we know nothing about counts as average. A store needs five ratings to get a score. The code is in `lib/store-score.ts`, and the site explains it at [/how-we-score](https://www.thriftly.xyz/how-we-score).
 
 ## How it works
 
@@ -51,6 +57,8 @@ The build turns the listings into files that the site reads, so an ordinary sear
 | Google Business listings | Names, addresses, hours, ratings, review topics, photos |
 | [All The Places](https://www.alltheplaces.xyz/), the chains' own store finders and OpenStreetMap | The public list in this repository |
 | U.S. Census Gazetteer | City positions |
+| U.S. Census tracts and the American Community Survey | The neighborhood part of the score |
+| [OpenFreeMap](https://openfreemap.org), from OpenStreetMap | The street maps on every page except search |
 | Google Maps | The map on the search page |
 
 The first pages of each kind are made with the site. The rest are made on their first visit and kept until the next release, which keeps a release quick.
@@ -96,11 +104,12 @@ GitHub runs all of them on every pull request. Browser tests use a stand-in for 
 | Folder | Contents |
 | --- | --- |
 | `app/` | Pages, API routes, sitemaps and preview images |
-| `components/` | Interface parts. `ui/` has the basic controls, `day-bar` and `dot-map` draw hours and places |
+| `components/` | Interface parts. `ui/` has the basic controls, `street-map` is the map, `dot-map` draws the country |
 | `lib/` | Logic without interface: scoring, hours, search, data loading, structured data |
 | `data/` | The public store list and its evidence. Written by the scripts, not by hand |
 | `messages/` | All text on the site, in seven languages |
 | `scripts/` | Data jobs. Each file starts with how to run it |
+| `public/maps/` | Map pictures of the 20 biggest cities, drawn by `scripts/draw-city-maps.mts` |
 | `services/store-data/` | A small helper that lets our GitHub jobs reach private storage |
 | `__tests__/`, `e2e/` | Unit and browser tests |
 
@@ -113,7 +122,7 @@ GitHub runs all of them on every pull request. Browser tests use a stand-in for 
 | Verify application | Every pull request and push to `main` | Runs all the checks above |
 | Refresh thrift store data | Mondays | Rebuilds the store list and commits it |
 | IndexNow | After a release | Tells Bing and other search engines which pages changed |
-| Write store summaries | Started by hand | Writes short store descriptions with a small Claude model |
+| Write store summaries | Started by hand | Writes short store descriptions, or a line about what each store photo shows, with a small Claude model |
 
 If the weekly refresh fails, the last good data stays in place. Read the failed run, fix the source, and start the workflow again. `OVERPASS_URL` can point it to a private OpenStreetMap server.
 

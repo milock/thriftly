@@ -1,43 +1,32 @@
-import { useTranslations } from "next-intl";
-import { CountryMap } from "@/components/dot-map";
-import { Link } from "@/i18n/navigation";
-import { COUNTRY, projectCountry } from "@/lib/dot-map";
-import type { Store } from "@/lib/types";
+import { CountryFrame } from "@/components/dot-map/country-frame";
+import { COUNTRY, dotPath, projectCountry, spread, thin, type Point } from "@/lib/dot-map";
+import { shownScore } from "@/lib/score-view";
+import type { ScoredStore } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import type { HomeCity } from "./home-cities";
+import { CountryLight } from "./home-country-light";
 
-/** Which way a name leaves its city: out to sea or over the emptiest ground nearby. */
-const SIDE = {
-  left: "-translate-x-full -translate-y-1/2 pe-4",
-  right: "-translate-y-1/2 ps-4",
-  above: "-translate-x-1/2 -translate-y-full pb-3",
-  below: "-translate-x-1/2 pt-3",
-  /** To the right, past the stores of the Central Valley. */
-  inland: "-translate-y-1/2 ps-10",
-} as const;
-/** The insets lose their rules, which look like empty fields next to the search, and where there is room the letters move down to their dots. */
-const INSETS = "[&_svg~span]:border-transparent lg:[&_svg~span>span]:top-[10%] lg:[&_svg~span>span]:bottom-auto";
-export type Side = keyof typeof SIDE;
+/** About one dot's width on a desktop map, and how far a dot may move so that a big city keeps its shape. */
+const GAP = 6.5, REACH = 12;
 
 /**
- * The picture of the page. On a wide map the cities listed below are named where they are.
- * Those names are shortcuts for the pointer: the list has the same links for everyone else.
+ * The picture of the page: a dot wherever there is a store, which makes the shape of the
+ * country. Light passes over it now and then, and shows each store's Thrift score color.
  */
-export function HomeCountry({ stores, cities, label, className }: { stores: readonly Store[]; cities: readonly HomeCity[]; label: string; className?: string }) {
-  const t = useTranslations("ui");
+export function HomeCountry({ stores, cities, label, className }: { stores: readonly ScoredStore[]; cities: readonly HomeCity[]; label: string; className?: string }) {
+  const scores = new Map<Point, number | null>();
+  for (const { location, score } of stores) { const at = projectCountry(location); if (at) scores.set(at, shownScore(score)); }
+  const kept = thin([...scores.keys()], GAP);
+  const dots = spread(kept, GAP, { ...COUNTRY, margin: 6 }, { reach: REACH })
+    .map(([x, y], i) => ({ x: Math.round(x), y: Math.round(y), score: scores.get(kept[i]) ?? null }))
+    // The order dotPath puts them in, so one letter for each dot is enough to say its score.
+    .sort((a, b) => a.x - b.x || a.y - b.y);
+  const d = dotPath(dots.map(({ x, y }): Point => [x, y]));
+  const levels = dots.map(({ score }) => score === null ? "." : String.fromCharCode(65 + Math.min(25, Math.max(0, Math.round((score - 40) / 2))))).join("");
   return (
-    <div className={cn("@container relative", INSETS, className)}>
-      <CountryMap stores={stores} label={label} />
-      <div aria-hidden dir="ltr" className="pointer-events-none absolute inset-x-0 top-0 hidden @2xl:block" style={{ aspectRatio: `${COUNTRY.width} / ${COUNTRY.height}` }}>
-        {cities.map(({ slug, name, stores, location, side }) => {
-          const at = projectCountry(location);
-          return at && (
-            <Link key={slug} href={`/thrift-stores/${slug}`} prefetch={false} tabIndex={-1} title={t("mapStores", { n: stores.length, count: stores.length })}
-              className={cn("map-halo pointer-events-auto absolute flex min-h-6 items-center text-sm leading-none font-medium whitespace-nowrap underline-offset-4 [--surface:var(--background)] hover:underline", SIDE[side])}
-              style={{ left: `${at[0] / COUNTRY.width * 100}%`, top: `${at[1] / COUNTRY.height * 100}%` }}>{name}</Link>
-          );
-        })}
-      </div>
+    <div className={cn("@container relative [&_svg~span]:hidden [&_svg]:[--dot-width:clamp(1.6px,0.3cqi,3.2px)]", className)}>
+      <CountryFrame label={label}><path data-country-dots className="stroke-dot/75" d={d} /></CountryFrame>
+      <CountryLight levels={levels} cities={cities.flatMap(({ slug, name, stores, location }) => { const at = projectCountry(location); return at ? [{ slug, name, count: stores.length, at }] : []; })} />
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function HubHero({ hub, brand, title, here, states }: { hub: string; bran
   const label = brand ? t("mapBrand", { count, brand: brand.name }) : t("mapAll", { count });
   const near = <NearMe hub={hub} variant={brand ? "brand" : "outline"}>{brand ? t("nearMe", { brand: brand.name }) : t("nearMeAll")}</NearMe>;
   const small = stores.length <= EVERY_STORE;
-  const finder = !small && <Finder hub={hub} states={states} label={t(brand ? "findOr" : "findCity")} placeholder={t("findPlaceholder")} stateHref={hub === "goodwill" ? "page" : "group"} />;
+  const finder = !small && <Finder hub={hub} states={states} label={t(brand ? "findOr" : "findCity")} placeholder={t("findPlaceholder")} stateHref={hub === "goodwill" || !brand ? "page" : "group"} />;
   return (
     <>
       <Crumbs steps={[["/", p("home")]]} here={here} />

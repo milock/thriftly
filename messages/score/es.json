@@ -17,5 +17,13 @@
   "limits3": "Una tienda con menos de cinco valoraciones no tiene puntuación. Eso no significa que sea mala.",
   "sourceTitle": "De dónde viene la información",
   "sourceBody": "Las valoraciones, los temas de las reseñas, los horarios y los tipos de tienda vienen de la ficha de cada tienda en Google, actualizada el {date}.",
-  "code": "Ver el código de la puntuación"
+  "code": "Ver el código de la puntuación",
+  "areaBody": "Valor de las viviendas, ingresos, estudios universitarios y alquileres en un radio de tres millas, según la Oficina del Censo. En las zonas con más recursos se suelen donar mejores cosas.",
+  "staffBody": "Con qué frecuencia las reseñas elogian o critican a quienes trabajan allí.",
+  "pricesBody": "Con qué frecuencia las reseñas mencionan buenas ofertas o precios altos.",
+  "steadyBody": "Qué tan pocas veces recibe una o dos estrellas.",
+  "popularBody": "Cuántas personas la han valorado.",
+  "accessBody": "Si la entrada y el estacionamiento son accesibles en silla de ruedas.",
+  "curve": "Cada parte se compara con todas las demás tiendas del país, así que la mayoría queda en el medio y pocas llegan a lo más alto.",
+  "sourceArea": "Las cifras del vecindario son de la Oficina del Censo de EE. UU. Los nombres de los vecindarios vienen de las fichas de las tiendas y de <link>mapas abiertos</link>."
 }

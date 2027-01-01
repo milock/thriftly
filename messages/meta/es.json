@@ -74,26 +74,13 @@
     "shops": "tiendas independientes"
   },
   "store": {
-    "titleHoursPhone": [
-      "{store} en {place}: horario, teléfono y cómo llegar",
-      "{store} en {place}: horario y teléfono",
-      "{store} en {place}: horario",
-      "{store} en {place}"
-    ],
-    "titleHours": [
-      "{store} en {place}: horario y cómo llegar",
-      "{store} en {place}: horario",
-      "{store} en {place}"
-    ],
-    "titlePhone": [
-      "{store} en {place}: teléfono y cómo llegar",
-      "{store} en {place}: teléfono",
-      "{store} en {place}"
-    ],
-    "titlePlain": [
-      "{store} en {place}: cómo llegar",
-      "{store} en {place}"
-    ],
+    "inPlace": "{store} en {place}",
+    "atStreet": "{store}, {street}, {place}",
+    "title": "{base}: {facts}",
+    "titleStreet": "{base}: {facts} · {street}",
+    "reviewsHours": "reseñas y horario",
+    "reviews": "reseñas",
+    "hoursOnly": "horario",
     "where": "{store}, {address}.",
     "hours": "Horario habitual: {hours}.",
     "hoursDaily": "Horario de cada día.",
@@ -113,6 +100,31 @@
     "within": "{count, plural, one {# tienda} other {# tiendas}} a menos de {radius, number} millas",
     "usualHours": "Horario habitual",
     "closedForGood": "Cerrada definitivamente",
-    "closedForNow": "Cerrada temporalmente"
+    "closedForNow": "Cerrada temporalmente",
+    "town": "Tiendas de segunda mano en {place}"
+  },
+  "town": {
+    "title": [
+      "Tiendas de segunda mano en {place}: {count, number} locales y horarios",
+      "Tiendas de segunda mano en {place}: {count, number} locales",
+      "Tiendas de segunda mano en {place}"
+    ],
+    "description": "{count, plural, one {# tienda de segunda mano} other {# tiendas de segunda mano}} en {place}: {brands}."
+  },
+  "stateAll": {
+    "title": [
+      "Tiendas de segunda mano en {state}: {count, number} locales por ciudad",
+      "Tiendas de segunda mano en {state}: {count, number} locales",
+      "Tiendas de segunda mano en {state}"
+    ],
+    "description": "{count, plural, one {# tienda de segunda mano} other {# tiendas de segunda mano}} en {state}: {brands}. Elige una ciudad."
+  },
+  "area": {
+    "title": [
+      "Mejores tiendas de segunda mano en {place}: {count, number} con reseñas",
+      "Mejores tiendas de segunda mano en {place}: {count, number}",
+      "Mejores tiendas de segunda mano en {place}"
+    ],
+    "description": "Las {count, number} tiendas de segunda mano en {place}, por puntuación Thrift: {names} encabezan la lista. Reseñas, horarios e indicaciones."
   }
 }

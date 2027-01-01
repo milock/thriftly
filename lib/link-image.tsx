@@ -3,7 +3,7 @@ import {join} from 'node:path';
 import type {ReactNode} from 'react';
 import {ImageResponse} from 'next/og';
 import {isLocale, type Locale} from '@/i18n/routing';
-import {position, weekScale} from '@/lib/day-bar';
+import {position, weekScale} from '@/lib/store-day';
 import {COUNTRY, dotPath, fitFrame, projectCountry, spread, thin, type Point} from '@/lib/dot-map';
 import {clockTime, parseHours, type Week} from '@/lib/hours';
 import {allBundledStores} from '@/lib/locate';
@@ -183,10 +183,10 @@ export function imageWords(page: SitePage, locale: Locale): {words: Part[]; colu
   if (page.kind === 'city' || page.kind === 'independent' || page.kind === 'state') {
     // The state's letters stay with the last word of the city.
     const place = page.kind === 'state' ? page.state.name : `${page.city.city},\u00a0${page.city.state}`;
-    const key = page.kind === 'city' ? page.brand ? 'cityBrand' : 'cityAll' : page.kind;
+    const key = page.kind === 'city' ? page.town ? 'town' : page.brand ? 'cityBrand' : 'cityAll' : page.kind === 'state' && !page.brand ? 'town' : page.kind;
     return {words: [
       ...heading(t(`share.${key}`, {place: '\u0001', brand: page.kind === 'city' ? unbroken(page.brand?.name ?? '') : ''}), place),
-      {text: page.kind === 'state' ? t('share.stores', {count}) : t('share.within', {count, radius: page.city.radiusMiles}), most: 38, least: 30, wrapped: 36, color: QUIET, space: 26},
+      {text: page.kind === 'state' || (page.kind === 'city' && page.town) ? t('share.stores', {count}) : t('share.within', {count, radius: page.city.radiusMiles}), most: 38, least: 30, wrapped: 36, color: QUIET, space: 26},
     ], column: 540};
   }
   return {words: [

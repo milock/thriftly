@@ -6,6 +6,7 @@ import {storeDetail} from '@/lib/locate';
 import {googleReviewsUrl} from '@/lib/review-profiles';
 import {scoreRows, shownScore} from '@/lib/score-view';
 import {SITE_URL} from '@/lib/seo';
+import {areaPlace} from '@/lib/store-name';
 import {starCounts, topTopics, visitFacts} from '@/lib/store-facts';
 import {hasStorePage, storeLabel, storeSlug} from '@/lib/store-link';
 import {MIN_RATINGS} from '@/lib/store-score';
@@ -39,6 +40,7 @@ export function storeMarkdown(store: ScoredStore, nearby: ScoredStore[]): string
     text && plain(text.summary),
     [
       `- Address: ${plain(address)}`,
+      store.neighborhood && `- Neighborhood: ${plain(areaPlace(store.neighborhood, store.locality ?? ''))}`,
       brand ? `- Chain: ${plain(brand.name)}` : store.local && '- Local shop, not part of a chain',
       store.category && `- Type: ${plain(store.category)}`,
       !gone && store.phone && `- Phone: ${formatPhone(store.phone)}`,

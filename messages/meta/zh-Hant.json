@@ -77,26 +77,13 @@
     "shops": "獨立小店"
   },
   "store": {
-    "titleHoursPhone": [
-      "{store}（{place}）：營業時間、電話與路線",
-      "{store}（{place}）：營業時間與電話",
-      "{store}（{place}）：營業時間",
-      "{store}（{place}）"
-    ],
-    "titleHours": [
-      "{store}（{place}）：營業時間與路線",
-      "{store}（{place}）：營業時間",
-      "{store}（{place}）"
-    ],
-    "titlePhone": [
-      "{store}（{place}）：電話與路線",
-      "{store}（{place}）：電話",
-      "{store}（{place}）"
-    ],
-    "titlePlain": [
-      "{store}（{place}）：路線",
-      "{store}（{place}）"
-    ],
+    "inPlace": "{store}（{place}）",
+    "atStreet": "{store}（{street}，{place}）",
+    "title": "{base}：{facts}",
+    "titleStreet": "{base}：{facts} · {street}",
+    "reviewsHours": "評價與營業時間",
+    "reviews": "評價",
+    "hoursOnly": "營業時間",
     "where": "{store}，{address}。",
     "hours": "平時營業時間：{hours}。",
     "hoursDaily": "列有每天的營業時間。",
@@ -116,6 +103,29 @@
     "within": "{radius, number} 英里內 {count, number} 家門市",
     "usualHours": "平時營業時間",
     "closedForGood": "已永久停業",
-    "closedForNow": "暫停營業"
+    "closedForNow": "暫停營業",
+    "town": "{place}二手店"
+  },
+  "town": {
+    "title": [
+      "{place}二手店：{count, number} 家商店的營業時間和路線",
+      "{place}二手店：{count, number} 家商店",
+      "{place}二手店"
+    ],
+    "description": "{place}有 {count, number} 家二手店：{brands}。"
+  },
+  "stateAll": {
+    "title": [
+      "{state}二手店：按城市查看 {count, number} 家商店",
+      "{state}二手店"
+    ],
+    "description": "{state}有 {count, number} 家二手店：{brands}。請選擇城市。"
+  },
+  "area": {
+    "title": [
+      "{place}最好的 {count, number} 家二手店：評價與營業時間",
+      "{place}最好的 {count, number} 家二手店"
+    ],
+    "description": "{place}的 {count, number} 家二手店，依 Thrift 評分排列，排在前面的是{names}。查看評價、營業時間和路線。"
   }
 }

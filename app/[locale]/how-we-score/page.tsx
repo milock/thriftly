@@ -38,9 +38,10 @@ export default async function MethodologyPage({params}: Props) {
   const updated = datasetGeneratedAt();
   const scored = allBundledStores().filter(store => store.score.total !== null);
   const spread = scoreSpread(scored.map(store => store.score.total!));
-  // The best known local shop with every part known.
-  const example = scored.filter(store => store.local && store.street && Object.values(store.score.parts).every(part => part !== null))
-    .reduce<(typeof scored)[number] | undefined>((best, store) => (store.reviewCount ?? 0) > (best?.reviewCount ?? 0) ? store : best, undefined);
+  // The best known local shop among those we know the most parts of.
+  const gaps = (store: (typeof scored)[number]) => Object.values(store.score.parts).filter(part => part === null).length;
+  const example = scored.filter(store => store.local && store.street)
+    .reduce<(typeof scored)[number] | undefined>((best, store) => !best || gaps(store) < gaps(best) || (gaps(store) === gaps(best) && (store.reviewCount ?? 0) > (best.reviewCount ?? 0)) ? store : best, undefined);
   const exampleHref = example && storeHref(example, locale);
 
   return (
@@ -86,6 +87,7 @@ export default async function MethodologyPage({params}: Props) {
         <section className={SECTION}>
           <div className="max-w-[60ch] space-y-3 type-body">
             <h2 className="type-section">{t('spreadTitle')}</h2>
+            <p>{t('curve')}</p>
             <p>{t('spreadBody', {low: number(spread.low), high: number(spread.high)})}</p>
           </div>
           <SpreadFigure spread={spread} label={t('spreadLabel')} half={t('spreadHalf')} number={number} />
@@ -102,6 +104,7 @@ export default async function MethodologyPage({params}: Props) {
           <h2 className="type-section">{t('sourceTitle')}</h2>
           <div className="max-w-[60ch] type-body">
             {updated && <p>{t('sourceBody', {date: new Intl.DateTimeFormat(locale, {dateStyle: 'long', timeZone: 'UTC', numberingSystem: digits}).format(new Date(updated))})}</p>}
+            <p className="mt-3">{t.rich('sourceArea', {link: chunks => <a href="https://www.openstreetmap.org/copyright" className="underline underline-offset-4">{chunks}</a>})}</p>
             <a href={CODE} className="mt-1 inline-flex min-h-11 items-center underline underline-offset-4">{t('code')}</a>
             <div className="mt-5"><Link href="/search" className={buttonVariants({variant: 'brand', size: 'lg'})}>{ui('launch')}</Link></div>
           </div>

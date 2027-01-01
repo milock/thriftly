@@ -24,7 +24,6 @@ import { centerOn, fitRadius, middleOf, moveInside, placeStores, shifted, toScre
 interface Props {
   center: LatLng;
   radiusMiles: number;
-  /** In the order of the list: the first is number 1. */
   stores: ScoredStore[];
   selectedId: string | null;
   onSelect: (id: string) => void;
@@ -339,7 +338,6 @@ function InteractiveMap({ center, radiusMiles, stores, selectedId, onSelect, onS
     <StorePanel
       ref={panel}
       store={selected}
-      number={selectedIndex + 1}
       local={local[selectedIndex]}
       low={beside || (docked && !!size && size.height < 400)}
       shared={stores.some(store => store.id !== selected.id && storeLabel(store) === storeLabel(selected))}
@@ -363,8 +361,8 @@ function InteractiveMap({ center, radiusMiles, stores, selectedId, onSelect, onS
       {stores.map((store, i) => {
         const active = store.id === selectedId;
         return (
-          <Pinned key={store.id} at={store.location} dx={active ? 0 : placed[i].dx} dy={active ? 0 : placed[i].dy} className={cn("focus-within:z-30", active ? "z-20" : !placed[i].numbered && "z-10")}>
-            <StoreMarker store={store} number={i + 1} placed={placed[i]} local={local[i]} now={now} selected={active} expanded={active && panelOpen} onPick={() => pick(store.id)} />
+          <Pinned key={store.id} at={store.location} dx={active ? 0 : placed[i].dx} dy={active ? 0 : placed[i].dy} className={cn("focus-within:z-30", active && "z-20")}>
+            <StoreMarker store={store} placed={placed[i]} local={local[i]} now={now} selected={active} expanded={active && panelOpen} onPick={() => pick(store.id)} />
           </Pinned>
         );
       })}
@@ -385,7 +383,7 @@ function InteractiveMap({ center, radiusMiles, stores, selectedId, onSelect, onS
       )}
     </>
   );
-  const key = <MapKey stores={stores} hasLocal={local.some(Boolean)} now={now} folded={docked} />;
+  const key = <MapKey stores={stores} now={now} folded={docked} />;
   const control = "grid size-11 place-items-center hover:bg-accent focus-visible:-outline-offset-2";
   const floating = cn(buttonVariants({ variant: "ghost" }), "surface-raised pointer-events-auto h-auto min-h-11 max-w-full rounded-full px-4 py-2 whitespace-normal hover:bg-accent");
 

@@ -2,9 +2,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatCount } from "@/lib/format";
 import type { LatLng, Store } from "@/lib/types";
-import type { Side } from "./home-country";
 
-export type HomeCity = { slug: string; name: string; state: string; stores: readonly Store[]; location: LatLng; side: Side };
+export type HomeCity = { slug: string; name: string; state: string; stores: readonly Store[]; location: LatLng };
 
 /** How many cities a phone lists. The rest are one tap away with all the others. */
 const ON_A_PHONE = 8;

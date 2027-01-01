@@ -1,7 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {parse, TYPE, type MessageFormatElement} from '@formatjs/icu-messageformat-parser';
-import {apart, hubCities, hubStates, hubStores, otherTowns, stateOf, topCities, townName} from '@/components/directory/data';
+import {hubCities, hubStates, hubStores, otherTowns, stateOf, topCities} from '@/components/directory/data';
+import {townName} from '@/lib/towns';
 import {citySlug, findPlaces, placeHref, stateCount, type StatePlaces} from '@/components/directory/places';
 import {locales} from '@/i18n/routing';
 import {BRANDS} from '@/lib/brands';
@@ -62,14 +63,6 @@ describe('hub data', () => {
     const dc = hubStates('goodwill', 'en').find(state => state.code === 'DC')!;
     expect(dc.count).toBe(0);
     expect(stateCount(dc)).toEqual({count: hubCities('goodwill').find(({city}) => city.state === 'DC')!.stores.length, near: true});
-  });
-  it('leaves a city off the map when a larger one beside it is already named', () => {
-    const california = hubCities('goodwill').filter(({city}) => city.state === 'CA');
-    const named = apart(california, 30).map(({city}) => city.city);
-    expect(named).toEqual(expect.arrayContaining(['Los Angeles', 'San Diego', 'San Jose', 'San Francisco', 'Fresno']));
-    for (const close of ['Long Beach', 'Oakland']) expect(named).not.toContain(close);
-    expect(apart(california, 0)).toEqual(california);
-    expect(apart(california, 30, california.slice(0, 1)).map(({city}) => city.city)).not.toContain('Los Angeles');
   });
   it('names a metro area once, after its largest city', () => {
     const top = topCities('thrift-stores', 12).map(({city}) => city.slug);

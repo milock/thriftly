@@ -93,9 +93,9 @@ function Rows({ stores, arriving, fadeOpened, selectedId, openIds, isLocal, onPi
     <>
     <h2 className="sr-only">{t("storesHeading")}</h2>
     <ul className={cn("divide-y", arriving && "animate-in fade-in-0 duration-base ease-out")}>
-      {shown.map((store, i) => (
+      {shown.map(store => (
         <li key={store.id}>
-          <StoreCard store={store} number={i + 1} fade={fadeOpened} place={places.get(store.id)} region={region} local={isLocal(store)} selected={store.id === selectedId} open={openIds.includes(store.id)} onPick={() => onPick(store.id)} onToggle={() => onToggle(store.id)} />
+          <StoreCard store={store} fade={fadeOpened} place={places.get(store.id)} region={region} local={isLocal(store)} selected={store.id === selectedId} open={openIds.includes(store.id)} onPick={() => onPick(store.id)} onToggle={() => onToggle(store.id)} />
         </li>
       ))}
     </ul>

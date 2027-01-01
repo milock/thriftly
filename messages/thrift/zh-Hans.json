@@ -42,5 +42,12 @@
   "source": "本页信息来自该店的 Google 商家资料，核对日期：{date}。",
   "ai": "AI wrote the descriptions from that listing.",
   "unlisted": "上次核对时未能确认此店是否仍在营业。出发前请先致电。",
-  "photoAlt": "{store}, {street}"
+  "photoAlt": "{store}的照片，{place}",
+  "part_area": "周边社区",
+  "part_staff": "店员",
+  "part_prices": "价格",
+  "part_steady": "低分少",
+  "part_popular": "评分数量",
+  "part_access": "无障碍与停车",
+  "pins": "Thrift 评分"
 }

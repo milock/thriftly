@@ -19,6 +19,10 @@ on:
       also:
         description: Listing numbers (cid) to include whatever the spread picks, with commas
         default: ""
+      photos:
+        description: Describe the store photos instead of writing summaries
+        type: boolean
+        default: false
       batch:
         description: Half price, but can take up to a day (start again to collect)
         type: boolean
@@ -46,9 +50,19 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Get listings from private storage
         run: node scripts/listing-storage.mjs pull
+      - name: Describe photos
+        if: inputs.photos
+        run: node --import tsx scripts/describe-photos.ts --limit "$LIMIT" --max-usd "$MAX_USD" --show $MODE
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LIMIT: ${{ inputs.limit || '50' }}
+          MAX_USD: ${{ inputs.max_usd || '1' }}
+          MODE: ${{ inputs.batch && '--batch --wait-minutes 300' || '' }}
       - name: Build the store database
+        if: ${{ !inputs.photos }}
         run: node --import tsx scripts/build-store-database.ts --in us,us-goodwill,looked-up
       - name: Write summaries
+        if: ${{ !inputs.photos }}
         run: node --import tsx scripts/enrich-stores.ts --in .cache/dataforseo/database/stores.json --out .cache/dataforseo/summaries.json --limit "$LIMIT" --max-usd "$MAX_USD" --also "$ALSO" --show $MODE
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -3,7 +3,6 @@
 import { ArrowRight, LocateFixed, Map as MapIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type ReactNode, type SyntheticEvent } from "react";
-import { flushSync } from "react-dom";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { haversineMiles } from "@/lib/distance";
@@ -16,6 +15,7 @@ import type { LatLng } from "@/lib/types";
 import { useCurrentMinute } from "@/lib/use-current-minute";
 import { cn } from "@/lib/utils";
 import { CityStoreRow, ROWS } from "./city-row";
+import { StreetMap, type MapStore } from "@/components/street-map";
 import type { CityRow } from "./rows";
 
 type Filter = "all" | "open" | "sunday";
@@ -30,15 +30,13 @@ const round = (degrees: number) => Math.round(degrees * 1000) / 1000;
  * The stores of a city and the map beside them. The counts above the list answer the
  * question that brought the visitor, and tapping one shows which stores it means.
  *
- * The map is drawn on the server and passed in, so its layout code stays off the page.
- * Rows and markers find each other through data attributes instead of React state.
+ * The row under the pointer has its pin pointed out, and a filter takes pins away too.
  */
-export function CityList({ rows, city, brand, map, search, heading, total, children }: {
+export function CityList({ rows, city, brand, search, heading, total, children }: {
   rows: CityRow[];
   city: string;
   /** On a page about one brand its name is not repeated on every row. */
   brand?: string;
-  map: ReactNode;
   /** The search page with this city and these brands. */
   search: string;
   heading: string;
@@ -56,6 +54,7 @@ export function CityList({ rows, city, brand, map, search, heading, total, child
   const [me, setMe] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<"idle" | "asking" | "failed">("idle");
   const [mapShown, setMapShown] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
 
   const known = rows.filter(row => row.hours);
@@ -64,7 +63,8 @@ export function CityList({ rows, city, brand, map, search, heading, total, child
   const by = filter === "open" && holiday ? "all" : filter;
   const matching = rows.filter(row => matches(row, by));
   // With nothing open, an empty list helps nobody. The stores with hours stay and say when they open.
-  const shown = new Set((matching.length ? matching : known).map(row => row.id));
+  const visible = (matching.length ? matching : known).map(row => row.id).join(" ");
+  const shown = new Set(visible.split(" "));
   const ordered = useMemo(() => {
     if (!me) return rows;
     const away = rows.map(row => ({ ...row, miles: haversineMiles(me, row.at) })).sort((a, b) => a.miles - b.miles);
@@ -110,30 +110,16 @@ export function CityList({ rows, city, brand, map, search, heading, total, child
   const keepOpen = useCallback(() => save({ open: [...area.current!.querySelectorAll("li[data-store-id]:has(details[open])")].map(row => row.getAttribute("data-store-id")!) }), [save]);
   const choose = (next: Filter) => { settle(); setFilter(next); save({ filter: next }); };
 
-  // The map follows the filter: a store that is not in the list right now steps back.
-  const visible = [...shown].join(" ");
-  useEffect(() => {
-    const ids = new Set(visible.split(" "));
-    for (const pin of area.current!.querySelectorAll("[data-map] .map-pin")) pin.toggleAttribute("data-dim", !ids.has(pin.getAttribute("data-map-marker")!));
-  }, [visible]);
+  const pins = useMemo(() => rows.map((row): MapStore => ({ id: row.id, at: row.at, name: row.name, place: row.street, href: row.page, score: row.score, hours: row.hours, zone: row.zone })), [rows]);
 
   const click = (event: SyntheticEvent) => {
     const on = event.target as Element;
-    // A faded marker still leads to its store: the filter that hides the row gives way first.
-    const id = on.closest("[data-map-marker]")?.getAttribute("data-map-marker");
-    if (id && !shown.has(id)) flushSync(() => choose("all"));
     // Details fade in when somebody opens them, not when they arrive open or their row moves.
     on.closest("summary")?.parentElement?.setAttribute("data-fade", "");
   };
 
-  /** Marks a store in both places while the pointer or the keyboard is on either of them. */
-  const point = (on: EventTarget | null) => {
-    const store = on instanceof Element ? on.closest("[data-map-marker], li[data-store-id]") : null;
-    const id = store?.getAttribute("data-map-marker") ?? store?.getAttribute("data-store-id");
-    for (const old of area.current!.querySelectorAll("[data-active]")) old.removeAttribute("data-active");
-    if (!id) return;
-    for (const match of area.current!.querySelectorAll(`[data-map-marker="${CSS.escape(id)}"], li[data-store-id="${CSS.escape(id)}"]`)) match.setAttribute("data-active", "");
-  };
+  /** The store whose row has the pointer or the keyboard. Its pin on the map grows. */
+  const point = (on: EventTarget | null) => setActive(on instanceof Element ? on.closest("li[data-store-id]")?.getAttribute("data-store-id") ?? null : null);
 
   function locate() {
     if (locating === "asking") return;
@@ -168,7 +154,7 @@ export function CityList({ rows, city, brand, map, search, heading, total, child
   return (
     <div ref={area} onPointerOver={event => point(event.target)} onPointerLeave={() => point(null)} onFocus={event => point(event.target)} onBlur={(event: FocusEvent) => point(event.relatedTarget)}
       onClick={click} onAnimationEnd={event => (event.target as Element).parentElement?.removeAttribute("data-fade")}
-      className="mt-4 grid grid-cols-1 items-start gap-x-10 sm:mt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_minmax(0,27.5rem)] xl:gap-x-12 [&[data-settled]_.day-bar-left]:animate-none!">
+      className="mt-4 grid grid-cols-1 items-start gap-x-10 sm:mt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:grid-rows-[auto_1fr] xl:grid-cols-[minmax(0,1fr)_minmax(0,27.5rem)] xl:gap-x-12">
       <h2 className="sr-only">{heading}</h2>
       {several && (
         <div className="min-w-0 border-b border-border pb-3 max-lg:order-first">
@@ -195,7 +181,7 @@ export function CityList({ rows, city, brand, map, search, heading, total, child
             <div className="contents sm:flex sm:shrink-0 sm:gap-5">
               <button type="button" aria-pressed={!!me} aria-disabled={locating === "asking"} onClick={locate} className={cn(buttonVariants({ variant: me ? "outline" : "brand" }), "aria-disabled:opacity-60 max-sm:h-auto max-sm:min-h-11 max-sm:max-w-full max-sm:grow max-sm:py-2 max-sm:whitespace-normal sm:hidden", me && "border-foreground")}>{locateLabel}</button>
               <button type="button" aria-pressed={!!me} aria-disabled={locating === "asking"} onClick={locate} className={cn(textButton, "max-sm:hidden [&_svg]:size-4")}>{locateLabel}</button>
-              <button type="button" aria-expanded={mapShown} aria-controls="city-map" onClick={() => { setMapShown(!mapShown); save({ map: !mapShown }); }} className={cn(buttonVariants({ variant: "outline" }), "max-sm:grow sm:h-9 lg:hidden")}><MapIcon aria-hidden />{t(mapShown ? "hideDotMap" : "showDotMap")}</button>
+              <button type="button" aria-expanded={mapShown} aria-controls="city-map" onClick={() => { setMapShown(!mapShown); save({ map: !mapShown }); }} className={cn(buttonVariants({ variant: "outline" }), "max-sm:grow sm:h-9 lg:hidden")}><MapIcon aria-hidden />{t(mapShown ? "hideMap" : "showMap")}</button>
             </div>
           </div>
         </div>
@@ -208,9 +194,8 @@ export function CityList({ rows, city, brand, map, search, heading, total, child
         {several && <p className="type-support mt-4 text-muted-foreground sm:hidden">{!noneOpen && leftOut ? `${leftOut}${gap}` : ""}{order}</p>}
         {children}
       </div>
-      <div id="city-map" data-map className={cn("max-lg:py-4 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1", several && "max-lg:order-first", several && !mapShown && "max-lg:hidden",
-        "[&_.map-pin[data-active]]:z-10 [&_.map-pin[data-active]]:border-foreground [&_.map-pin[data-active]]:bg-foreground [&_.map-pin[data-active]]:text-background [&_.map-pin[data-dim]:not([data-active])]:opacity-25")}>
-        {map}
+      <div id="city-map" className={cn("max-lg:py-4 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1", several && "max-lg:order-first", several && !mapShown && "max-lg:hidden")}>
+        <StreetMap stores={pins} label={t("mapLabel", { count: rows.length, city })} active={active} visible={visible} className="h-[min(26rem,60dvh)] lg:h-[min(34rem,calc(100dvh-10rem))]" />
         <Link href={search} className={cn(buttonVariants({ variant: "outline" }), "mt-3 w-full")}>{t("streetMap")}<ArrowRight aria-hidden className="rtl:rotate-180" /></Link>
       </div>
     </div>

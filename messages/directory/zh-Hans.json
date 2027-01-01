@@ -76,7 +76,6 @@
   "mapAll": "美国各地的 {count} 家二手商店，每个圆点代表一家",
   "mapOthers": "浅色圆点是其他二手商店。",
   "mapState": "{place}及周边的 {n, plural, other {{count} 家 Goodwill 门店}}",
-  "cityOnMap": "{city}，{n, plural, other {{count} 家门店}}",
   "pickState": "选择一个州",
   "countNear": "附近 {count} 家",
   "topCities": "门店最多的城市",
@@ -101,5 +100,17 @@
   "factSells": "销售商品",
   "factHours": "工作日通常营业时间",
   "factOutlets": "清仓店",
-  "findClear": "清除"
+  "findClear": "清除",
+  "townIntro": "{place}有 {count, number} 家二手店。",
+  "moreIn": "{place}的另外 {count, number} 家商店",
+  "allIn": "{place}的所有二手店",
+  "stateAllLead": "{towns, number} 个城镇，共 {count, number} 家商店。",
+  "townsIn": "另外 {count, number} 个城镇",
+  "smallTowns": "小城镇的 {count, number} 家商店",
+  "mapAllIn": "{place}的 {count} 家二手店，每家一个点",
+  "nearStatesAll": "附近的州",
+  "areaTitle": "{place}最好的二手店",
+  "areaIntro": "{place}有 {count, number} 家二手店，按 Thrift 评分从高到低排列。",
+  "areasTitle": "{place}各社区",
+  "areasMore": "另外 {count, number} 个社区"
 }

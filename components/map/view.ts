@@ -49,35 +49,23 @@ export const centerOn = (place: LatLng, zoom: number, covered: number): Camera =
 export const middleOf = (camera: Camera, covered: number): LatLng => covered ? shifted(camera, 0, covered / 2).center : camera.center;
 
 export type Placed = {
-  /** Shows its number. A store without room for one is a dot until the person zooms in. */
-  numbered: boolean;
-  /** How far a dot steps aside, in px, so that none is hidden. */
+  /** How far a pin steps aside, in px, so that none is hidden. */
   dx: number; dy: number;
   /** Side of the square that answers a tap, in px. */
   hit: number;
 };
-export const MARKER = 28;
-/** Between two numbers, and between a dot and its neighbors. */
-const NUMBER_GAP = 31, DOT_GAP = 21, DOT_REACH = 22;
+/** Between two pins, and the furthest one moves to get it. */
+const GAP = 17, REACH = 14;
 
 /**
- * Crowded ground. Stores take numbers in the order of the list, as long as no two numbers
- * touch. The rest become dots around them. `points` are world pixels at one zoom, so the
- * answer holds while the map moves and changes only with the zoom.
+ * Crowded ground: pins that would cover each other step apart. `points` are world pixels at
+ * one zoom, so the answer holds while the map moves and changes only with the zoom.
  */
 export function placeStores(points: readonly Point[]): Placed[] {
-  const numbers: Point[] = [], numbered = points.map(point => {
-    const clear = numbers.every(other => Math.hypot(other[0] - point[0], other[1] - point[1]) >= NUMBER_GAP);
-    if (clear) numbers.push(point);
-    return clear;
-  });
-  const rest = points.filter((_, i) => !numbered[i]);
-  const moved = spread(rest, DOT_GAP, undefined, { clear: numbers, clearGap: DOT_GAP, reach: DOT_REACH });
-  let next = 0;
-  const at = points.map((point, i) => numbered[i] ? point : moved[next++]);
+  const at = spread(points, GAP, undefined, { clear: [], clearGap: GAP, reach: REACH });
   return at.map(([x, y], i) => {
     const nearest = at.reduce((least, other, j) => j === i ? least : Math.min(least, Math.max(Math.abs(other[0] - x), Math.abs(other[1] - y))), 44);
-    return { numbered: numbered[i], dx: Math.round(x - points[i][0]), dy: Math.round(y - points[i][1]), hit: Math.round(Math.max(numbered[i] ? MARKER : 24, nearest)) };
+    return { dx: Math.round(x - points[i][0]), dy: Math.round(y - points[i][1]), hit: Math.round(Math.max(24, nearest)) };
   });
 }
 

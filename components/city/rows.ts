@@ -3,6 +3,7 @@ import {formatSourceDate, safeWebsiteUrl} from '@/lib/format';
 import {parseHours} from '@/lib/hours';
 import {evidenceForStore} from '@/lib/store-evidence';
 import {storeHref, storeLabel} from '@/lib/store-link';
+import {storeWhere} from '@/lib/store-name';
 import {storePhoto} from '@/lib/store-photo';
 import type {LatLng, ScoredStore, StoreScore} from '@/lib/types';
 import evidenceTranslations from '@/data/store-evidence-translations.json';
@@ -15,7 +16,7 @@ export type RowFact = {id: string; field: string; department: boolean; text?: st
 
 export type CityRow = {
   id: string;
-  /** Matches the marker on the map. It stays with the store when the list is filtered or sorted. */
+  /** Its place by score. It stays with the store when the list is filtered or sorted. */
   number: number;
   name: string;
   /** The chain has several stores here, so the street tells them apart and leads. */
@@ -23,6 +24,8 @@ export type CityRow = {
   street?: string;
   place?: string;
   region?: string;
+  /** "Park Slope, Brooklyn, NY", for the photo's description. */
+  where: string;
   zip?: string;
   outlet: boolean;
   local: boolean;
@@ -64,7 +67,7 @@ export function cityRows(stores: readonly ScoredStore[], locale: string): CityRo
     return {
       id: store.id, number: i + 1, name: names[i],
       streetLeads: !!store.street && !!brand && chains.get(brand)! > 1,
-      street: store.street, place: store.locality, region: store.region, zip: store.zip,
+      street: store.street, place: store.locality, region: store.region, where: storeWhere(store), zip: store.zip,
       // Most outlets say so in their name.
       outlet: store.facilityType === 'outlet' && !/outlet/i.test(names[i]),
       local: isLocalShop(store), photo: isLocalShop(store) ? storePhoto(store, 'small') ?? undefined : undefined, rating: store.rating, ratings: store.reviewCount,

@@ -135,7 +135,7 @@ for (const layout of scoreLayouts) {
     await expect.poll(fits).toBe(true);
     // Everything is there at once: nothing inside a breakdown has to be opened.
     await expect(breakdown.locator('details')).toHaveCount(0);
-    await expect(breakdown.locator('[data-score-part]')).toHaveCount(4);
+    await expect(breakdown.locator('[data-score-part]')).toHaveCount(10);
     const method = breakdown.getByRole('link', {name: layout.method});
     await method.scrollIntoViewIfNeeded();
     await expect(method).toBeInViewport();
