@@ -9,6 +9,7 @@ import {losAngelesOutlets} from '@/lib/outlets';
 import {isIndexed, storesWithPages} from '@/lib/store-pages';
 import {storeSlug} from '@/lib/store-link';
 import {listedAreas} from '@/lib/areas';
+import {usualRanking} from '@/lib/rankings';
 import {listedTowns} from '@/lib/towns';
 import type {ScoredStore} from '@/lib/types';
 
@@ -69,6 +70,10 @@ export function pageFingerprints(): Record<string, string> {
   }
   for (const town of listedTowns()) out[`/thrift-stores/${town.slug}`] = hash(town.stores.map(storeDigest));
   for (const area of listedAreas()) out[`/thrift-stores/${area.slug}`] = hash(area.stores.map(storeDigest));
+  for (const state of [undefined, ...STATES.map(({slug}) => slug)]) {
+    const ranked = usualRanking(state);
+    if (ranked.length) out[`/rankings${state ? `/${state}` : ''}`] = hash(ranked.map(storeDigest));
+  }
   // Hubs list the cities that have stores and a store count.
   const all = allBundledStores();
   const allCities = Object.keys(out).filter(path => /^\/thrift-stores\/[^/]+$/.test(path));

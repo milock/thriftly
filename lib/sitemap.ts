@@ -33,7 +33,7 @@ const regionOf = (state = '') => Object.keys(REGIONS).find(region => REGIONS[reg
 /** Unlocalized paths. A city page is listed only while it has stores, because it is noindex without them. */
 export function sitemapPaths(name: SitemapName, fingerprints = pageFingerprints()): string[] {
   if (name === 'pages') return ['/', '/search', '/privacy', '/terms', '/how-we-score'];
-  if (name === 'directories') return ['/thrift-stores', ...BRANDS.map(brand => `/${brand.id}`), ...STATES.flatMap(state => [`/goodwill/state/${state.slug}`, `/thrift-stores/state/${state.slug}`])];
+  if (name === 'directories') return ['/thrift-stores', ...BRANDS.map(brand => `/${brand.id}`), ...STATES.flatMap(state => [`/goodwill/state/${state.slug}`, `/thrift-stores/state/${state.slug}`]), ...Object.keys(fingerprints).filter(path => path.startsWith('/rankings'))];
   if (name === 'towns') return listedTowns().map(town => `/thrift-stores/${town.slug}`);
   if (name === 'neighborhoods') return listedAreas().map(area => `/thrift-stores/${area.slug}`);
   if (name !== 'cities') return storesWithPages().filter(store => isIndexed(store) && name === `stores-${regionOf(store.region)}`).map(store => `/stores/${storeSlug(store)}`);

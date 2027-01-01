@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { Search } from "lucide-react";
+import { Search, Trophy } from "lucide-react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { LanguageLinks } from "@/components/language-links";
 import { Wordmark } from "@/components/wordmark";
@@ -27,9 +27,12 @@ export function CityHeader({ search = true }: { search?: boolean }) {
         <Wordmark />
         <nav className="ms-4 hidden items-center text-sm font-medium whitespace-nowrap text-muted-foreground lg:flex">
           <HeaderLink href="/thrift-stores">{d("browseCities")}</HeaderLink>
+          <HeaderLink href="/rankings">{t("rankings")}</HeaderLink>
           <HeaderLink href="/how-we-score" className="hidden xl:inline-flex">{t("howScoreStores")}</HeaderLink>
         </nav>
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
+          {/* A narrow header has room for the sign and not the word. The footer has both. */}
+          <Link href="/rankings" aria-label={t("rankings")} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "max-[24rem]:hidden lg:hidden")}><Trophy aria-hidden /></Link>
           <LanguageSwitcher />
           <ThemeToggle className="hidden sm:inline-flex" />
           {search && (
@@ -66,6 +69,7 @@ export function CityFooter() {
           </div>
           <FooterGroup title={t("footerBrowse")}>
             <FooterLink href="/thrift-stores">{d("browseCities")}</FooterLink>
+            <FooterLink href="/rankings">{t("rankings")}</FooterLink>
             {BRANDS.map(brand => <FooterLink key={brand.id} href={`/${brand.id}`}><bdi>{brand.name}</bdi></FooterLink>)}
           </FooterGroup>
           <FooterGroup title={t("footerAbout")}>

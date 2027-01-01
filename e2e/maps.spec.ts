@@ -56,3 +56,25 @@ test('a big city offers its map as a picture', async ({page, request}) => {
   expect(file.headers()['content-type']).toBe('image/png');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', new RegExp(`${src}$`));
 });
+
+for (const path of ['/', '/thrift-stores', '/savers']) test(`the country on ${path} names the city under the mouse, in green`, async ({page, isMobile}) => {
+  test.skip(isMobile, 'needs a mouse');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.setViewportSize({width: 1280, height: 900});
+  await page.goto(path);
+  const light = page.locator('[data-country-light]').first(), city = page.locator('[data-country-city]');
+  await light.scrollIntoViewIfNeeded();
+  await expect(async () => {
+    const box = (await light.boundingBox())!;
+    for (const [x, y] of [[0.1, 0.66], [0.12, 0.7], [0.2, 0.68], [0.9, 0.35], [0.85, 0.4]]) {
+      await page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      if (await city.count()) return;
+    }
+    throw new Error('no city');
+  }).toPass();
+  const pill = city.locator('span', {hasText: /\d/}).first(), color = () => pill.evaluate(element => getComputedStyle(element).backgroundColor);
+  const plain = await color();
+  await pill.hover();
+  await expect.poll(color).not.toBe(plain);
+  await expect(city).toHaveAttribute('href', new RegExp(`^${path === '/' ? '/thrift-stores' : path}/[a-z-]+$`));
+});
