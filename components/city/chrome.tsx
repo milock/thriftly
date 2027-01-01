@@ -21,26 +21,27 @@ import { cn } from "@/lib/utils";
 export function CityHeader({ search = true }: { search?: boolean }) {
   const t = useTranslations("ui");
   const d = useTranslations("directory");
+  const p = useTranslations("pages");
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background max-[20rem]:static">
+    <header className="@container sticky top-0 z-30 border-b border-border bg-background max-[20rem]:static">
       <div className="page-width flex min-h-15 flex-wrap items-center gap-x-1 gap-y-2 py-2 min-[22rem]:gap-x-2">
         <Wordmark />
         <nav className="ms-4 hidden items-center text-sm font-medium whitespace-nowrap text-muted-foreground lg:flex">
           <HeaderLink href="/thrift-stores">{d("browseCities")}</HeaderLink>
           <HeaderLink href="/rankings">{t("rankings")}</HeaderLink>
-          <HeaderLink href="/how-we-score" className="hidden xl:inline-flex">{t("howScoreStores")}</HeaderLink>
+          <HeaderLink href="/how-we-score" className="hidden xl:inline-flex">{p("methodShort")}</HeaderLink>
         </nav>
         <div className="ms-auto flex items-center gap-1 sm:gap-2">
-          {/* A narrow header has room for the sign and not the word. The footer has both. */}
-          <Link href="/rankings" aria-label={t("rankings")} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "max-[24rem]:hidden lg:hidden")}><Trophy aria-hidden /></Link>
+          {/* A narrow header, or one with larger text, has no room for the word, and the narrowest not for the sign either. The footer has both. */}
+          <Link href="/rankings" aria-label={t("rankings")} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "hidden max-lg:@min-[24rem]:inline-flex")}><Trophy aria-hidden /></Link>
           <LanguageSwitcher />
           <ThemeToggle className="hidden sm:inline-flex" />
           {search && (
             <Link href="/search" className={cn(buttonVariants({ variant: "outline" }), "max-[20rem]:w-11 max-[20rem]:px-0 px-3 min-[22rem]:px-3.5 sm:px-4")}>
               <Search aria-hidden />
               {/* Larger browser text narrows the screen in rem, so there the icon stands alone. */}
-              <span className="max-[20rem]:sr-only sm:hidden">{t("search")}</span>
-              <span className="hidden sm:inline">{t("launch")}</span>
+              <span className="max-[20rem]:sr-only md:hidden">{t("search")}</span>
+              <span className="hidden md:inline">{t("launch")}</span>
             </Link>
           )}
         </div>

@@ -73,8 +73,10 @@ for (const path of ['/', '/thrift-stores', '/savers']) test(`the country on ${pa
     throw new Error('no city');
   }).toPass();
   const pill = city.locator('span', {hasText: /\d/}).first(), color = () => pill.evaluate(element => getComputedStyle(element).backgroundColor);
-  const plain = await color();
+  const green = await page.evaluate(() => { const probe = document.body.appendChild(document.createElement('i')); probe.className = 'bg-brand'; const value = getComputedStyle(probe).backgroundColor; probe.remove(); return value; });
   await pill.hover();
-  await expect.poll(color).not.toBe(plain);
+  await expect.poll(color).toBe(green);
   await expect(city).toHaveAttribute('href', new RegExp(`^${path === '/' ? '/thrift-stores' : path}/[a-z-]+$`));
+  await page.mouse.move(2, 400);
+  await expect.poll(color).not.toBe(green);
 });
