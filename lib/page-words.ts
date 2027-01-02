@@ -24,6 +24,7 @@ import {parseHours, summarizeWeek} from '@/lib/hours';
 import {allBundledStores, locateBundledStores, storeDetail} from '@/lib/locate';
 import {sitePage, tally, type SitePage} from '@/lib/site-page';
 import {shortStoreLabel, storeLabel} from '@/lib/store-link';
+import {isThrift} from '@/lib/store-kind';
 import {areaPlace, tidyPlace} from '@/lib/store-name';
 import {MIN_RATINGS} from '@/lib/store-score';
 import {fitTitle} from '@/lib/title-width';
@@ -137,7 +138,7 @@ function wordsFor(page: SitePage, locale: string): PageWords | null {
     }
     case 'city': {
       if (page.area) {
-        const values = {place: page.area.place, count, names: list(page.stores.slice(0, 3).map(shortStoreLabel))};
+        const values = {place: page.area.place, count, names: list(page.stores.filter(isThrift).slice(0, 3).map(shortStoreLabel))};
         return {title: title('area.title', values), description: describe([t('area.description', values)])};
       }
       if (page.town) {

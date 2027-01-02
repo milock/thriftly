@@ -4,6 +4,7 @@ import {storeOpenNow} from "@/lib/store-status";
 import { matchesBrands, type StoreFilterId } from "@/lib/brands";
 import { localFirst } from "@/lib/local-shops";
 import {byScore} from "@/lib/score-view";
+import { storeKind, type StoreKind } from "@/lib/store-kind";
 
 export type SortKey = "score" | "distance" | "best-nearby";
 
@@ -14,6 +15,8 @@ export interface Filters {
   sort: SortKey;
   brandIds: StoreFilterId[];
   departments: Department[];
+  /** Only this kind of shop, or null for all of them. */
+  kind: StoreKind | null;
 }
 
 /** Non-linear radius stops: fine control close in, coarse far out (0.5 → 100 mi). */
@@ -26,6 +29,7 @@ export const DEFAULT_FILTERS: Filters = {
   sort: "score",
   brandIds: [],
   departments: [],
+  kind: null,
 };
 
 export const SORT_LABELS: Record<SortKey, string> = {
@@ -46,6 +50,7 @@ function bestNearby(s: ScoredStore): number {
 export function applyFilters(stores: ScoredStore[], f: Filters, { now, isLocal = s => !!s.local }: { now?: Date; isLocal?: (store: ScoredStore) => boolean } = {}): ScoredStore[] {
   const filtered = stores.filter((s) => {
     if (!matchesBrands(s, f.brandIds)) return false;
+    if (f.kind && storeKind(s) !== f.kind) return false;
     if (f.departments?.length && !documentedDepartments(s).some(department => f.departments.includes(department))) return false;
     if (s.distanceMiles > f.radiusMiles) return false;
     if (f.minScore > 0 && (s.score.total ?? -1) < f.minScore) return false;

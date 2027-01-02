@@ -30,6 +30,28 @@ export function shopVerdict(listing: Pick<ListedStore, 'name' | 'category' | 'ad
   return alsoResale >= 2 ? 'shop' : alsoResale ? 'unclear' : 'not-a-shop';
 }
 
+/** Words that owners and visitors use for goods that had an owner before. "Donate" alone can mean money, and "used to" means nothing. */
+const SECONDHAND = /thrift|consign|re-?sale|re-?sell|second ?hand|2nd ?hand|pre-?(owned|loved)|gently (used|worn)|\bused (cloth|furniture|books?|items|goods|toys?|stuff|things|building|appliances|gear|shoes|records|games|designer|bridal|wedding|dresses|kids|baby|children|household|home)|re-?store\b/i;
+/** Also a style of new goods, so one mention is not enough. */
+const VINTAGE = /vintage/i;
+const ANTIQUES = /^antique (furniture )?store$/i;
+/** A charity's listing can be its office or shelter. Visitors have to mention the shop. */
+const CHARITIES = /^(non-profit organization|charity|social services organization|donations center|association \/ organization|community center)$/i;
+/** Other headings where a secondhand shop often sits. Gifts, costumes, overstock and flea markets stay out: most sell new goods, or are not one shop. */
+const SECONDHAND_HEADINGS = /^((women's |men's |children's |baby )?clothing|children's|baby|shoe|general|variety|home goods|home improvement|building materials|furniture|used furniture|book|used book|toy|bridal) (store|shop)$|^(store|boutique|warehouse)$/i;
+/** Brands that sell new goods under a resale heading. */
+const SELLS_NEW = /free people|\bfp movement|anthropologie|urban outfitters|\blevi'?s|\blee\b|wrangler|^reformation$|trina turk|fred segal|kona bay hawaii|kiriko made/i;
+/** With fewer ratings than this, too few people have said what a shop sells. */
+const ENOUGH_RATINGS = 20;
+/** An unclear listing that its own text or its visitors call secondhand. */
+export function sellsSecondhand({name, category = '', description = '', reviewTopics = {}, reviewCount = 0}: Pick<ListedStore, 'name' | 'category' | 'description' | 'reviewTopics' | 'reviewCount'>): boolean {
+  if (reviewCount < ENOUGH_RATINGS || SELLS_NEW.test(name)) return false;
+  const visitors = Object.keys(reviewTopics).join('\n'), said = [name, description, visitors];
+  if (CHARITIES.test(category)) return SECONDHAND.test(visitors) || VINTAGE.test(visitors);
+  if (ANTIQUES.test(category)) return said.some(text => SECONDHAND.test(text) || VINTAGE.test(text));
+  return SECONDHAND_HEADINGS.test(category) && (said.some(text => SECONDHAND.test(text)) || said.filter(text => VINTAGE.test(text)).length > 1);
+}
+
 export type Standing = 'open' | 'temporarily-closed' | 'closed' | 'unproven';
 /** A listing with no status is often a home seller or a stray pin. It counts only with some sign of life. */
 export function standing(listing: ListedStore): Standing {
@@ -133,7 +155,10 @@ export function buildDatabase(listings: readonly ListedStore[], current: readonl
     return {id: store.id, outcome, how: found.how, cid: found.listing.cid};
   });
   const working = listings.filter(listing => standing(listing) === 'open');
-  const shops = mergeDuplicates(working.filter(listing => taken.has(listing.cid) || shopVerdict(listing) === 'shop'));
+  const sure = mergeDuplicates(working.filter(listing => taken.has(listing.cid) || shopVerdict(listing) === 'shop')), held = new Set(sure.map(duplicateKey));
+  const unclear = working.filter(listing => !taken.has(listing.cid) && shopVerdict(listing) === 'unclear');
+  // A second listing of a shop we are sure of never takes its place, or its page would move.
+  const shops = [...sure, ...mergeDuplicates(unclear.filter(listing => sellsSecondhand(listing) && !held.has(duplicateKey(listing))))];
   const stores = shops.map(listing => ({...listing, name: tidyStoreName(listing.name), local: isLocal(listing), isNew: !taken.has(listing.cid)}));
-  return {stores, decisions, unclear: working.filter(listing => !taken.has(listing.cid) && shopVerdict(listing) === 'unclear')};
+  return {stores, decisions, unclear: unclear.filter(listing => !sellsSecondhand(listing))};
 }

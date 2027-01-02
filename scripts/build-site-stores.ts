@@ -13,6 +13,7 @@ import type {Enrichment, ListedStore} from '../lib/enriched-store';
 import {buildDatabase, type CurrentStore} from '../lib/listing-database';
 import {photoWordsProblems} from '../lib/photo-words';
 import {detailFile, makeSiteStores, type StoreDetails} from '../lib/site-stores';
+import {isThrift} from '../lib/store-kind';
 import {allCandidateStores, sourceStores} from '../lib/source-stores';
 
 const ROOT = '.cache/dataforseo', OUT = 'data/site';
@@ -46,4 +47,4 @@ const files: Record<string, StoreDetails> = {};
 for (const [id, detail] of Object.entries(details)) (files[detailFile(id)] ??= {})[id] = detail;
 // Every file exists, so a missing one is an error and never an empty page.
 for (let n = 0; n < 256; n++) { const name = n.toString(16).padStart(2, '0'); writeFileSync(join(OUT, 'details', `${name}.json`), JSON.stringify(files[name] ?? {})); }
-console.log({open: site.open.length, closed: site.closed.length, unlisted: site.unlisted.length, moved: Object.keys(site.moved).length, local: site.open.filter(store => store.local).length, photos: site.open.filter(store => store.photo).length, yelp: site.open.filter(store => details[store.id].ratedOn).length, photoWords: site.open.filter(store => details[store.id].photoWords).length, summaries: site.open.filter(store => details[store.id].text).length, scored: site.open.filter(store => store.score.total !== null).length});
+console.log({open: site.open.length, antiques: site.open.filter(store => !isThrift(store)).length, closed: site.closed.length, unlisted: site.unlisted.length, moved: Object.keys(site.moved).length, local: site.open.filter(store => store.local).length, photos: site.open.filter(store => store.photo).length, yelp: site.open.filter(store => details[store.id].ratedOn).length, photoWords: site.open.filter(store => details[store.id].photoWords).length, summaries: site.open.filter(store => details[store.id].text).length, scored: site.open.filter(store => store.score.total !== null).length});

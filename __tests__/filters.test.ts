@@ -24,6 +24,14 @@ describe("applyFilters", () => {
     expect(applyFilters(mixed, { ...DEFAULT_FILTERS, minScore: 50 }).map((s) => s.id)).toEqual(["near", "far"]);
   });
 
+  it("shows thrift and resale shops, antique stores, or both", () => {
+    const mixed = [store("thrift", 80, 1), { ...store("consign", 70, 1), category: "Consignment shop" }, { ...store("mall", 90, 1), category: "Antique store" }, { ...store("chairs", 60, 1), category: "Antique furniture store" }];
+    const ids = (kind: "thrift" | "antique" | null) => applyFilters(mixed, { ...DEFAULT_FILTERS, kind }).map((s) => s.id);
+    expect(ids(null)).toEqual(["mall", "thrift", "consign", "chairs"]);
+    expect(ids("thrift")).toEqual(["thrift", "consign"]);
+    expect(ids("antique")).toEqual(["mall", "chairs"]);
+  });
+
   it("sorts by distance", () => {
     const out = applyFilters(stores, { ...DEFAULT_FILTERS, radiusMiles: 50, sort: "distance" });
     expect(out.map((s) => s.id)).toEqual(["b", "a", "c"]);

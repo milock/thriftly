@@ -10,6 +10,7 @@ import { markerOpen } from "@/lib/dot-map";
 import { formatCount } from "@/lib/format";
 import { parseHours } from "@/lib/hours";
 import { localFirst } from "@/lib/local-shops";
+import { STORE_KINDS, type StoreKind } from "@/lib/store-kind";
 import { holidayHoursLikely } from "@/lib/store-status";
 import type { LatLng } from "@/lib/types";
 import { useCurrentMinute } from "@/lib/use-current-minute";
@@ -20,7 +21,7 @@ import type { CityRow } from "./rows";
 
 type Filter = "all" | "open" | "sunday";
 /** Kept on the history entry, so Back returns to the same list with the same rows open. It never leaves the browser. */
-type Saved = { filter: Filter; me: LatLng | null; open: string[]; map?: boolean; scroll?: number };
+type Saved = { filter: Filter; kind?: StoreKind | null; me: LatLng | null; open: string[]; map?: boolean; scroll?: number };
 
 const opensSunday = (row: CityRow) => !!parseHours(row.hours)?.[6].length;
 const textButton = "type-support press inline-flex min-h-11 items-center gap-1.5 font-medium underline decoration-border underline-offset-4 hover:decoration-current aria-disabled:opacity-60 sm:pointer-fine:min-h-8";
@@ -51,19 +52,23 @@ export function CityList({ rows, city, brand, search, heading, total, children }
   const locale = useLocale();
   const now = useCurrentMinute();
   const [filter, setFilter] = useState<Filter>("all");
+  const [kind, setKind] = useState<StoreKind | null>(null);
   const [me, setMe] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState<"idle" | "asking" | "failed">("idle");
   const [mapShown, setMapShown] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const area = useRef<HTMLDivElement>(null);
 
-  const known = rows.filter(row => row.hours);
+  const kinds = STORE_KINDS.every(one => rows.some(row => row.kind === one));
+  /** The stores the other buttons count and choose from. */
+  const pool = kind ? rows.filter(row => row.kind === kind) : rows;
+  const known = pool.filter(row => row.hours);
   const holiday = !!now && known.length > 0 && known.every(row => holidayHoursLikely(now, row.zone));
   const matches = (row: CityRow, by: Filter) => by === "all" || (by === "sunday" ? opensSunday(row) : !!now && markerOpen(row.hours, row.zone, now));
   const by = filter === "open" && holiday ? "all" : filter;
-  const matching = rows.filter(row => matches(row, by));
+  const matching = pool.filter(row => matches(row, by));
   // With nothing open, an empty list helps nobody. The stores with hours stay and say when they open.
-  const visible = (matching.length ? matching : known).map(row => row.id).join(" ");
+  const visible = (matching.length ? matching : known.length ? known : pool).map(row => row.id).join(" ");
   const shown = new Set(visible.split(" "));
   const ordered = useMemo(() => {
     if (!me) return rows;
@@ -89,11 +94,12 @@ export function CityList({ rows, city, brand, search, heading, total, children }
     if (!saved) return;
     const { scroll, ...list } = saved;
     save(list);
-    if (list.filter === "all" && !list.me && !list.open.length && !list.map) return;
+    if (list.filter === "all" && !list.kind && !list.me && !list.open.length && !list.map) return;
     settle();
     // The server cannot know the history entry, so the first render has to match it without.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (list.filter !== "all") setFilter(list.filter);
+    if (list.kind) setKind(list.kind);
     if (list.me) setMe(list.me);
     if (list.map) setMapShown(true);
     for (const id of list.open) area.current?.querySelector<HTMLDetailsElement>(`[data-store-id="${CSS.escape(id)}"] details`)?.setAttribute("open", "");
@@ -109,6 +115,11 @@ export function CityList({ rows, city, brand, search, heading, total, children }
   }, [save]);
   const keepOpen = useCallback(() => save({ open: [...area.current!.querySelectorAll("li[data-store-id]:has(details[open])")].map(row => row.getAttribute("data-store-id")!) }), [save]);
   const choose = (next: Filter) => { settle(); setFilter(next); save({ filter: next }); };
+  const chooseKind = (next: StoreKind | null) => {
+    settle(); setKind(next); save({ kind: next });
+    // "Open Sundays" with no such antique store would show none. The kind was asked for last, so it wins.
+    if (next && !rows.some(row => row.kind === next && matches(row, by))) choose("all");
+  };
 
   const pins = useMemo(() => rows.map((row): MapStore => ({ id: row.id, at: row.at, name: row.name, place: row.street, href: row.page, score: row.score, hours: row.hours, zone: row.zone })), [rows]);
 
@@ -135,8 +146,13 @@ export function CityList({ rows, city, brand, search, heading, total, children }
 
   const count = (n: number) => formatCount(n, locale);
   const several = rows.length > 3;
-  const chip = (value: Filter, label: string, n: number | null, room = n) => (
-    <button key={value} type="button" aria-pressed={by === value} onClick={() => choose(value)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2 aria-pressed:border-foreground aria-pressed:bg-secondary")}>
+  /** "All" clears both choices. Any other button that is pressed lets go. */
+  const press = (value: Filter | StoreKind) => {
+    if (value === "thrift" || value === "antique") chooseKind(kind === value ? null : value);
+    else { choose(by === value ? "all" : value); if (value === "all") chooseKind(null); }
+  };
+  const chip = (value: Filter | StoreKind, label: string, n: number | null, pressed: boolean, room = n) => (
+    <button key={value} type="button" aria-pressed={pressed} onClick={() => press(value)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2 aria-pressed:border-foreground aria-pressed:bg-secondary")}>
       {label}
       {/* The prerendered page cannot know how many are open, so it only keeps the room. */}
       <span className={cn("tabular text-muted-foreground", n === null && "invisible")}>{count(n ?? room ?? 0)}</span>
@@ -145,7 +161,7 @@ export function CityList({ rows, city, brand, search, heading, total, children }
   // Chinese sets no space between sentences.
   const gap = locale.startsWith("zh") ? "" : " ";
   const order = me ? `${t("orderYou")}${rows.some(row => row.local) && !rows.every(row => row.local) ? `${gap}${t("orderLocal")}` : ""}` : total > rows.length ? thrift("top", { shown: count(rows.length), total: count(total) }) : thrift("order");
-  const leftOut = by !== "all" && known.length < rows.length ? t("filterLeftOut", { count: rows.length - known.length }) : "";
+  const leftOut = by !== "all" && known.length < pool.length ? t("filterLeftOut", { count: pool.length - known.length }) : "";
   const noneOpen = by === "open" && !!now && !matching.length;
   // The two answers a pressed button cannot give by itself. The rest is a quiet line, and on a phone it waits under the list.
   const loud = noneOpen || locating === "failed";
@@ -158,12 +174,13 @@ export function CityList({ rows, city, brand, search, heading, total, children }
       <h2 className="sr-only">{heading}</h2>
       {several && (
         <div className="min-w-0 border-b border-border pb-3 max-lg:order-first">
-          {known.length > 1 && (
+          {(known.length > 1 || kinds) && (
             // One line that scrolls on a phone, so a holiday, which has no "Open now", does not change its height.
             <div role="group" aria-label={t("filterStores")} className="-my-1 flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] max-sm:-mx-4 max-sm:px-4 sm:flex-wrap">
-              {chip("all", t("filterAll"), rows.length)}
-              {!holiday && chip("open", ui("open"), now ? rows.filter(row => matches(row, "open")).length : null, known.length)}
-              {chip("sunday", t("filterSunday"), known.filter(opensSunday).length)}
+              {chip("all", t("filterAll"), rows.length, by === "all" && !kind)}
+              {known.length > 1 && !holiday && chip("open", ui("open"), now ? pool.filter(row => matches(row, "open")).length : null, by === "open", known.length)}
+              {known.length > 1 && chip("sunday", t("filterSunday"), known.filter(opensSunday).length, by === "sunday")}
+              {kinds && STORE_KINDS.map(one => chip(one, ui(`kind_${one}`), rows.filter(row => row.kind === one && matches(row, by)).length, kind === one))}
             </div>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-1 sm:flex-nowrap sm:justify-between sm:gap-5">
@@ -173,7 +190,7 @@ export function CityList({ rows, city, brand, search, heading, total, children }
               <p role="status">
                 {locating === "failed" ? t("locationOff", { city })
                   : noneOpen ? <><strong className="type-body block font-medium text-foreground">{t("filterNone")}</strong>{leftOut}</>
-                  : by === "all" ? order
+                  : by === "all" && !kind ? order
                   : <><span className={leftOut && "sr-only"}>{t("filterShown", { value: count(shown.size), count: count(rows.length) })}{leftOut && ". "}</span>{leftOut}</>}
                 {locating === "asking" && <span className="sr-only">{gap}{t("locating")}</span>}
               </p>

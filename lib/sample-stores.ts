@@ -26,8 +26,16 @@ export function sampleSite({ratings}: {ratings: boolean}): SiteStores & {details
     if (listing.status === 'closed_forever' || listing.status === 'temporarily_closed') site.closed.push({...store, closure: listing.status === 'closed_forever' ? 'permanent' : 'temporary'});
     else site.open.push(store);
   }
+  if (ratings) { const store = toSiteStore({...ANTIQUES, local: true}, {photo: false}); details[store.id] = toDetail(ANTIQUES); site.open.push(store); }
   return site;
 }
+
+/** A made-up antique store, because the committed list has none and the filters need one of each kind. */
+const ANTIQUES: ListedStore = {
+  cid: '1000000000000000001', placeId: 'sample-antiques', name: 'Sample Antiques', category: 'Antique store', additionalCategories: ['Consignment shop'],
+  street: '1 Sample Street', city: 'Denver', region: 'Colorado', zip: '80202', location: {lat: 39.7392, lon: -104.9903}, phone: '+13035550100',
+  openingHours: 'Mo-Su 10:00-18:00', status: 'open', rating: 4.6, reviewCount: 120, ratingDistribution: {1: 3, 2: 2, 3: 7, 4: 20, 5: 88}, reviewTopics: {'vintage furniture': 9},
+};
 
 function madeUp(id: string) {
   let seed = 7;

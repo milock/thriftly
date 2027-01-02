@@ -8,6 +8,7 @@ import {buttonVariants} from '@/components/ui/button';
 import type {City} from '@/lib/cities';
 import {formatDistance} from '@/lib/format';
 import {locateBundledStores, nearestStore} from '@/lib/locate';
+import {isThrift} from '@/lib/store-kind';
 import {storeHref} from '@/lib/store-link';
 import {cityCenter} from '@/lib/towns';
 import {cn} from '@/lib/utils';
@@ -89,7 +90,7 @@ export function LocalShops({city}: {city: City}) {
   const t = useTranslations('pages');
   const locale = useLocale();
   const center = cityCenter(city);
-  const shops = center ? cityOrder(locateBundledStores(center, city.radiusMiles).filter(isLocalShop)).slice(0, 4) : [];
+  const shops = center ? cityOrder(locateBundledStores(center, city.radiusMiles).filter(store => isLocalShop(store) && isThrift(store))).slice(0, 4) : [];
   if (!shops.length) return null;
   return (
     <section className="section-gap">

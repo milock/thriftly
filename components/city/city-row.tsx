@@ -58,6 +58,7 @@ export const CityStoreRow = memo(function CityStoreRow({ row, fromYou, city, hid
           <h3 className="type-row break-words">{row.page ? <a data-store-page href={row.page} className="group/link pointer-coarse:relative pointer-coarse:inline-block pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.75">{title}</a> : title}</h3>
           <Facts className="type-support text-muted-foreground">
             {row.outlet && ui("outlet")}
+            {row.kind === "antique" && ui("antiqueStore")}
             {address ? <bdi dir="ltr">{address}</bdi> : null}
             {t(fromYou ? "fromYou" : "fromCenter", { distance: formatDistance(row.miles, locale) })}
           </Facts>

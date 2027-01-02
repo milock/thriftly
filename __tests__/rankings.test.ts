@@ -10,7 +10,7 @@ vi.mock('@/lib/locate', async original => {
   const real = await original<typeof import('@/lib/locate')>();
   const stores = real.allBundledStores().map((store, i) => {
     const total = i % 7 ? 30 + (i * 37) % 60 : null, part = i % 5 ? (i * 53) % 100 : null;
-    return {...store, reviewCount: i % 7 ? 5 + (i * 13) % 300 : 3, rating: 4, score: {...store.score, total, sort: total ?? 65, parts: {...store.score.parts, reviews: part, area: part}}};
+    return {...store, category: i % 11 ? 'Thrift store' : 'Antique store', reviewCount: i % 7 ? 5 + (i * 13) % 300 : 3, rating: 4, score: {...store.score, total, sort: total ?? 65, parts: {...store.score.parts, reviews: part, area: part}}};
   });
   return {...real, allBundledStores: () => stores};
 });
@@ -45,6 +45,13 @@ describe('rankings', () => {
     expect(city.length).toBeLessThanOrEqual(california.length);
     expect(rankStores(parseRanking({ratings: '5', shop: 'local'})).every(store => store.local)).toBe(true);
     expect(rankStores(parseRanking({ratings: '5', shop: 'local'})).length + rankStores(parseRanking({ratings: '5', shop: 'goodwill'})).length).toBeLessThanOrEqual(all.length);
+  });
+
+  it('leaves antique stores out of a list of thrift stores unless they are asked for', () => {
+    const kinds = (type?: string) => new Set(rankStores(parseRanking({ratings: '5', type})).map(store => store.category));
+    expect([...kinds()]).toEqual(['Thrift store']);
+    expect([...kinds('antiques')]).toEqual(['Antique store']);
+    expect(kinds('all').size).toBe(2);
   });
 
   it.each(locales)('has every text in %s', locale => {

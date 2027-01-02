@@ -2,6 +2,7 @@ import {storeBrandId} from '@/lib/brands';
 import {formatSourceDate, safeWebsiteUrl} from '@/lib/format';
 import {parseHours} from '@/lib/hours';
 import {evidenceForStore} from '@/lib/store-evidence';
+import {isThrift, storeKind, type StoreKind} from '@/lib/store-kind';
 import {storeHref, storeLabel} from '@/lib/store-link';
 import {storeWhere} from '@/lib/store-name';
 import {storePhoto} from '@/lib/store-photo';
@@ -28,6 +29,7 @@ export type CityRow = {
   where: string;
   zip?: string;
   outlet: boolean;
+  kind: StoreKind;
   local: boolean;
   /** Local shops only, so they stand out. Rows without leave no gap. */
   photo?: string;
@@ -54,11 +56,21 @@ export function cityOrder(stores: readonly ScoredStore[]): ScoredStore[] {
 
 /** A city page lists this many. Its search link has the rest. */
 export const CITY_ROWS = 60;
+/** So many of them can be antique stores, which often score high. People come to these pages for thrift stores. */
+export const CITY_ANTIQUES = 12;
+/** The stores a city page lists, in order. */
+export function cityListed(stores: readonly ScoredStore[]): ScoredStore[] {
+  const ordered = cityOrder(stores);
+  if (ordered.length <= CITY_ROWS) return ordered;
+  const antiques = ordered.filter(store => !isThrift(store)), thrift = ordered.filter(isThrift);
+  const some = antiques.slice(0, Math.max(CITY_ANTIQUES, CITY_ROWS - thrift.length));
+  return cityOrder([...thrift.slice(0, CITY_ROWS - some.length), ...some]);
+}
 
 const translations: Record<string, Record<string, {value?: string; caveat?: string}>> = evidenceTranslations;
 
 export function cityRows(stores: readonly ScoredStore[], locale: string): CityRow[] {
-  const ordered = cityOrder(stores).slice(0, CITY_ROWS);
+  const ordered = cityListed(stores);
   const names = ordered.map(storeLabel);
   const chains = new Map<string, number>();
   for (const store of ordered) { const brand = storeBrandId(store); if (brand) chains.set(brand, (chains.get(brand) ?? 0) + 1); }
@@ -70,6 +82,7 @@ export function cityRows(stores: readonly ScoredStore[], locale: string): CityRo
       street: store.street, place: store.locality, region: store.region, where: storeWhere(store), zip: store.zip,
       // Most outlets say so in their name.
       outlet: store.facilityType === 'outlet' && !/outlet/i.test(names[i]),
+      kind: storeKind(store),
       local: isLocalShop(store), photo: isLocalShop(store) ? storePhoto(store, 'small') ?? undefined : undefined, rating: store.rating, ratings: store.reviewCount,
       page: storeHref(store, locale), at: store.location, placeId: store.googlePlaceId, miles: store.distanceMiles,
       hours: parseHours(store.openingHours) ? store.openingHours : undefined, zone: store.timezone,

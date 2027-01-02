@@ -3,6 +3,7 @@ import {cityCentroid} from '@/lib/city-data';
 import {haversineMiles} from '@/lib/distance';
 import {allBundledStores} from '@/lib/locate';
 import {byScore} from '@/lib/score-view';
+import {isThrift} from '@/lib/store-kind';
 import {tidyPlace} from '@/lib/store-name';
 import type {LatLng, ScoredStore} from '@/lib/types';
 import {toStateAbbr} from '@/lib/us-states';
@@ -63,8 +64,8 @@ export const townOf = (store: Pick<ScoredStore, 'locality' | 'region'>): Town | 
   const code = toStateAbbr(store.region), name = code && townName(store.locality, code);
   return code && name ? getTown(`${slugPart(name)}-${code.toLowerCase()}`) : undefined;
 };
-/** Linked, listed and shown to search engines. */
-export const hasTownPage = (town: Pick<Town, 'slug' | 'stores'>): boolean => town.stores.length >= TOWN_STORES || !!getCity(town.slug);
+/** Linked, listed and shown to search engines. Its title says thrift stores, so antique stores alone do not make one. */
+export const hasTownPage = (town: Pick<Town, 'slug' | 'stores'>): boolean => (town.stores.length >= TOWN_STORES && town.stores.some(isThrift)) || !!getCity(town.slug);
 /** The towns of a state, A to Z. */
 export const townsInState = (code: string): Town[] => [...towns().values()].filter(town => town.state === code).sort((a, b) => a.city.localeCompare(b.city, 'en'));
 /** Towns with a page of their own that lib/cities.ts does not have. */

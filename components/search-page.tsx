@@ -29,6 +29,7 @@ import { reverseLabel } from "@/lib/geocode-client";
 import type { InitialSearchQuery } from "@/lib/search-query";
 import { readSearchView, writeSearchView, type SearchView } from "@/lib/search-view";
 import { documentedDepartments } from "@/lib/store-evidence";
+import { parseKind, STORE_KINDS, storeKind } from "@/lib/store-kind";
 import { holidayHoursLikely, storeOpenNow } from "@/lib/store-status";
 import { track } from "@/lib/track";
 import type { LatLng, NearestHint, ScoredStore } from "@/lib/types";
@@ -107,7 +108,7 @@ export default function SearchPage({ initialStores = [], initialTotal, initialQu
       const minScore = Number(p.get("minScore") ?? 0), radius = parseFloat(p.get("radius") ?? ""), sort = p.get("sort");
       setFilters({
         radiusMiles: Number.isFinite(radius) ? Math.min(100, Math.max(0.5, radius)) : DEFAULT_FILTERS.radiusMiles,
-        brandIds: parseStoreFilterIds(p.get("brands")), departments: parseDepartments(p.get("departments")),
+        brandIds: parseStoreFilterIds(p.get("brands")), departments: parseDepartments(p.get("departments")), kind: parseKind(p.get("kind")),
         minScore: Number.isFinite(minScore) ? Math.max(0, Math.min(100, minScore)) : 0, openNowOnly: p.get("open") === "1",
         sort: sort === "distance" || sort === "best-nearby" ? sort : "score",
       });
@@ -166,6 +167,7 @@ export default function SearchPage({ initialStores = [], initialTotal, initialQu
     p.set("radius", String(filters.radiusMiles));
     if (filters.departments.length) p.set("departments", filters.departments.join(","));
     if (filters.brandIds.length) p.set("brands", filters.brandIds.join(","));
+    if (filters.kind) p.set("kind", filters.kind);
     if (filters.minScore) p.set("minScore", String(filters.minScore));
     if (filters.openNowOnly) p.set("open", "1");
     if (filters.sort !== "score") p.set("sort", filters.sort);
@@ -280,6 +282,8 @@ export default function SearchPage({ initialStores = [], initialTotal, initialQu
   const openProblem = !now || !stores.length || stores.some(store => storeOpenNow(store, now) !== null) ? null
     : t(stores.some(store => holidayHoursLikely(now, store.timezone)) ? "openHoliday" : "hoursUnavailable");
   const hasLocal = localOnly || stores.some(isLocal);
+  // Two buttons that choose between nothing would be in the way.
+  const hasKinds = !!filters.kind || stores.some(store => storeKind(store) === "antique");
   const hasDepartments = stores.some(store => documentedDepartments(store).length > 0);
 
   const filterLabel = <><SlidersHorizontal aria-hidden />{t("filters")}{active.length > 0 && <span className="tabular"> ({formatCount(active.length, locale)})</span>}</>;
@@ -313,6 +317,7 @@ export default function SearchPage({ initialStores = [], initialTotal, initialQu
         <Toggle pressed={filters.openNowOnly} off={!!openProblem && !filters.openNowOnly} describedBy={openProblem ? "open-now-note" : undefined}
           onClick={() => openProblem && !filters.openNowOnly ? setHoursNote(true) : changeFilters({ ...filters, openNowOnly: !filters.openNowOnly })}>{t("open")}</Toggle>
         {hasLocal && <Toggle pressed={localOnly} onClick={() => changeFilters({ ...filters, brandIds: localOnly ? [] : ["independent"] })}>{t("localShops")}</Toggle>}
+        {hasKinds && STORE_KINDS.map(kind => <Toggle key={kind} pressed={filters.kind === kind} onClick={() => changeFilters({ ...filters, kind: filters.kind === kind ? null : kind })}>{t(`kind_${kind}`)}</Toggle>)}
       </div>
     </div>
   );

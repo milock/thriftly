@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {ListedStore} from '@/lib/enriched-store';
-import {buildDatabase, matcher, mergeDuplicates, shopVerdict, standing, streetKey} from '@/lib/listing-database';
+import {buildDatabase, matcher, mergeDuplicates, sellsSecondhand, shopVerdict, standing, streetKey} from '@/lib/listing-database';
 
 const shop = (over: Partial<ListedStore> = {}) => ({cid: '1', placeId: 'p1', name: 'Goodwill', category: 'Thrift store', street: '10 Main Street', city: 'Town', zip: '90001', location: {lat: 34, lon: -118}, status: 'open', openingHours: 'Mo-Su 09:00-17:00', reviewCount: 40, ...over}) as ListedStore;
 
@@ -15,6 +15,31 @@ describe('store database', () => {
     expect(shopVerdict({name: 'Goodwill', category: 'Discount store'})).toBe('shop');
     expect(shopVerdict({name: 'Goodwill Donation Center', category: 'Donations center'})).toBe('not-a-shop');
     expect(shopVerdict({name: 'FP Movement', category: "Women's clothing store", additionalCategories: ['Vintage clothing store']})).toBe('unclear');
+  });
+  it('adds an unclear shop only when its text or its visitors say the goods are secondhand', () => {
+    const says = (over: Partial<ListedStore>) => sellsSecondhand(shop({category: 'Clothing store', name: 'Corner Shop', ...over}));
+    expect(says({category: 'Home improvement store', name: 'Springfield Habitat ReStore'})).toBe(true);
+    expect(says({reviewTopics: {'consignment store': 4}})).toBe(true);
+    expect(says({description: 'We used to be a bakery.'})).toBe(false);
+    expect(says({description: 'Gently used clothes.', reviewCount: 12})).toBe(false);
+    // New clothes can look vintage. Two voices make it likely that they are.
+    expect(says({description: 'Vintage denim.'})).toBe(false);
+    expect(says({description: 'Vintage denim.', reviewTopics: {'vintage clothes': 9}})).toBe(true);
+    expect(says({name: 'Free People', category: "Women's clothing store", description: 'Vintage looks.', reviewTopics: {'vintage style': 9}})).toBe(false);
+    expect(says({category: 'Antique store', reviewTopics: {'vintage jewelry': 3}})).toBe(true);
+    expect(says({category: 'Antique store'})).toBe(false);
+    // A shelter that takes donations is not a shop.
+    expect(says({category: 'Non-profit organization', description: 'Our thrift store funds us.', reviewTopics: {donations: 8}})).toBe(false);
+    expect(says({category: 'Non-profit organization', reviewTopics: {'thrift store': 8}})).toBe(true);
+    expect(says({category: 'Gift shop', description: 'Thrift finds.'})).toBe(false);
+  });
+  it('lists such a shop, and keeps the rest as unclear', () => {
+    const unclear = {category: 'Antique store', additionalCategories: ['Consignment shop'], name: 'Old Mill Antiques'};
+    const {stores, unclear: left} = buildDatabase([shop({...unclear, cid: '8', placeId: 'p8', street: '8 Mill St', reviewTopics: {'vintage lamps': 5}}), shop({...unclear, cid: '9', placeId: 'p9', name: 'Other Antiques', street: '9 Hill St'})], []);
+    expect(stores.map(store => store.cid)).toEqual(['8']);
+    expect(left.map(store => store.cid)).toEqual(['9']);
+    const twice = buildDatabase([shop({name: 'Old Mill Thrift'}), shop({...unclear, cid: '8', placeId: 'p8', reviewCount: 900, reviewTopics: {'vintage lamps': 5}})], []);
+    expect(twice.stores.map(store => store.cid)).toEqual(['1']);
   });
   it('needs a sign of life before it calls a listing open', () => {
     expect(standing(shop({status: 'closed_forever'}))).toBe('closed');

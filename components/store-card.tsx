@@ -15,6 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { directionsUrl, formatCount, formatDistance, formatPhone, prettyDomain, safeWebsiteUrl, telUrl } from "@/lib/format";
 import { parseHours } from "@/lib/hours";
 import { evidenceForStore } from "@/lib/store-evidence";
+import { storeKind } from "@/lib/store-kind";
 import { storeLabel } from "@/lib/store-link";
 import { storeWhere } from "@/lib/store-name";
 import { storePhoto } from "@/lib/store-photo";
@@ -74,6 +75,7 @@ export function StoreCard({ store, place, region, local, selected, open, fade, o
             <span className="tabular text-foreground">{formatDistance(store.distanceMiles, locale)}</span>
             {address && <> · <bdi data-store-address dir="ltr" className="break-words">{address}</bdi></>}
             {store.facilityType === "outlet" && !/outlet/i.test(name) && <> · {t("outlet")}</>}
+            {storeKind(store) === "antique" && <> · {t("antiqueStore")}</>}
           </p>
           {(local || rated) && <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[0.9375rem] leading-snug">
             {local && <LocalMark>{t("localShop")}</LocalMark>}

@@ -1,12 +1,14 @@
 # Thriftly
 
-Thriftly helps shoppers compare physical thrift and resale shops, then get directions. The live site shows about 26,000 stores from a database of Google listings kept in private storage. Each build reads it, cleans up names and addresses, drops duplicates, closed stores and places that are not public shops, and keeps the addresses of pages that already exist. A build that cannot read the database fails, so the site never falls back to an older or smaller list. The smaller list in `data/stores-us.json` gives long-known stores their ids and stands in for the database in tests and on machines without access to it.
+Thriftly helps shoppers compare physical thrift and resale shops, then get directions. The live site shows about 27,000 stores from a database of Google listings kept in private storage. Each build reads it, cleans up names and addresses, drops duplicates, closed stores and places that are not public shops, and keeps the addresses of pages that already exist. A build that cannot read the database fails, so the site never falls back to an older or smaller list. The smaller list in `data/stores-us.json` gives long-known stores their ids and stands in for the database in tests and on machines without access to it.
 
 The San Diego independent-store pilot adds a small curated selection of local operators, including nonprofits. Local operators may run more than one regional shop. National brands remain separate filter options. The pilot is not a complete directory of the city.
 
 “Verified online” means a deliberate review of the operator's website for retail shopping, address, and local operation, recorded with source links and a check timestamp. It does not mean a visit, phone confirmation, verified stock, or guaranteed current hours. Imports and refreshes must preserve the original review date.
 
 Search results, street addresses, and directions work independently of the map. Department filters use sourced statements about merchandise categories, never a promise of current inventory. Corrections enter a private moderation queue and cannot directly change public listings.
+
+**Which shops.** A listing under a resale heading is a shop. One under another heading, such as furniture or a charity, gets in only when its own text or its visitors say the goods are secondhand (`sellsSecondhand` in `lib/listing-database.ts`). Antique stores are their own kind (`lib/store-kind.ts`): city pages and search have a Thrift and an Antiques button, and the rankings leave antique stores out until they are chosen, because their titles say thrift stores.
 
 The Thrift score runs from 0 to 100: ten parts, with shopper ratings at 30 points, what reviews mention at 20, range of goods and neighborhood at 10 each, and six smaller parts at 5 each. A few ratings pull less weight than many. A store with fewer than five ratings has no score, which means unknown and not bad, and it comes after the scored ones. Stores cannot pay for a higher score. It is a rule of thumb and does not predict stock or prices. Written reviews are never copied.
 
