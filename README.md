@@ -163,3 +163,7 @@ Dependabot opens one combined pull request a month for routine updates. Security
 - The list is not complete. About one store in ten has no photo, and some have no listed hours.
 - Hours can be out of date, and the site says "hours may differ" on holidays. Call before a long trip.
 - Ratings and hours are as recent as the date at the bottom of a store's page.
+
+## License
+
+The code is under the [MIT License](LICENSE). Store and map data, and the Geist font, stay under the terms of their own sources.
