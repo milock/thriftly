@@ -9,7 +9,6 @@ test.beforeEach(async({page})=>{
  mixed.stores[1].brandId='buffalo-exchange';
  mixed.stores[1].name='Buffalo Exchange';
  await page.route('**/api/stores**',r=>r.fulfill({json:mixed}));
- await page.route('**/api/enrich**',r=>r.fulfill({json:{enriched:{}}}));
  await page.route(/photon\.komoot\.io\/reverse/,r=>r.fulfill({json:photonReverseResponse}));
  await page.route(/photon\.komoot\.io\/api/,r=>r.fulfill({json:{features:[]}}));
  await mockGoogleMaps(page);

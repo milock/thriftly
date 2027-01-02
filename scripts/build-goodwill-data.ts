@@ -76,7 +76,7 @@ out center tags;`;
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
-          "User-Agent": "Thriftly/1.0 (+https://thriftly.xyz; michael@clarityrcm.com)",
+          "User-Agent": "Thriftly/1.0 (+https://www.thriftly.xyz)",
         },
         body,
         signal: AbortSignal.timeout(100_000),

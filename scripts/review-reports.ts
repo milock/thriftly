@@ -27,8 +27,9 @@ async function main() {
     const body = await response.json().catch(() => null) as { error?: string } | null;
     throw new Error(`Review request failed (${response.status}): ${body?.error ?? 'service unavailable'}`);
   }
-  // JSON serialization escapes control characters in untrusted report text.
-  console.log(JSON.stringify(await response.json(), null, 2));
+  // Visitors wrote this. JSON escapes the low control characters; the rest can also steer a terminal or reorder text.
+  console.log(JSON.stringify(await response.json(), null, 2)
+    .replace(/[\u007f-\u009f\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`));
 }
 
 void main().catch(error => {

@@ -3,7 +3,6 @@ import {blockStoreDetails} from './fixtures';
 
 test.beforeEach(async ({page}) => {
   await blockStoreDetails(page);
-  await page.route('**/api/enrich**', route => route.fulfill({json: {enriched: {}}}));
 });
 
 test('language menu supports keyboard choice and restores focus when dismissed', async ({page}) => {

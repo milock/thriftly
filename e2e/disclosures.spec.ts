@@ -6,7 +6,6 @@ test.beforeEach(async ({ page }) => {
   await mockGoogleMaps(page);
   await blockStoreDetails(page);
   await page.route("**/api/stores**", route => route.fulfill({ json: storesResponse }));
-  await page.route("**/api/enrich**", route => route.fulfill({ json: { enriched: {} } }));
 });
 
 test("one control on a city row shows its evidence, and nothing inside opens again", async ({ page }) => {

@@ -6,7 +6,6 @@ const path='/independent-thrift-stores/san-diego-ca';
 const search='/search?lat=32.7157&lon=-117.1611&radius=15&label=San+Diego&brands=independent';
 test.beforeEach(async({page})=>{
  await page.route(googleMapsBootstrap,route=>route.abort('failed'));
- await page.route('**/api/enrich**',route=>route.fulfill({json:{enriched:{}}}));
  await blockStoreDetails(page);
 });
 test('the local shop list shows its shops with correction and visit links',async({page})=>{
