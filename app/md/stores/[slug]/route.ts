@@ -1,4 +1,5 @@
 import {movedPage} from '@/lib/locate';
+import {prerendered} from '@/lib/prerender';
 import {SITE_URL} from '@/lib/seo';
 import {markdownResponse, storeMarkdown} from '@/lib/store-markdown';
 import {storeSlug} from '@/lib/store-link';
@@ -8,7 +9,7 @@ import {isIndexed, popularStores, storeBySlug, storesNearby} from '@/lib/store-p
 export const dynamic = 'force-static';
 /** Like the pages: the best known stores with the site, the rest on their first visit. */
 export function generateStaticParams() {
-  return popularStores().map(store => ({slug: storeSlug(store)}));
+  return prerendered(popularStores().map(store => ({slug: storeSlug(store)})));
 }
 
 export async function GET(_: Request, {params}: {params: Promise<{slug: string}>}) {

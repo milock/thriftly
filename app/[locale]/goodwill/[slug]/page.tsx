@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { prerendered } from "@/lib/prerender";
 import { pageMetadata } from "@/lib/seo";
 import { Link } from "@/i18n/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -25,7 +26,7 @@ const SITE_URL = "https://www.thriftly.xyz";
 // bundled centroid — no Overpass/Census/geocoding at build or request time.
 /** English pages are made with the site. Other languages are made on their first visit and kept, so a deploy stays quick. Naming the language matters: one empty list here and Next.js makes none at all. */
 export function generateStaticParams() {
-  return CITIES.map((c) => ({ locale: "en", slug: c.slug }));
+  return prerendered(CITIES.map((c) => ({ locale: "en", slug: c.slug })));
 }
 
 interface CityResult {

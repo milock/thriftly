@@ -8,6 +8,7 @@ import {Link} from '@/i18n/navigation';
 import {localizedPath} from '@/i18n/routing';
 import {areasOf, getArea, listedAreas, type Area} from '@/lib/areas';
 import {STATES} from '@/lib/cities';
+import {prerendered} from '@/lib/prerender';
 import {pageMetadata, SITE_URL} from '@/lib/seo';
 import {storeSchema} from '@/lib/store-schema';
 
@@ -15,7 +16,7 @@ type Props = {params: Promise<{locale: string; brand: string; slug: string; area
 
 /** The best thrift stores of a neighborhood. The biggest ones are made with the site, the rest on their first visit. */
 export function generateStaticParams() {
-  return listedAreas().sort((a, b) => b.stores.length - a.stores.length).slice(0, 60).map(({slug}) => { const [town, area] = slug.split('/'); return {locale: 'en', brand: 'thrift-stores', slug: town, area}; });
+  return prerendered(listedAreas().sort((a, b) => b.stores.length - a.stores.length).slice(0, 60)).map(({slug}) => { const [town, area] = slug.split('/'); return {locale: 'en', brand: 'thrift-stores', slug: town, area}; });
 }
 function resolve({brand, slug, area, locale}: Awaited<Props['params']>): Area {
   const found = brand === 'thrift-stores' ? getArea(slug, area) : undefined;
