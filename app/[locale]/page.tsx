@@ -15,6 +15,7 @@ import { formatCount } from "@/lib/format";
 import { CountryMap } from "@/components/dot-map";
 import { projectCountry } from "@/lib/dot-map";
 import { allBundledStores, locateBundledStores } from "@/lib/locate";
+import { isThrift } from "@/lib/store-kind";
 import { hasStorePage } from "@/lib/store-link";
 
 /** Cities people know, spread over the country. */
@@ -51,7 +52,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const mapped = cities.flatMap(({ slug, name, stores, location }) => { const at = projectCountry(location); return at ? [{ slug, href: `/thrift-stores/${slug}`, name, count: stores.length, at }] : []; });
   const cityPages = CITIES.filter(({ slug }) => nearCity(slug)?.stores.length).length;
   const local = nearCity(LOCAL_CITY)!;
-  const independent = cityOrder(local.stores.filter(isLocalShop));
+  const independent = cityOrder(local.stores.filter(store => isLocalShop(store) && isThrift(store)));
   const shops = [...independent.filter(hasStorePage), ...independent.filter(store => !hasStorePage(store))];
 
   return (

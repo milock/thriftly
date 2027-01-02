@@ -1,5 +1,6 @@
 import {slugPart} from '@/lib/cities';
 import {haversineMiles} from '@/lib/distance';
+import {isThrift} from '@/lib/store-kind';
 import {areaPlace} from '@/lib/store-name';
 import {byScore} from '@/lib/score-view';
 import {getTown, townOf, type Town} from '@/lib/towns';
@@ -21,7 +22,7 @@ export function areasOf(town: Town): Area[] {
   const known = cache.get(town.slug);
   if (known) return known;
   const groups = Map.groupBy(town.stores.length < AREA_TOWN_STORES ? [] : town.stores.filter(store => store.neighborhood), store => slugPart(store.neighborhood!));
-  const areas = [...groups].filter(([slug, stores]) => slug && stores.length >= AREA_STORES).map(([slug, stores]): Area => {
+  const areas = [...groups].filter(([slug, stores]) => slug && stores.length >= AREA_STORES && stores.some(isThrift)).map(([slug, stores]): Area => {
     const name = stores[0].neighborhood!, center = {lat: stores.reduce((sum, store) => sum + store.location.lat, 0) / stores.length, lon: stores.reduce((sum, store) => sum + store.location.lon, 0) / stores.length};
     const listed = stores.map(store => ({...store, distanceMiles: haversineMiles(center, store.location)})).sort(byScore);
     return {

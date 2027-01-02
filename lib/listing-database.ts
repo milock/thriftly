@@ -30,20 +30,26 @@ export function shopVerdict(listing: Pick<ListedStore, 'name' | 'category' | 'ad
   return alsoResale >= 2 ? 'shop' : alsoResale ? 'unclear' : 'not-a-shop';
 }
 
-/** Words that a shop or its visitors only use when the goods had an owner before. "Donate" alone can mean money. */
-const SECONDHAND = /thrift|consign|re-?sale|re-?sell|second ?hand|2nd ?hand|pre-?(owned|loved)|gently (used|worn)|\bused (cloth|furniture|books?|items|goods|toys?|stuff|things|building|appliances|gear|shoes|records|games|designer|bridal|wedding|dresses|kids|baby|children|household|home)|vintage|re-?store\b/i;
+/** Words that owners and visitors use for goods that had an owner before. "Donate" alone can mean money, and "used to" means nothing. */
+const SECONDHAND = /thrift|consign|re-?sale|re-?sell|second ?hand|2nd ?hand|pre-?(owned|loved)|gently (used|worn)|\bused (cloth|furniture|books?|items|goods|toys?|stuff|things|building|appliances|gear|shoes|records|games|designer|bridal|wedding|dresses|kids|baby|children|household|home)|re-?store\b/i;
+/** Also a style of new goods, so one mention is not enough. */
+const VINTAGE = /vintage/i;
 const ANTIQUES = /^antique (furniture )?store$/i;
-/** Headings where a secondhand shop often sits. Gifts, costumes, overstock and flea markets stay out: most sell new goods, or are not one shop. */
-const SECONDHAND_HEADINGS = /^((women's |men's |children's |baby )?clothing|children's|baby|shoe|general|variety|home goods|home improvement|building materials|furniture|used furniture|book|used book|toy|bridal) (store|shop)$|^(store|boutique|warehouse|non-profit organization|charity|social services organization|donations center|association \/ organization|community center)$/i;
-/** Chains that sell new goods and tick a resale box. */
-const SELLS_NEW = /free people|\bfp movement|anthropologie|urban outfitters|\blevi'?s|\blee\b|wrangler/i;
+/** A charity's listing can be its office or shelter. Visitors have to mention the shop. */
+const CHARITIES = /^(non-profit organization|charity|social services organization|donations center|association \/ organization|community center)$/i;
+/** Other headings where a secondhand shop often sits. Gifts, costumes, overstock and flea markets stay out: most sell new goods, or are not one shop. */
+const SECONDHAND_HEADINGS = /^((women's |men's |children's |baby )?clothing|children's|baby|shoe|general|variety|home goods|home improvement|building materials|furniture|used furniture|book|used book|toy|bridal) (store|shop)$|^(store|boutique|warehouse)$/i;
+/** Brands that sell new goods under a resale heading. */
+const SELLS_NEW = /free people|\bfp movement|anthropologie|urban outfitters|\blevi'?s|\blee\b|wrangler|^reformation$|trina turk|fred segal|kona bay hawaii|kiriko made/i;
 /** With fewer ratings than this, too few people have said what a shop sells. */
 const ENOUGH_RATINGS = 20;
 /** An unclear listing that its own text or its visitors call secondhand. */
-export function sellsSecondhand(listing: Pick<ListedStore, 'name' | 'category' | 'description' | 'reviewTopics' | 'reviewCount'>): boolean {
-  const main = listing.category ?? '';
-  return (listing.reviewCount ?? 0) >= ENOUGH_RATINGS && (ANTIQUES.test(main) || SECONDHAND_HEADINGS.test(main)) && !SELLS_NEW.test(listing.name)
-    && [listing.name, listing.description ?? '', ...Object.keys(listing.reviewTopics ?? {})].some(text => SECONDHAND.test(text));
+export function sellsSecondhand({name, category = '', description = '', reviewTopics = {}, reviewCount = 0}: Pick<ListedStore, 'name' | 'category' | 'description' | 'reviewTopics' | 'reviewCount'>): boolean {
+  if (reviewCount < ENOUGH_RATINGS || SELLS_NEW.test(name)) return false;
+  const visitors = Object.keys(reviewTopics).join('\n'), said = [name, description, visitors];
+  if (CHARITIES.test(category)) return SECONDHAND.test(visitors) || VINTAGE.test(visitors);
+  if (ANTIQUES.test(category)) return said.some(text => SECONDHAND.test(text) || VINTAGE.test(text));
+  return SECONDHAND_HEADINGS.test(category) && (said.some(text => SECONDHAND.test(text)) || said.filter(text => VINTAGE.test(text)).length > 1);
 }
 
 export type Standing = 'open' | 'temporarily-closed' | 'closed' | 'unproven';
@@ -149,7 +155,8 @@ export function buildDatabase(listings: readonly ListedStore[], current: readonl
     return {id: store.id, outcome, how: found.how, cid: found.listing.cid};
   });
   const working = listings.filter(listing => standing(listing) === 'open');
-  const shops = mergeDuplicates(working.filter(listing => taken.has(listing.cid) || shopVerdict(listing) === 'shop'));
+  const isShop = (listing: ListedStore) => shopVerdict(listing) === 'shop' || shopVerdict(listing) === 'unclear' && sellsSecondhand(listing);
+  const shops = mergeDuplicates(working.filter(listing => taken.has(listing.cid) || isShop(listing)));
   const stores = shops.map(listing => ({...listing, name: tidyStoreName(listing.name), local: isLocal(listing), isNew: !taken.has(listing.cid)}));
-  return {stores, decisions, unclear: working.filter(listing => !taken.has(listing.cid) && shopVerdict(listing) === 'unclear')};
+  return {stores, decisions, unclear: working.filter(listing => !taken.has(listing.cid) && shopVerdict(listing) === 'unclear' && !isShop(listing))};
 }

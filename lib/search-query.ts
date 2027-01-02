@@ -1,5 +1,6 @@
 import {isStoreFilterId, parseStoreFilterIds} from '@/lib/brands';
 import {DEFAULT_FILTERS, parseDepartments, type Filters} from '@/lib/filters';
+import {parseKind} from '@/lib/store-kind';
 import type {LatLng} from '@/lib/types';
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -17,7 +18,7 @@ export function storeSearchKey(center: LatLng, radiusMiles: number, brandIds: re
 
 /** Only explicit, bounded coordinate links qualify for billed server-side details. */
 export function parseInitialSearch(params: SearchParams): InitialSearchQuery | null {
-  const keys = ['lat', 'lon', 'radius', 'brands', 'departments', 'minScore', 'open', 'sort', 'sel', 'label'];
+  const keys = ['lat', 'lon', 'radius', 'brands', 'departments', 'kind', 'minScore', 'open', 'sort', 'sel', 'label'];
   if (keys.some(key => Array.isArray(params[key]) || (typeof params[key] === 'string' && params[key]!.length > 240))) return null;
   const string = (key: string) => typeof params[key] === 'string' ? params[key] as string : undefined;
   const rawLat = string('lat'), rawLon = string('lon');
@@ -36,7 +37,7 @@ export function parseInitialSearch(params: SearchParams): InitialSearchQuery | n
     filters: {
       ...DEFAULT_FILTERS,
       radiusMiles: Number.isFinite(radius) ? Math.min(100, Math.max(0.5, radius)) : DEFAULT_FILTERS.radiusMiles,
-      brandIds: parseStoreFilterIds(rawBrands), departments: parseDepartments(string('departments') ?? null),
+      brandIds: parseStoreFilterIds(rawBrands), departments: parseDepartments(string('departments') ?? null), kind: parseKind(string('kind')),
       minScore: Number.isFinite(minScore) ? Math.min(100, Math.max(0, minScore)) : 0,
       openNowOnly: string('open') === '1',
       sort: sort === 'distance' || sort === 'best-nearby' ? sort : 'score',

@@ -16,7 +16,7 @@ import {CityPicture} from '@/components/city/city-picture';
 import {CityPage, LocalShops} from '@/components/city/city-page';
 import {MoreStores} from '@/components/city/more-stores';
 import {NearbyCities} from '@/components/city/nearby-cities';
-import {CITY_ROWS, cityOrder} from '@/components/city/rows';
+import {cityListed, cityOrder} from '@/components/city/rows';
 import {areasOf} from '@/lib/areas';
 import {storeSchema} from '@/lib/store-schema';
 import {getTown, hasTownPage, nearbyPlaces} from '@/lib/towns';
@@ -84,7 +84,7 @@ export default async function DirectoryCity({params}: {params: Promise<{locale: 
   // "Try all brands" only helps where another brand has something.
   const elsewhere = !count && !!brand && resolve('thrift-stores', slug, locale).stores.length > 0;
   // The list stops at its best stores. The rest of the city follows as plain links.
-  const shown = new Set(cityOrder(stores).slice(0, CITY_ROWS).map(store => store.id));
+  const shown = new Set(cityListed(stores).map(store => store.id));
   const rest: readonly ScoredStore[] = brand ? [] : (getTown(slug)?.stores ?? []).filter(store => !shown.has(store.id));
   return <CityPage
     jsonLd={jsonLd} title={title} city={city} stores={stores} base={id} brandIds={brandIds} brand={brand?.name} tabs={!town} listHeading={t('cityResults', {city: city.city})}

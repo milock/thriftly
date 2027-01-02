@@ -10,9 +10,10 @@ import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:f
 import {join} from 'node:path';
 import {areaOf} from '../lib/area';
 import type {Enrichment, ListedStore} from '../lib/enriched-store';
-import {buildDatabase, sellsSecondhand, shopVerdict, standing, type CurrentStore} from '../lib/listing-database';
+import {buildDatabase, type CurrentStore} from '../lib/listing-database';
 import {photoWordsProblems} from '../lib/photo-words';
 import {detailFile, makeSiteStores, type StoreDetails} from '../lib/site-stores';
+import {isThrift} from '../lib/store-kind';
 import {allCandidateStores, sourceStores} from '../lib/source-stores';
 
 const ROOT = '.cache/dataforseo', OUT = 'data/site';
@@ -46,22 +47,4 @@ const files: Record<string, StoreDetails> = {};
 for (const [id, detail] of Object.entries(details)) (files[detailFile(id)] ??= {})[id] = detail;
 // Every file exists, so a missing one is an error and never an empty page.
 for (let n = 0; n < 256; n++) { const name = n.toString(16).padStart(2, '0'); writeFileSync(join(OUT, 'details', `${name}.json`), JSON.stringify(files[name] ?? {})); }
-console.log({open: site.open.length, closed: site.closed.length, unlisted: site.unlisted.length, moved: Object.keys(site.moved).length, local: site.open.filter(store => store.local).length, photos: site.open.filter(store => store.photo).length, yelp: site.open.filter(store => details[store.id].ratedOn).length, photoWords: site.open.filter(store => details[store.id].photoWords).length, summaries: site.open.filter(store => details[store.id].text).length, scored: site.open.filter(store => store.score.total !== null).length});
-
-// Temporary check, for the private build log of one preview: every borderline shop by type, name and what shows that it sells secondhand.
-{
-  const shown = new Set([...site.open, ...site.closed].map(store => store.cid));
-  const words: [string, RegExp][] = [['t', /thrift|re-?sale|re-?sell|re-?store\b/i], ['c', /consign/i], ['u', /second ?hand|2nd ?hand|pre-?(owned|loved)|gently (used|worn)|\bused\b/i], ['v', /vintage/i], ['d', /donat/i]];
-  const where = (l: ListedStore) => ([['N', l.name], ['D', l.description ?? ''], ['R', Object.keys(l.reviewTopics ?? {}).join('; ')]] as const).flatMap(([at, text]) => { const hit = words.filter(([, w]) => w.test(text)).map(([k]) => k).join(''); return hit ? [at + hit] : []; }).join('');
-  const unclear = [...listings.values()].filter(l => !shown.has(l.cid) && standing(l) === 'open' && shopVerdict(l) === 'unclear' && (l.reviewCount ?? 0) >= 20);
-  const print = (title: string, list: ListedStore[]) => {
-    console.log(`CHECK ${title}: ${list.length}`);
-    for (const [type, group] of [...Map.groupBy(list, l => l.category ?? 'none')].sort((a, b) => b[1].length - a[1].length)) {
-      const names = [...Map.groupBy(group, l => l.name)].map(([name, same]) => `${name}${same.length > 1 ? ` x${same.length}` : ''} [${where(same[0])}]`).sort();
-      console.log(`TYPE ${type} ${group.length}`);
-      for (let i = 0; i < names.length; i += 20) console.log(`LIST ${names.slice(i, i + 20).join(' | ')}`);
-    }
-  };
-  print('IN', unclear.filter(sellsSecondhand));
-  print('OUT', unclear.filter(l => !sellsSecondhand(l) && where(l) && !/free people|fp movement/i.test(l.name)));
-}
+console.log({open: site.open.length, antiques: site.open.filter(store => !isThrift(store)).length, closed: site.closed.length, unlisted: site.unlisted.length, moved: Object.keys(site.moved).length, local: site.open.filter(store => store.local).length, photos: site.open.filter(store => store.photo).length, yelp: site.open.filter(store => details[store.id].ratedOn).length, photoWords: site.open.filter(store => details[store.id].photoWords).length, summaries: site.open.filter(store => details[store.id].text).length, scored: site.open.filter(store => store.score.total !== null).length});

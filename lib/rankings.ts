@@ -3,6 +3,7 @@ import {storeBrandId} from '@/lib/brands';
 import {getState} from '@/lib/cities';
 import {allBundledStores} from '@/lib/locate';
 import {parseRanking, type RankingQuery} from '@/lib/ranking-query';
+import {isThrift} from '@/lib/store-kind';
 import {MIN_RATINGS} from '@/lib/store-score';
 import {getTown, townsInState} from '@/lib/towns';
 import type {ScoredStore} from '@/lib/types';
@@ -10,7 +11,7 @@ import {toStateAbbr} from '@/lib/us-states';
 
 const CATEGORIES: Record<NonNullable<RankingQuery['type']>, RegExp> = {
   thrift: /^(thrift store|second hand store|used clothing store|donations center)$/i,
-  consignment: /consignment/i, vintage: /vintage/i, antiques: /antique|furniture/i,
+  consignment: /consignment/i, vintage: /vintage/i, antiques: /antique|furniture/i, all: /^/,
 };
 /** The number a store is ranked by: its score, or its points for one part of it. Null when we do not know. */
 export const rankedOn = (store: ScoredStore, by: RankingQuery['by']): number | null => by === 'score' ? store.score.total : store.score.total === null ? null : store.score.parts[by];
@@ -29,7 +30,7 @@ export function rankStores(query: RankingQuery): ScoredStore[] {
   const way = query.lowest ? 1 : -1;
   return pool.filter(store => !store.closure && rankedOn(store, query.by) !== null && (store.reviewCount ?? 0) >= Math.max(MIN_RATINGS, query.ratings)
     && (!query.shop || (query.shop === 'local' ? store.local : storeBrandId(store) === query.shop))
-    && (!query.type || CATEGORIES[query.type].test(store.category ?? '')))
+    && (query.type ? CATEGORIES[query.type].test(store.category ?? '') : isThrift(store)))
     .sort((a, b) => way * (rankedOn(a, query.by)! - rankedOn(b, query.by)!) || way * (a.score.sort - b.score.sort) || (b.reviewCount ?? 0) - (a.reviewCount ?? 0) || a.id.localeCompare(b.id, 'en'));
 }
 

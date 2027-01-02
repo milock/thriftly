@@ -2,7 +2,8 @@ import {getBrand} from '@/lib/brands';
 
 // What a visitor asked the rankings for, and its address. Safe for client components.
 
-export const SHOP_TYPES = ['thrift', 'consignment', 'vintage', 'antiques'] as const;
+/** With none chosen the list has every shop but antique stores, because its title says thrift stores. */
+export const SHOP_TYPES = ['thrift', 'consignment', 'vintage', 'antiques', 'all'] as const;
 export const RANKED_BY = ['score', 'reviews', 'range', 'staff', 'area'] as const;
 export const LEAST_RATINGS = [5, 25, 100, 500] as const;
 /** With fewer ratings than this a place at either end of the list says little. */

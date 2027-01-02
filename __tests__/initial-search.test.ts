@@ -24,6 +24,10 @@ describe('request-time search initialization', () => {
     for (const invalid of [{}, {...query, lat: ''}, {...query, lat: '32oops'}, {...query, lon: '181'}, {...query, lat: ['32','33']}, {...query, brands: 'unknown'}]) expect(prepareInitialSearch(invalid).initialQuery).toBeNull();
     expect(mocks.locate).not.toHaveBeenCalled();
   });
+  it('reads the kind of shop from a shared link, and ignores an unknown one', () => {
+    expect(parseInitialSearch({...query, kind: 'antique'})?.filters.kind).toBe('antique');
+    for (const kind of [undefined, 'pawn']) expect(parseInitialSearch({...query, kind})?.filters.kind).toBeNull();
+  });
   it('preserves a nearest-store hint for a genuinely empty confirmed area', () => {
     mocks.locate.mockReturnValue({stores: [], total: 0});
     mocks.nearest.mockReturnValue({name: 'Nearest', location: {lat: 33, lon: -117}, distanceMiles: 30});

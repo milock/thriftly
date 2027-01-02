@@ -12,11 +12,11 @@
 
 </div>
 
-Thriftly lists about 26,000 thrift and resale stores across the United States: Goodwill, Salvation Army, Savers / Value Village, Buffalo Exchange, Out of the Closet and more than 18,000 local shops. It is free, needs no account, and comes in English, Spanish, Simplified and Traditional Chinese, Filipino, Vietnamese and Arabic.
+Thriftly lists about 27,000 thrift, resale and antique stores across the United States: Goodwill, Salvation Army, Savers / Value Village, Buffalo Exchange, Out of the Closet and more than 18,000 local shops. It is free, needs no account, and comes in English, Spanish, Simplified and Traditional Chinese, Filipino, Vietnamese and Arabic.
 
 ## What it does
 
-- **Search** by ZIP code, address or current location, and compare stores by Thrift score or distance. Filter by chain, radius and what is open now.
+- **Search** by ZIP code, address or current location, and compare stores by Thrift score or distance. Filter by chain, radius, thrift or antique, and what is open now.
 - **Rankings** of the highest and lowest Thrift scores in the country or a state. Narrow them by city, neighborhood, chain or local shop, type of shop and number of ratings, or rank by one part of the score.
 - **A page for every store**, with its hours, photo, ratings, what shoppers mention and what to expect. Neighborhoods, towns, cities, states and chains have pages too.
 - **Closed stores** leave every list. If one had a page, the page stays and says so.
