@@ -160,7 +160,7 @@ export function CityList({ rows, city, brand, search, heading, total, children }
   );
   // Chinese sets no space between sentences.
   const gap = locale.startsWith("zh") ? "" : " ";
-  const order = me ? `${t("orderYou")}${rows.some(row => row.local) && !rows.every(row => row.local) ? `${gap}${t("orderLocal")}` : ""}` : total > rows.length ? thrift("top", { shown: count(rows.length), total: count(total) }) : thrift("order");
+  const order = me ? `${t("orderYou")}${rows.some(row => row.local) && !rows.every(row => row.local) ? `${gap}${t("orderLocal")}` : ""}` : total > rows.length ? kinds ? t("filterShown", { value: count(rows.length), count: count(total) }) : thrift("top", { shown: count(rows.length), total: count(total) }) : thrift("order");
   const leftOut = by !== "all" && known.length < pool.length ? t("filterLeftOut", { count: pool.length - known.length }) : "";
   const noneOpen = by === "open" && !!now && !matching.length;
   // The two answers a pressed button cannot give by itself. The rest is a quiet line, and on a phone it waits under the list.
@@ -178,9 +178,10 @@ export function CityList({ rows, city, brand, search, heading, total, children }
             // One line that scrolls on a phone, so a holiday, which has no "Open now", does not change its height.
             <div role="group" aria-label={t("filterStores")} className="-my-1 flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] max-sm:-mx-4 max-sm:px-4 sm:flex-wrap">
               {chip("all", t("filterAll"), rows.length, by === "all" && !kind)}
+              {/* Before the others, so that a phone shows both without scrolling. */}
+              {kinds && STORE_KINDS.map(one => chip(one, ui(`kind_${one}`), rows.filter(row => row.kind === one && matches(row, by)).length, kind === one))}
               {known.length > 1 && !holiday && chip("open", ui("open"), now ? pool.filter(row => matches(row, "open")).length : null, by === "open", known.length)}
               {known.length > 1 && chip("sunday", t("filterSunday"), known.filter(opensSunday).length, by === "sunday")}
-              {kinds && STORE_KINDS.map(one => chip(one, ui(`kind_${one}`), rows.filter(row => row.kind === one && matches(row, by)).length, kind === one))}
             </div>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-1 sm:flex-nowrap sm:justify-between sm:gap-5">

@@ -17,6 +17,8 @@ describe('thrift or antique', () => {
     const long = cityListed([...stores(80, 'Thrift store', 50), ...stores(40, 'Antique store', 90)]);
     expect(long).toHaveLength(CITY_ROWS);
     expect(long.filter(store => !isThrift(store))).toHaveLength(CITY_ANTIQUES);
+    const low = cityListed([...stores(80, 'Thrift store', 90), ...stores(40, 'Antique store', 50)]);
+    expect(low.filter(store => !isThrift(store))).toHaveLength(CITY_ANTIQUES);
     expect(cityListed([...stores(20, 'Thrift store', 50), ...stores(50, 'Antique store', 90)])).toHaveLength(CITY_ROWS);
     expect(cityListed([...stores(5, 'Thrift store', 50), ...stores(9, 'Antique store', 90)])).toHaveLength(14);
   });
