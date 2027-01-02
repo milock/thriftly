@@ -10,7 +10,7 @@ window.TRANS = (() => {
     // Overlay, in drawing order: the dark "door", the travelling score tile, a canvas for the dot.
     const box = document.createElement('div')
     box.innerHTML = `<div id="x-door" style="position:absolute;left:0;top:0;background:rgb(14,14,16)"></div>
-<div id="x-tile" class="num" style="position:absolute;left:0;top:0;display:grid;place-items:center;font-size:50px;font-weight:600;letter-spacing:-.045em;overflow:hidden">91</div>
+<div id="x-tile" class="num" style="position:absolute;left:0;top:0;display:grid;place-items:center;font-size:50px;font-weight:600;letter-spacing:-.045em;overflow:hidden">93</div>
 <canvas id="x-dot"></canvas>
 <svg width="0" height="0" style="position:absolute">${['a', 'b'].map((n) => `<filter id="x-${n}" x="-20%" y="-60%" width="140%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur/></filter>`).join('')}</svg>`
     document.body.append(box)
@@ -382,7 +382,7 @@ window.TRANS = (() => {
     }
     if (inn(T, 33, 34)) $('.cr i').style.width = Math.max(30, parseFloat($('.cr i').style.width)) + 'px'
 
-    // 40 The 91 shrinks to the tile it is on the site, and the two places it came from step out from behind it.
+    // 40 The 93 shrinks to the tile it is on the site, and the two places it came from step out from behind it.
     if (inn(T, 39.66, 40.7)) {
       const k = spring(T, 39.66, 0.36),
         bye = 1 - spring(T, 40.24, 0.2),
@@ -400,7 +400,7 @@ window.TRANS = (() => {
       q.style.height = h + 'px'
       q.style.borderRadius = Math.min(46 * cl(k * 1.15), 46 * k) * bye + 'px'
       q.style.transform = `translate(${960 - w / 2}px,${cy - h / 2}px)`
-      n.textContent = 91
+      n.textContent = 93
       n.style.transformOrigin = '960px 380px'
       n.style.transform = `translate(${-parseFloat(n.style.left) * k * 0.875}px,${cy - 540}px) scale(${geo(1.05, 0.125) * bye})`
       for (const [id, a, d] of [
