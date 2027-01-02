@@ -38,6 +38,8 @@ describe('store database', () => {
     const {stores, unclear: left} = buildDatabase([shop({...unclear, cid: '8', placeId: 'p8', street: '8 Mill St', reviewTopics: {'vintage lamps': 5}}), shop({...unclear, cid: '9', placeId: 'p9', name: 'Other Antiques', street: '9 Hill St'})], []);
     expect(stores.map(store => store.cid)).toEqual(['8']);
     expect(left.map(store => store.cid)).toEqual(['9']);
+    const twice = buildDatabase([shop({name: 'Old Mill Thrift'}), shop({...unclear, cid: '8', placeId: 'p8', reviewCount: 900, reviewTopics: {'vintage lamps': 5}})], []);
+    expect(twice.stores.map(store => store.cid)).toEqual(['1']);
   });
   it('needs a sign of life before it calls a listing open', () => {
     expect(standing(shop({status: 'closed_forever'}))).toBe('closed');

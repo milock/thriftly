@@ -155,8 +155,10 @@ export function buildDatabase(listings: readonly ListedStore[], current: readonl
     return {id: store.id, outcome, how: found.how, cid: found.listing.cid};
   });
   const working = listings.filter(listing => standing(listing) === 'open');
-  const isShop = (listing: ListedStore) => shopVerdict(listing) === 'shop' || shopVerdict(listing) === 'unclear' && sellsSecondhand(listing);
-  const shops = mergeDuplicates(working.filter(listing => taken.has(listing.cid) || isShop(listing)));
+  const sure = mergeDuplicates(working.filter(listing => taken.has(listing.cid) || shopVerdict(listing) === 'shop')), held = new Set(sure.map(duplicateKey));
+  const unclear = working.filter(listing => !taken.has(listing.cid) && shopVerdict(listing) === 'unclear');
+  // A second listing of a shop we are sure of never takes its place, or its page would move.
+  const shops = [...sure, ...mergeDuplicates(unclear.filter(listing => sellsSecondhand(listing) && !held.has(duplicateKey(listing))))];
   const stores = shops.map(listing => ({...listing, name: tidyStoreName(listing.name), local: isLocal(listing), isNew: !taken.has(listing.cid)}));
-  return {stores, decisions, unclear: working.filter(listing => !taken.has(listing.cid) && shopVerdict(listing) === 'unclear' && !isShop(listing))};
+  return {stores, decisions, unclear: unclear.filter(listing => !sellsSecondhand(listing))};
 }
