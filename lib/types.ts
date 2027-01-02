@@ -133,10 +133,6 @@ export interface ScoredStore extends Store {
   holidays?: number[];
   /** Not found on the last check. It keeps a page, out of every list. */
   unlisted?: boolean;
-  // True once reverse-geocode enrichment has run for this store (server-side or
-  // via /api/enrich). Lets the card show a title placeholder until the
-  // neighborhood resolves, instead of flashing a provisional value.
-  enriched?: boolean;
   /** Closed stores keep a page and nothing else. */
   closure?: 'permanent' | 'temporary';
 }

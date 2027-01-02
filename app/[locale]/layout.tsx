@@ -6,7 +6,7 @@ import {notFound} from 'next/navigation';
 import {NextIntlClientProvider} from 'next-intl';
 import {getMessages, getTranslations, setRequestLocale} from 'next-intl/server';
 import {GeistSans} from 'geist/font/sans';
-import {Analytics} from '@vercel/analytics/next';
+import {VercelAnalytics} from '@/components/vercel-analytics';
 import {ThemeProvider} from '@/components/theme-provider';
 import {JsonLd} from '@/components/json-ld';
 import {isLocale, locales} from '@/i18n/routing';
@@ -45,7 +45,7 @@ export default async function LocaleLayout({children,params}:{children:React.Rea
       <NextIntlClientProvider messages={messages}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>{children}</ThemeProvider>
       </NextIntlClientProvider>
-      <Analytics/>
+      <VercelAnalytics/>
       <GoogleAnalytics/>
       <EngagementEvents/>
       <HydrationMarker/>

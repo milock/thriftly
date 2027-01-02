@@ -17,14 +17,18 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    outputs:
+      saved: ${{ steps.save.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -82,6 +86,7 @@ jobs:
           key: thrift-${{ github.run_id }}-${{ github.run_attempt }}
       - run: npm run build
       - name: Save validated dataset
+        id: save
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: goodwill-dataset
@@ -91,10 +96,36 @@ jobs:
             data/google-place-ids.json
             data/store-corroborations.json
             data/provenance/*.json
-            .cache/source-health.json
+            lib/page-dates.json
           retention-days: 7
+      - name: Report source health
+        if: always()
+        run: node --import tsx scripts/check-source-health.ts
+        env:
+          GOODWILL_BUILD_OUTCOME: ${{ steps.goodwill.outcome }}
+
+  # The only job that can push. It runs no packages, and takes only the data files.
+  commit:
+    needs: refresh
+    # A stale source fails the job above on purpose, after its data is saved.
+    if: ${{ !cancelled() && needs.refresh.outputs.saved == 'success' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read # reads the data the job above saved
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Get the validated dataset
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name goodwill-dataset --dir "$RUNNER_TEMP/new"
+          for file in data/goodwill-us.json data/stores-us.json data/google-place-ids.json data/store-corroborations.json lib/page-dates.json; do
+            cp "$RUNNER_TEMP/new/$file" "$file"
+          done
+          cp "$RUNNER_TEMP"/new/data/provenance/*.json data/provenance/
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Commit refreshed data
-        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -114,8 +145,3 @@ jobs:
             echo "could not push after retries" >&2
             exit 1
           fi
-      - name: Report source health
-        if: always()
-        run: node --import tsx scripts/check-source-health.ts
-        env:
-          GOODWILL_BUILD_OUTCOME: ${{ steps.goodwill.outcome }}

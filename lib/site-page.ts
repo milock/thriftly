@@ -27,7 +27,8 @@ export function sitePage(path: string): SitePage | null {
 }
 
 function resolve(path: string): SitePage | null {
-  const [first = '', second, third] = path.split('/').slice(1);
+  const [first = '', second, third, ...rest] = path.split('/').slice(1);
+  if (rest.length) return null;
   if (!second) {
     if (first === '' || first === 'search') return {kind: first ? 'search' : 'home', stores: allBundledStores()};
     if (first === 'thrift-stores') return {kind: 'all', stores: allBundledStores()};

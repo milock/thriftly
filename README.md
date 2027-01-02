@@ -145,7 +145,9 @@ If the weekly refresh fails, the last good data stays in place. Read the failed 
 
 ## Releases
 
-Vercel publishes every change that reaches `main`. `scripts/skip-build.sh` skips the build when only tests, documents, scripts or workflows changed, and for Dependabot branches.
+Vercel publishes every change that reaches `main`. `scripts/skip-build.sh` skips the build when only tests, documents, scripts, videos or workflows changed, and for Dependabot branches.
+
+Each release costs money beyond its build: it starts with an empty page cache, and the search and AI crawlers that read the site next make every page again. Put several changes in one merge rather than releasing each. Pages and pictures made on a first visit go to Vercel's paid storage (ISR writes) unless they are served from its CDN cache, as `/og` and the translated store pages are. A preview makes only a few pages during its build (`lib/prerender.ts`).
 
 Dependabot opens one combined pull request a month for routine updates. Security fixes come separately, as soon as they are published.
 
@@ -161,3 +163,7 @@ Dependabot opens one combined pull request a month for routine updates. Security
 - The list is not complete. About one store in ten has no photo, and some have no listed hours.
 - Hours can be out of date, and the site says "hours may differ" on holidays. Call before a long trip.
 - Ratings and hours are as recent as the date at the bottom of a store's page.
+
+## License
+
+The code is under the [MIT License](LICENSE). Store and map data, and the Geist font, stay under the terms of their own sources.

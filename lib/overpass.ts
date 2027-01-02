@@ -112,7 +112,7 @@ export async function fetchGoodwillStores(center: LatLng, radiusMiles: number): 
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        "User-Agent": "Thriftly/1.0 (+https://thriftly.xyz; michael@clarityrcm.com)",
+        "User-Agent": "Thriftly/1.0 (+https://www.thriftly.xyz)",
       },
       body,
       next: { revalidate: 86400 },

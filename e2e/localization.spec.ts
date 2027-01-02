@@ -6,7 +6,6 @@ test.beforeEach(async ({page})=>{ await blockStoreDetails(page); });
 const locales=['en','es','zh-Hans','zh-Hant','tl','vi','ar'];
 for(const locale of locales) test(`${locale}: complete localized navigation and metadata`,async({page,request,context})=>{
  const prefix=locale==='en'?'':`/${locale}`;
- await page.route('**/api/enrich**',r=>r.fulfill({json:{enriched:{}}}));
  const errors:string[]=[]; page.on('pageerror',e=>errors.push(e.message));
  await page.goto(prefix||'/');
  await expect(page.locator('html')).toHaveAttribute('lang',locale);
@@ -35,7 +34,6 @@ for(const locale of locales) test(`${locale}: complete localized navigation and 
  await page.close();
  const fresh = await context.newPage();
  await blockStoreDetails(fresh);
- await fresh.route('**/api/enrich**',r=>r.fulfill({json:{enriched:{}}}));
  const freshErrors:string[]=[]; fresh.on('pageerror',e=>freshErrors.push(e.message));
  await fresh.goto(prefix+'/thrift-stores/los-angeles-ca');
  await fresh.waitForLoadState('networkidle');
@@ -54,7 +52,6 @@ for(const locale of locales) test(`${locale}: complete localized navigation and 
 });
 test('language switch retains map coordinates and filters',async({page})=>{
  await mockGoogleMaps(page);
- await page.route('**/api/enrich**',r=>r.fulfill({json:{enriched:{}}}));
  await page.goto('/search?lat=34.05&lon=-118.24&radius=7&label=Los%20Angeles&brands=goodwill#main-content');
  await page.locator('[data-language-picker]').click();
  await page.getByRole('option',{name:'العربية',exact:true}).click();

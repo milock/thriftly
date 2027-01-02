@@ -7,6 +7,7 @@ import {CITIES, getCity, STATES, type City} from '@/lib/cities';
 import {cityCentroid} from '@/lib/city-data';
 import {mostShowHours, nearbyCities} from '@/lib/city-pages';
 import {locateBundledStores} from '@/lib/locate';
+import {prerendered} from '@/lib/prerender';
 import {pageMetadata, SITE_URL} from '@/lib/seo';
 import {cityMapImage, pictureAlt} from '@/lib/city-map-image';
 import {localizedPath} from '@/i18n/routing';
@@ -27,7 +28,7 @@ import type {ScoredStore} from '@/lib/types';
  * list here and Next.js makes none at all.
  */
 export function generateStaticParams() {
-  return CITIES.flatMap(city => {
+  return prerendered(CITIES).flatMap(city => {
     const center = cityCentroid(city.slug);
     if (!center) return [];
     const stores = locateBundledStores(center, city.radiusMiles);

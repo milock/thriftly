@@ -1,14 +1,13 @@
 const PARTS = [
   ['Shopper ratings', 30, 100],
   ['What reviews mention', 20, 92.5],
-  ['Range of goods', 10, 98.5],
+  ['Range of goods', 15, 98.5],
   ['Neighborhood', 10, 81.6],
   ['Staff', 5, 79],
-  ['Prices', 5, 65],
   ['Few low ratings', 5, 100],
   ['Number of ratings', 5, 100],
-  ['Access and parking', 5, 70.2],
-  ['Opening hours', 5, 84.2],
+  ['Access and parking', 5, 70.1],
+  ['Opening hours', 5, 84.1],
 ]
 const $ = (q) => document.querySelector(q),
   D = window.DATA,
@@ -90,10 +89,10 @@ $('#tick').innerHTML = chains
   )
   .join('')
 const PTS = PARTS.map((p) => Math.floor((p[1] * p[2]) / 100)),
-  CY = (i) => 195 + i * 84
+  CY = (i) => 195 + i * 94
 ;[...PARTS.keys()]
   .sort((a, b) => (((PARTS[b][1] * PARTS[b][2]) / 100) % 1) - (((PARTS[a][1] * PARTS[a][2]) / 100) % 1))
-  .slice(0, 91 - PTS.reduce((a, b) => a + b))
+  .slice(0, 93 - PTS.reduce((a, b) => a + b))
   .forEach((i) => PTS[i]++)
 $('#chart').innerHTML =
   '<h3>Red White & Blue Thrift Store</h3>' +
@@ -698,17 +697,17 @@ piece(({ t: T }) => {
       $('#pay').style.transform = `scale(${mix(1.14, 1, k) * (1 + 0.02 * (t - 28))})`
     }
   }
-  // 30-38 Ten parts, a breath, and the number
+  // 30-38 Nine parts, a breath, and the number
   {
     const on = T >= 32.6 && T < 38 // shown from 32.86 by trans.js
     show('#chart', on)
     if (on) {
-      // Close on the first bar, ride along as it fills, then pull back to all ten.
+      // Close on the first bar, ride along as it fills, then pull back to all nine.
       const out = ease.inOut(cl((T - 34.45) / 1.05)),
         ride = ease.inOut(cl((T - 33.35) / 0.95)),
         Z = mix(2.55, 1, out) * (1 + 0.012 * cl((T - 35.5) / 2)),
         fx = mix(mix(520, 1428, ride), 960, out),
-        fy = mix(325, 540, out),
+        fy = mix(342, 540, out),
         e = T - 37.42
       $('#chart').style.transform = `translate(${960 - fx * Z}px,${540 - fy * Z}px) scale(${Z})`
       $('#chart h3').style.opacity = cl((T - 34.9) / 0.35) * (1 - cl(e / 0.15))
@@ -721,7 +720,7 @@ piece(({ t: T }) => {
         n.style.opacity = p.style.opacity = (i ? mix(0.45, 1, cl(k)) : cl((T - 32.95) / 0.15)) * (1 - cl(e / 0.15))
         b.style.background = `rgb(255 255 255/${0.1 * (1 - cl(e / 0.15))})`
         const f = b.firstChild
-        f.style.background = i === 5 ? rgb([107, 107, 117], [0, 147, 84], cl(c * 1.5)) : '#009354'
+        f.style.background = '#009354'
         const W = mix(Math.max(0, w * k), 120, c),
           h = mix(30, 120, c)
         f.style.width = W + 'px'
@@ -745,7 +744,7 @@ piece(({ t: T }) => {
     }
     const n = show('#d1', t >= 36 && t < 38)
     if (n) {
-      n.textContent = 91
+      n.textContent = 93
       n.style.transform = `scale(${hit(t, 36, 0.55, 0.36) * (1 + 0.03 * (t - 36))})`
       n.style.transformOrigin = '960px 380px'
     }
@@ -879,7 +878,7 @@ piece(({ t: T }) => {
     inn.style.opacity = cl((t - 52.08) / 0.2) * (1 - cl((t - 55.0) / 0.14))
     inn.style.transform = `scale(${Math.min(1.12, w / 1040)})`
     inn.style.filter = t < 52.4 ? `blur(${12 * (1 - cl((t - 52.08) / 0.25))}px)` : 'none'
-    $('#s94').textContent = 91
+    $('#s94').textContent = 93
     const P = (h) => ((h - 6) / 17) * 100
     $('#hb1').style.cssText = `background:rgb(53 189 132/.35);left:${P(9)}%;right:${100 - P(21)}%`
     $('#hbn').style.left = P(17.5) + '%'

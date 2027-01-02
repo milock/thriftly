@@ -23,6 +23,7 @@ import { parseHours } from "@/lib/hours";
 import { streetName } from "@/lib/listed-store";
 import { movedPage, storeDetail } from "@/lib/locate";
 import { googleReviewsUrl, yelpUrl } from "@/lib/review-profiles";
+import { prerendered } from "@/lib/prerender";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { MIN_RATINGS, type SiteRating } from "@/lib/store-score";
 import { starCounts, topTopics, visitFacts } from "@/lib/store-facts";
@@ -40,9 +41,9 @@ import { cn } from "@/lib/utils";
 
 type Params = { slug: string; locale: string };
 
-/** The stores most people look for are made with the site. Every other page is made on its first visit and kept. */
+/** The stores most people look for are made with the site. Every other page is made on its first visit and kept. Other languages have their own route (../../translated/stores). */
 export function generateStaticParams() {
-  return popularStores().map(store => ({ locale: "en", slug: storeSlug(store) }));
+  return prerendered(popularStores().map(store => ({ locale: "en", slug: storeSlug(store) })));
 }
 
 /** The store at this address. An address whose store turned out to be another one leads there. */

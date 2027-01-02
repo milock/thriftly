@@ -33,7 +33,10 @@ export function closedStores(): readonly ScoredStore[] { return site().closed; }
 /** Stores the last check did not find. For their own pages only. */
 export function unlistedStores(): readonly ScoredStore[] { return site().unlisted; }
 /** Where an address leads whose store turned out to be another one. */
-export function movedPage(slug: string): string | undefined { return site().moved[slug]; }
+export function movedPage(slug: string): string | undefined {
+  const {moved} = site();
+  return Object.hasOwn(moved, slug) ? moved[slug] : undefined; // not "constructor" and the like
+}
 
 const files = new Map<string, StoreDetails>();
 /** What only the store's own page shows: review topics, stars, features and the written summary. */
@@ -102,9 +105,4 @@ export function nearestStore(center: LatLng, brandIds: readonly string[] = []): 
     distanceMiles: bestMiles,
     location: best.location,
   };
-}
-
-/** Restrict enrichment to the finite set of published store coordinates. */
-export function isKnownStorePoint(lat: number, lon: number): boolean {
-  return nationalDataset().some(s => s.location.lat === lat && s.location.lon === lon);
 }
