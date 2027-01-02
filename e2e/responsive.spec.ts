@@ -4,7 +4,6 @@ import {mockGoogleMaps} from './google-maps-fixture';
 
 test.beforeEach(async ({page}) => {
   await page.route('**/api/stores**', r => r.fulfill({json: storesResponse}));
-  await page.route('**/api/enrich**', r => r.fulfill({json: {enriched: {}}}));
   await page.route(/photon\.komoot\.io\/reverse/, r => r.fulfill({json: photonReverseResponse}));
   await mockGoogleMaps(page);
   await blockStoreDetails(page);

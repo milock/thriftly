@@ -22,7 +22,7 @@ Use `--scale 1` for a 1080p draft. `bash sheet.sh {kit folder} NAME 1 5.5 30` ma
 
 - The music is 120 BPM: a beat is half a second. Cut on beats.
 - `T` is film time. `was(T)` turns it into the older cut's time `t`, which many beats still use.
-- Numbers on screen are typed into `film.js` and `piece.html` or come from `data.sh`. Check them against the live site: 117 stores, the filter counts, the 91 and its ten parts.
+- Numbers on screen are typed into `film.js` and `piece.html` or come from `data.sh`. Check them against the live site: 117 stores, the filter counts, the 93 and its nine parts.
 - The site shows Google reviews only. The Yelp figures come from `data/examples/enriched-stores.json`.
 
 ## Taste notes
@@ -31,6 +31,6 @@ Use `--scale 1` for a 1080p draft. `bash sheet.sh {kit folder} NAME 1 5.5 30` ma
 - Googling is the old way, and it should be obvious.
 - Start local: nobody chooses between every store in the country.
 - Give each search time to be read.
-- Show the score as the site's own bar chart, close on reviews first, then all ten parts.
+- Show the score as the site's own bar chart, close on reviews first, then all nine parts.
 - Map dots never cross the real outline.
 - Music is hype but fun, never heavy. No tagline on the last frame.

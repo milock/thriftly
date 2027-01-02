@@ -1,12 +1,9 @@
-import {expect, it, vi, afterEach} from 'vitest';
+import {expect, it} from 'vitest';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {JsonLd} from '@/components/json-ld';
 import {loadStateCentroids} from '@/lib/gazetteer';
-import {POST} from '@/app/api/enrich/route';
-import {allBundledStores} from '@/lib/locate';
 
-afterEach(() => vi.restoreAllMocks());
 it('JSON-LD cannot escape its script element', () => {
   const html = renderToStaticMarkup(createElement(JsonLd, {data:{name:'</script><script>alert(1)</script>'}}));
   expect(html.match(/<script/g)).toHaveLength(1);
@@ -15,13 +12,4 @@ it('JSON-LD cannot escape its script element', () => {
 });
 it('rejects path traversal from geocoder state metadata', () => {
   expect(loadStateCentroids('../../package')).toEqual([]);
-});
-it('deduplicates known store coordinates and calls only Photon', async () => {
-  const point = allBundledStores()[0].location;
-  const fetch = vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({features:[{properties:{city:'Test',countrycode:'US'}}]})));
-  const response = await POST(new Request('http://localhost/api/enrich',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:[point,point]})}));
-  expect(response.status).toBe(200);
-  expect(fetch).toHaveBeenCalledTimes(1);
-  expect(String(fetch.mock.calls[0][0])).toMatch(/^https:\/\/photon\.komoot\.io\/reverse\?/);
-  expect(Object.keys((await response.json()).enriched)).toHaveLength(1);
 });

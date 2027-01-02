@@ -11,10 +11,8 @@ test('production server sends security headers', async ({request}) => {
   expect(connect).not.toContain('https://places.googleapis.com');
   expect(connect).not.toMatch(/https:\/\/\*|(?:^|\s)\*(?:\s|$)/);
 });
-test('real API rejects invalid and oversized requests', async ({request}) => {
+test('real API rejects invalid requests', async ({request}) => {
   expect((await request.get('/api/stores?lat=32evil&lon=-117')).status()).toBe(400);
-  expect((await request.post('/api/enrich', {data:{points:[{lat:0,lon:0}]}})).status()).toBe(400);
-  expect((await request.post('/api/enrich', {data:{padding:'x'.repeat(20000)}})).status()).toBe(413);
 });
 test('real search API returns scored bundled data', async ({request}) => {
   const res = await request.get('/api/stores?lat=32.7157&lon=-117.1611&radius=25');
@@ -25,9 +23,4 @@ test('real search API returns scored bundled data', async ({request}) => {
   expect(body.generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   const chain = await request.get('/api/stores?lat=32.7157&lon=-117.1611&radius=25&brands=goodwill');
   expect((await chain.json()).generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
-});
-test('accepts its own HTTPS origin and rejects a foreign origin', async ({request, baseURL}) => {
-  const url = new URL(baseURL!).origin;
-  expect((await request.post('/api/enrich', {headers:{Origin:url},data:{points:[]}})).status()).toBe(200);
-  expect((await request.post('/api/enrich', {headers:{Origin:'https://example.invalid'},data:{points:[]}})).status()).toBe(403);
 });

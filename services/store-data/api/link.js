@@ -44,7 +44,9 @@ export async function POST(request) {
   const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
   const {file, operation} = await request.json().catch(() => ({}));
   const reads = operation === 'get' && !process.env.PHOTO_STORE;
-  if (!token || !(firstUpload(token) || await summaryJob(token) || (reads && await siteBuild(token)))) return Response.json({error: 'Not allowed'}, {status: 401});
+  // The summary job reads everything but saves only what it writes. Listings and photos need the upload key.
+  const saves = operation === 'put' && file === 'summaries.json.gz' && !process.env.PHOTO_STORE;
+  if (!token || !(firstUpload(token) || ((reads || saves) && await summaryJob(token)) || (reads && await siteBuild(token)))) return Response.json({error: 'Not allowed'}, {status: 401});
   if (process.env.PHOTO_STORE) {
     // Thousands of small files: the caller signs each upload itself, for an hour.
     if (operation !== 'put-photos') return Response.json({error: 'Unknown operation'}, {status: 400});

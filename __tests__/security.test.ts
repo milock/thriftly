@@ -1,7 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { safeWebsiteUrl } from '@/lib/format';
-import { POST } from '@/app/api/enrich/route';
 import { GET } from '@/app/api/stores/route';
+import { GET as shareImage } from '@/app/og/[...path]/route';
+import { movedPage } from '@/lib/locate';
+import { sitePage } from '@/lib/site-page';
 import { assertRefreshQuality } from '@/lib/refresh-quality';
 
 afterEach(() => vi.restoreAllMocks());
@@ -11,22 +13,6 @@ it.each(['javascript:alert(1)', 'data:text/html,test', '//evil.example', 'https:
 it('normalizes safe websites', () => {
   expect(safeWebsiteUrl('goodwill.org')).toBe('https://goodwill.org/');
   expect(safeWebsiteUrl('https://goodwill.org/a')).toBe('https://goodwill.org/a');
-});
-it('rejects oversized bodies without upstream calls', async () => {
-  const fetch = vi.spyOn(globalThis, 'fetch');
-  const r = await POST(new Request('http://localhost/api/enrich', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({padding: 'x'.repeat(20000)}) }));
-  expect(r.status).toBe(413);
-  expect(fetch).not.toHaveBeenCalled();
-});
-it('rejects arbitrary coordinates without upstream calls', async () => {
-  const fetch = vi.spyOn(globalThis, 'fetch');
-  const r = await POST(new Request('http://localhost/api/enrich', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({points:[{lat:0.12345,lon:0.12345}]}) }));
-  expect(r.status).toBe(400);
-  expect(fetch).not.toHaveBeenCalled();
-});
-it('rejects cross-origin enrichment', async () => {
-  const r = await POST(new Request('http://localhost/api/enrich', {method:'POST',headers:{'Content-Type':'application/json',Origin:'https://evil.example'},body:'{"points":[]}'}));
-  expect(r.status).toBe(403);
 });
 it('rejects partially numeric coordinates', async () => {
   expect((await GET(new Request('http://localhost/api/stores?lat=32junk&lon=-117'))).status).toBe(400);
@@ -39,14 +25,6 @@ it('rejects incomplete refreshes', () => {
 });
 it('accepts a complete refresh', () => {
   expect(() => assertRefreshQuality({previousCount:3000,count:3010,emptyStates:[],failedCounties:[],scoredCount:2900,previousScoredCount:2900})).not.toThrow();
-});
-it('rejects too many enrichment points', async () => {
-  const r = await POST(new Request('http://localhost/api/enrich', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({points:Array(61).fill({lat:0,lon:0})})}));
-  expect(r.status).toBe(400);
-});
-it('requires JSON and valid syntax', async () => {
-  expect((await POST(new Request('http://localhost/api/enrich', {method:'POST',body:'{}'}))).status).toBe(415);
-  expect((await POST(new Request('http://localhost/api/enrich', {method:'POST',headers:{'Content-Type':'application/json'},body:'{' }))).status).toBe(400);
 });
 it('never sends more than one search area or 500 stores', async () => {
   const {stores} = await (await GET(new Request('http://localhost/api/stores?lat=39&lon=-98&radius=100000'))).json();
@@ -62,7 +40,13 @@ it('serves ordinary searches from the dataset without upstream calls', async () 
   expect(data.total).toBe(data.stores.length);
   expect(fetch).not.toHaveBeenCalled();
 });
-it('accepts the target Host behind a reverse proxy', async () => {
-  const response = await POST(new Request('https://localhost/api/enrich', {method:'POST',headers:{'Content-Type':'application/json',Host:'www.thriftly.xyz',Origin:'https://www.thriftly.xyz'},body:'{"points":[]}'}));
-  expect(response.status).toBe(200);
+it('draws a share picture at one address only', async () => {
+  const added = await shareImage(new Request('http://localhost/og/en.png?x=1'), {params: Promise.resolve({path: ['en.png']})});
+  expect(added.status).toBe(308);
+  expect(added.headers.get('location')).toBe('/og/en.png');
+  expect(sitePage('/goodwill/state/florida')).not.toBeNull();
+  expect(sitePage('/goodwill/state/florida/anything')).toBeNull();
+});
+it('moves no store to a name that every object has', () => {
+  for (const slug of ['constructor', '__proto__', 'toString']) expect(movedPage(slug)).toBeUndefined();
 });

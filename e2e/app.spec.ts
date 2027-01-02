@@ -6,7 +6,6 @@ test.beforeEach(async ({ page }) => {
   await mockGoogleMaps(page);
   await blockStoreDetails(page);
   await page.route("**/api/stores**", (route) => route.fulfill({ json: storesResponse }));
-  await page.route("**/api/enrich**", (route) => route.fulfill({ json: { enriched: {} } }));
   // Geocoding runs client-side against Photon (the user's own IP). Stub the
   // reverse call ("near {place}" label) and the typeahead/geocode endpoint.
   // Regex (not glob) so the cross-origin URL + query string matches reliably.
@@ -172,8 +171,7 @@ test('restores a shared search location and radius', async ({page}) => {
   await expect(page).toHaveURL(/lat=40.71000.*lon=-74.01000.*radius=10/);
 });
 
-test('shows store addresses while neighborhood enrichment is unavailable', async ({page}) => {
-  await page.route('**/api/enrich**', () => new Promise(() => {}));
+test('shows store addresses', async ({page}) => {
   await page.goto('/search');
   await expect(page.locator('[data-store-card]').first()).toBeVisible();
   await expect(page.locator('[data-store-address]').first()).toHaveText('7631 Girard Avenue');

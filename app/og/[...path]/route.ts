@@ -10,7 +10,10 @@ export const dynamic = 'force-dynamic';
 const KEEP = 'public, max-age=0, s-maxage=31536000';
 
 /** /og/en.png is the home page, /og/es/goodwill/tampa-fl.png is the Spanish page for Tampa. */
-export async function GET(_request: Request, {params}: {params: Promise<{path: string[]}>}) {
+export async function GET(request: Request, {params}: {params: Promise<{path: string[]}>}) {
+  // The cache keeps one image per address, so an address with anything added would draw the image again.
+  const url = new URL(request.url);
+  if (url.search) return new Response(null, {status: 308, headers: {Location: url.pathname, 'Cache-Control': KEEP}});
   const {path} = await params, last = path.at(-1) ?? '';
   const [locale, ...segments] = [...path.slice(0, -1), last.replace(/\.png$/, '')];
   const page = last.endsWith('.png') && isLocale(locale) ? sitePage(`/${segments.join('/')}`) : null;

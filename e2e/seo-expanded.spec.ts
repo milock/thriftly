@@ -2,7 +2,6 @@ import {test, expect} from './test';
 import {blockStoreDetails} from './fixtures';
 
 test('directory schema describes the visible store order and directions', async ({page}) => {
-  await page.route('**/api/enrich**', route => route.abort());
   await blockStoreDetails(page);
   for (const path of ['/goodwill/new-york-ny', '/thrift-stores/los-angeles-ca']) {
     await page.goto(path);
