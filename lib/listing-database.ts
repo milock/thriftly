@@ -30,6 +30,22 @@ export function shopVerdict(listing: Pick<ListedStore, 'name' | 'category' | 'ad
   return alsoResale >= 2 ? 'shop' : alsoResale ? 'unclear' : 'not-a-shop';
 }
 
+/** Words that a shop or its visitors only use when the goods had an owner before. "Donate" alone can mean money. */
+const SECONDHAND = /thrift|consign|re-?sale|re-?sell|second ?hand|2nd ?hand|pre-?(owned|loved)|gently (used|worn)|\bused (cloth|furniture|books?|items|goods|toys?|stuff|things|building|appliances|gear|shoes|records|games|designer|bridal|wedding|dresses|kids|baby|children|household|home)|vintage|re-?store\b/i;
+const ANTIQUES = /^antique (furniture )?store$/i;
+/** Headings where a secondhand shop often sits. Gifts, costumes, overstock and flea markets stay out: most sell new goods, or are not one shop. */
+const SECONDHAND_HEADINGS = /^((women's |men's |children's |baby )?clothing|children's|baby|shoe|general|variety|home goods|home improvement|building materials|furniture|used furniture|book|used book|toy|bridal) (store|shop)$|^(store|boutique|warehouse|non-profit organization|charity|social services organization|donations center|association \/ organization|community center)$/i;
+/** Chains that sell new goods and tick a resale box. */
+const SELLS_NEW = /free people|\bfp movement|anthropologie|urban outfitters|\blevi'?s|\blee\b|wrangler/i;
+/** With fewer ratings than this, too few people have said what a shop sells. */
+const ENOUGH_RATINGS = 20;
+/** An unclear listing that its own text or its visitors call secondhand. */
+export function sellsSecondhand(listing: Pick<ListedStore, 'name' | 'category' | 'description' | 'reviewTopics' | 'reviewCount'>): boolean {
+  const main = listing.category ?? '';
+  return (listing.reviewCount ?? 0) >= ENOUGH_RATINGS && (ANTIQUES.test(main) || SECONDHAND_HEADINGS.test(main)) && !SELLS_NEW.test(listing.name)
+    && [listing.name, listing.description ?? '', ...Object.keys(listing.reviewTopics ?? {})].some(text => SECONDHAND.test(text));
+}
+
 export type Standing = 'open' | 'temporarily-closed' | 'closed' | 'unproven';
 /** A listing with no status is often a home seller or a stray pin. It counts only with some sign of life. */
 export function standing(listing: ListedStore): Standing {
