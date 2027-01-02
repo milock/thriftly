@@ -56,7 +56,7 @@ export function cityOrder(stores: readonly ScoredStore[]): ScoredStore[] {
 
 /** A city page lists this many. Its search link has the rest. */
 export const CITY_ROWS = 60;
-/** So many of them can be antique stores, which often score high. People come to these pages for thrift stores. */
+/** So many of them are antique stores where there are that many. They often score high and would crowd out thrift stores, or score low and leave their button with nothing to show. */
 export const CITY_ANTIQUES = 12;
 /** The stores a city page lists, in order. */
 export function cityListed(stores: readonly ScoredStore[]): ScoredStore[] {
