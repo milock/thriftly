@@ -146,8 +146,13 @@ export function CityList({ rows, city, brand, search, heading, total, children }
 
   const count = (n: number) => formatCount(n, locale);
   const several = rows.length > 3;
-  const chip = (value: string, label: string, n: number | null, pressed: boolean, press: () => void, room = n) => (
-    <button key={value} type="button" aria-pressed={pressed} onClick={press} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2 aria-pressed:border-foreground aria-pressed:bg-secondary")}>
+  /** "All" clears both choices. Any other button that is pressed lets go. */
+  const press = (value: Filter | StoreKind) => {
+    if (value === "thrift" || value === "antique") chooseKind(kind === value ? null : value);
+    else { choose(by === value ? "all" : value); if (value === "all") chooseKind(null); }
+  };
+  const chip = (value: Filter | StoreKind, label: string, n: number | null, pressed: boolean, room = n) => (
+    <button key={value} type="button" aria-pressed={pressed} onClick={() => press(value)} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2 aria-pressed:border-foreground aria-pressed:bg-secondary")}>
       {label}
       {/* The prerendered page cannot know how many are open, so it only keeps the room. */}
       <span className={cn("tabular text-muted-foreground", n === null && "invisible")}>{count(n ?? room ?? 0)}</span>
@@ -172,10 +177,10 @@ export function CityList({ rows, city, brand, search, heading, total, children }
           {(known.length > 1 || kinds) && (
             // One line that scrolls on a phone, so a holiday, which has no "Open now", does not change its height.
             <div role="group" aria-label={t("filterStores")} className="-my-1 flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] max-sm:-mx-4 max-sm:px-4 sm:flex-wrap">
-              {chip("all", t("filterAll"), rows.length, by === "all" && !kind, () => { choose("all"); chooseKind(null); })}
-              {known.length > 1 && !holiday && chip("open", ui("open"), now ? pool.filter(row => matches(row, "open")).length : null, by === "open", () => choose(by === "open" ? "all" : "open"), known.length)}
-              {known.length > 1 && chip("sunday", t("filterSunday"), known.filter(opensSunday).length, by === "sunday", () => choose(by === "sunday" ? "all" : "sunday"))}
-              {kinds && STORE_KINDS.map(one => chip(one, ui(`kind_${one}`), rows.filter(row => row.kind === one && matches(row, by)).length, kind === one, () => chooseKind(kind === one ? null : one)))}
+              {chip("all", t("filterAll"), rows.length, by === "all" && !kind)}
+              {known.length > 1 && !holiday && chip("open", ui("open"), now ? pool.filter(row => matches(row, "open")).length : null, by === "open", known.length)}
+              {known.length > 1 && chip("sunday", t("filterSunday"), known.filter(opensSunday).length, by === "sunday")}
+              {kinds && STORE_KINDS.map(one => chip(one, ui(`kind_${one}`), rows.filter(row => row.kind === one && matches(row, by)).length, kind === one))}
             </div>
           )}
           <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-1 sm:flex-nowrap sm:justify-between sm:gap-5">
